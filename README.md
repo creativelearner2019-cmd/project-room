@@ -49,7 +49,7 @@ python3 tools/export_targets.py      # writes dist/
 
 | App | Use | How to install |
 |---|---|---|
-| Agent Plugins clients (Codex, VS Code, Cursor, GitHub Copilot, …) | `dist/agent-plugin/` | The client's plugin installer |
+| Agent Plugins clients (Codex, VS Code, Cursor, GitHub Copilot, …) | `dist/agent-plugin/` | The client's plugin installer; Codex: `codex plugin marketplace add <folder>` then `codex plugin add telecom-design-studio@telecom-design-studio-marketplace` (see `INSTALL-codex.md`) |
 | Claude Code, Cowork | `dist/claude/telecom-design-studio-marketplace/` | `claude plugin marketplace add <path or repo>` then `claude plugin install telecom-design-studio@telecom-design-studio-marketplace` |
 | claude.ai (Chat) | `dist/claude/…-claude-upload.zip` | Customize > Plugins > Add > Upload plugin. Chat loads the skills and commands; local MCP servers run only in Cowork (on your computer) and Claude Code |
 | Claude Desktop chat, with the screens | `dist/claude-desktop/….mcpb` | Open the file in Claude Desktop; choose the rooms folder |

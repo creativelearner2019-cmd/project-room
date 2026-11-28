@@ -1,0 +1,21 @@
+{
+  "name": "telecom-design-studio-marketplace",
+  "interface": {
+    "displayName": "Telecom Design Studio"
+  },
+  "plugins": [
+    {
+      "name": "telecom-design-studio",
+      "source": {
+        "source": "local",
+        "path": "./telecom-design-studio"
+      },
+      "description": "Governed, human-in-the-loop telecom design workspace: analyse project evidence, review gaps and interpretations, plan delivery as an approved task graph, and hand off a validated spec.json for Oracle SCD Design Studio cartridge generation. Uses the host's AI; embeds no model.",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
