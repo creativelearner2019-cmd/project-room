@@ -1,3 +1,6 @@
+import { isVNode, toDom } from "./vdom";
+import type { Kid as VKid } from "./vdom";
+import type { VNode } from "preact";
 import { Model } from "./model";
 import { Rules } from "./rules";
 import type { Result, Room } from "./rules";
@@ -8,7 +11,7 @@ import { rolesBanner } from "./screens-team";
 
 // Small DOM helpers and the shared page chrome (header, Ask box, actions panel, drawers).
 
-export type Kid = Node | string | number | null | undefined | false | Kid[];
+export type Kid = Node | VNode<any> | string | number | null | undefined | false | Kid[];
 export function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): HTMLElement {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -17,7 +20,7 @@ export function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]):
   }
   add(el, kids); return el;
 }
-export function add(el: Node, kids: Kid[]): void { for (const k of kids) { if (k === null || k === undefined || k === false) continue; if (Array.isArray(k)) add(el, k); else el.appendChild(typeof k === "object" ? k : document.createTextNode(String(k))); } }
+export function add(el: Node, kids: Kid[]): void { for (const k of kids) { if (k === null || k === undefined || k === false) continue; if (Array.isArray(k)) add(el, k); else if (isVNode(k)) el.appendChild(toDom(k)); else el.appendChild(typeof k === "object" ? (k as Node) : document.createTextNode(String(k))); } }
 export const SVGNS = "http://www.w3.org/2000/svg";
 export function s(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): SVGElement {
   const el = document.createElementNS(SVGNS, tag);
@@ -56,7 +59,7 @@ export interface Ctx {
   room: Room; be: Backend; screen: string; param?: string; dashboard: boolean;
   go(screen: string, param?: string): void; act(tool: string, args?: any): Promise<boolean>; toast(msg: string, err?: boolean): void;
   callRaw(tool: string, args?: any): Promise<Result>; setRoom(room: Room, screen?: string, keepOverlay?: boolean): void;
-  drawer(title: string, body: HTMLElement, footer?: HTMLElement): void; sheet(title: string, sub: string, body: HTMLElement, footer?: HTMLElement): void; close(): void;
+  drawer(title: string, body: VKid, footer?: VKid): void; sheet(title: string, sub: string, body: VKid, footer?: VKid): void; close(): void;
 }
 
 export function header(c: Ctx, opts: { crumb?: string; title?: string; pill?: HTMLElement | null; meta?: string } = {}) {

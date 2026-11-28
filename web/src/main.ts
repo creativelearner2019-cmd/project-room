@@ -2,35 +2,43 @@ import "./styles.css";
 import type { Room } from "./rules";
 import { DemoBackend, HostBackend, applyTheme } from "./bridge";
 import type { Backend } from "./bridge";
-import { actionsPanel, h } from "./ui";
+import { actionsPanel } from "./ui";
+import { h } from "./vdom";
+import type { El, Kid } from "./vdom";
+import { render } from "preact";
 import type { Ctx } from "./ui";
 import { screenHome, screenRoom } from "./screens-room";
 import { screenReview } from "./screens-review";
 import { screenGraph, screenNRM, screenSF } from "./screens-model";
 import { screenExplore, screenHandoff, screenPlan } from "./screens-delivery";
-import { panelCollapsed, progressPanel, tickSince } from "./screens-extra";
+import { panelCollapsed, tickSince } from "./screens-extra";
 
-// App shell: routing, rendering, drawers and toasts. One bundle serves every screen;
-// each MCP App resource just sets a different starting screen.
+// App shell (Preact): routing, rendering, drawers and toasts. One bundle serves every screen;
+// each MCP App resource just sets a different starting screen. App holds the state; paint() re-renders.
 
 declare const __SEED__: Room;
 declare const __SCREEN__: string;
 
-export const SCREENS: [string, string, (c: Ctx) => HTMLElement][] = [
+export const SCREENS: [string, string, (c: Ctx) => Kid][] = [
   ["home", "Projects", screenHome], ["room", "Project room", screenRoom], ["review", "Review", screenReview], ["graph", "Graph", screenGraph],
   ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["plan", "Plan", screenPlan], ["handoff", "Handoff", screenHandoff], ["explore", "Explore", screenExplore],
 ];
 export const WIDE = new Set(["graph", "sf", "nrm", "explore"]);
 
+interface Overlay { kind: "drawer" | "sheet"; title: string; sub?: string; body: Kid; footer?: Kid }
+interface Toast { m: string; err: boolean; id: number }
+
 export const App = {
-  be: null as any as Backend, room: null as any as Room, screen: "room", param: undefined as string | undefined, overlay: null as HTMLElement | null,
+  be: null as any as Backend, room: null as any as Room, screen: "room", param: undefined as string | undefined,
+  overlay: null as Overlay | null, toastNow: null as Toast | null, root: null as HTMLElement | null,
   async start() {
     const embedded = window.parent !== window;
     this.be = embedded ? new HostBackend() : new DemoBackend(__SEED__);
     applyTheme(localStorage.getItem("scd-theme") || "dark");
     this.screen = new URLSearchParams(location.search).get("screen") || __SCREEN__ || "room";
+    this.root = document.createElement("div"); this.root.id = "root"; this.root.style.display = "contents"; document.body.appendChild(this.root);
     try { this.room = await this.be.load(); } catch (e: any) {
-      document.body.textContent = ""; document.body.appendChild(h("div", { style: "padding:40px" }, h("h2", {}, "Could not load the project room"), h("p", {}, String(e?.message || e)))); return;
+      render(h("div", { style: "padding:40px" }, h("h2", {}, "Could not load the project room"), h("p", {}, String(e?.message || e))), this.root); return;
     }
     if (this.be.theme) applyTheme(this.be.theme);
     if (this.be.initialView) { this.screen = "explore"; this.param = JSON.stringify(this.be.initialView); }
@@ -51,12 +59,9 @@ export const App = {
       },
       toast: (m, err) => this.toast(m, err),
       callRaw: (tool, args) => this.be.call(tool, args),
-      setRoom: (room, screen, keepOverlay) => { this.room = room; if (screen) { this.screen = screen; this.param = undefined; } const ov = keepOverlay ? this.overlay : null; this.overlay = null; this.render(); if (ov) { this.overlay = ov; document.body.appendChild(ov); } },
-      drawer: (title, body, footer) => this.showOverlay(h("div", {}, h("div", { class: "scrim", onclick: () => this.closeOverlay() }),
-        h("div", { class: "drawer", role: "dialog", "aria-label": title }, h("header", {}, title, h("button", { onclick: () => this.closeOverlay(), "aria-label": "Close" }, "×")), h("div", { class: "body" }, body), footer ? h("footer", {}, footer) : null))),
-      sheet: (title, sub, body, footer) => this.showOverlay(h("div", {}, h("div", { class: "scrim", onclick: () => this.closeOverlay() }),
-        h("div", { class: "sheet", role: "dialog", "aria-label": title }, h("header", { style: "padding:16px" }, h("h2", { style: "margin:0;font-size:18px" }, title), h("div", { class: "meta" }, sub)),
-          h("div", { class: "body", style: "flex:1;overflow:auto;padding:0 16px" }, body), footer ? h("footer", { style: "padding:12px 16px" }, footer) : null))),
+      setRoom: (room, screen, keepOverlay) => { this.room = room; if (screen) { this.screen = screen; this.param = undefined; } const ov = keepOverlay ? this.overlay : null; this.render(); if (ov) { this.overlay = ov; this.paint(); } },
+      drawer: (title, body, footer) => this.showOverlay({ kind: "drawer", title, body, footer }),
+      sheet: (title, sub, body, footer) => this.showOverlay({ kind: "sheet", title, sub, body, footer }),
       close: () => this.closeOverlay(),
     };
   },
@@ -68,20 +73,37 @@ export const App = {
     try { const res = await this.be.call("get_room", {}); if (res?.room) this.refresh(res.room); } catch { /* keep the last state; try again next tick */ } finally { this.polling = false; }
   },
   // Re-render with new room state without losing an open drawer, the scroll position or text being typed.
+  // An open drawer is its own subtree, so the screen behind it updates; text being typed on the screen defers the update.
   refresh(room: Room) {
-    const typing = document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) || (document.activeElement as HTMLElement | null)?.isContentEditable;
+    const a = document.activeElement as HTMLElement | null;
+    const typing = !!a && (["INPUT", "TEXTAREA"].includes(a.tagName) || a.isContentEditable) && !a.closest(".drawer, .sheet");
     this.room = room;
-    if (this.overlay || typing) { this.stale = true; const p = document.querySelector(".progress"); if (p) { const c = this.ctx(); const np = progressPanel(c, (p as HTMLElement).closest(".runbox") ? ["executing"] : undefined); if (np) p.replaceWith(np); } return; }
-    const y = window.scrollY; this.render(); window.scrollTo(0, y);
+    if (typing) { this.stale = true; return; }
+    const y = window.scrollY; this.paint(); window.scrollTo(0, y);
   },
-  showOverlay(el: HTMLElement) { this.closeOverlay(); this.overlay = el; document.body.appendChild(el); (el.querySelector("textarea, select, button") as HTMLElement | null)?.focus(); },
-  closeOverlay() { const had = !!this.overlay; this.overlay?.remove(); this.overlay = null; if (had && this.stale) { this.stale = false; const y = window.scrollY; this.render(); window.scrollTo(0, y); } },
+  showOverlay(o: Overlay) {
+    this.closeOverlay(); this.overlay = o; this.paint();
+    (this.root!.querySelector(".drawer textarea, .drawer select, .drawer button, .sheet textarea, .sheet select, .sheet button") as HTMLElement | null)?.focus();
+  },
+  closeOverlay() {
+    const had = !!this.overlay; this.overlay = null;
+    if (had) { const y = window.scrollY; this.stale = false; this.paint(); window.scrollTo(0, y); }
+  },
+  toastTimer: 0 as any,
   toast(m: string, err = false) {
-    document.querySelectorAll(".toast").forEach(t => t.remove());
-    const t = h("div", { class: `toast ${err ? "err" : ""}`, role: "status" }, m); document.body.appendChild(t); setTimeout(() => t.remove(), err ? 6000 : 3500);
+    clearTimeout(this.toastTimer); this.toastNow = { m, err, id: Date.now() }; this.paint();
+    this.toastTimer = setTimeout(() => { this.toastNow = null; this.paint(); }, err ? 6000 : 3500);
   },
-  render() {
-    this.stale = false; this.closeOverlay();
+  render() { this.stale = false; this.overlay = null; this.paint(); },
+  overlayView(o: Overlay): El {
+    const close = () => this.closeOverlay();
+    if (o.kind === "drawer") return h("div", {}, h("div", { class: "scrim", onclick: close }),
+      h("div", { class: "drawer", role: "dialog", "aria-label": o.title }, h("header", {}, o.title, h("button", { onclick: close, "aria-label": "Close" }, "×")), h("div", { class: "body" }, o.body), o.footer ? h("footer", {}, o.footer) : null));
+    return h("div", {}, h("div", { class: "scrim", onclick: close }),
+      h("div", { class: "sheet", role: "dialog", "aria-label": o.title }, h("header", { style: "padding:16px" }, h("h2", { style: "margin:0;font-size:18px" }, o.title), h("div", { class: "meta" }, o.sub)),
+        h("div", { class: "body", style: "flex:1;overflow:auto;padding:0 16px" }, o.body), o.footer ? h("footer", { style: "padding:12px 16px" }, o.footer) : null));
+  },
+  paint() {
     const c = this.ctx(); const fn = (SCREENS.find(x => x[0] === this.screen) || SCREENS[1])[2];
     const r = this.room;
     const rail = h("nav", { class: "rail", "aria-label": "Screens" },
@@ -91,12 +113,13 @@ export const App = {
       h("div", { class: "avatar", title: r.user.name }, r.user.initials || r.user.name.split(" ").map(x => x[0]).join("")));
     const tabs = h("div", { class: "tabs", role: "tablist" }, SCREENS.map(([id, label]) => h("button", { class: id === this.screen ? "on" : "", role: "tab", "aria-selected": id === this.screen, onclick: () => c.go(id) }, label)));
     const demo = this.be.mode === "demo" ? h("div", { class: "mode" }, "Demo mode — opened outside an AI host. Actions run against a local copy of the room with the same rules; nothing is saved. Acting as ",
-      h("select", { onchange: (e: Event) => c.act("set_actor", { user_id: (e.target as HTMLSelectElement).value }), "aria-label": "Acting as" },
+      h("select", { onchange: (e: Event) => c.act("set_actor", { user_id: (e.target as HTMLSelectElement).value }), "aria-label": "Acting as", value: r.people.find(p => p.name === r.user.name)?.id },
         r.people.map(p => h("option", { value: p.id, selected: p.name === r.user.name }, `${p.name} (${p.roles.join(", ").replace(/_/g, " ")})`)))) : null;
     const main = h("main", { class: "main" }, demo, tabs, fn(c));
     const shell = h("div", { class: `shell ${WIDE.has(this.screen) ? "wide" : ""} ${!WIDE.has(this.screen) && panelCollapsed() ? "collapsed" : ""}` }, main, WIDE.has(this.screen) ? null : actionsPanel(c));
-    const toasts = [...document.querySelectorAll(".toast")];
-    document.body.replaceChildren(h("div", { class: "strip" }), rail, shell, ...toasts);
+    const t = this.toastNow;
+    render(h("div", { style: "display:contents" }, h("div", { class: "strip" }), rail, shell, this.overlay ? this.overlayView(this.overlay) : null,
+      t ? h("div", { key: t.id, class: `toast ${t.err ? "err" : ""}`, role: "status" }, t.m) : null), this.root!);
   },
 };
 document.addEventListener("keydown", e => { if (e.key === "Escape") App.closeOverlay(); });
