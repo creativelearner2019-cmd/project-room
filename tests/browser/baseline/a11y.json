@@ -19,10 +19,6 @@
   "count": 1,
   "example": "pre —   Element should have focusable content"
  },
- "dark · Handoff · target-size": {
-  "count": 2,
-  "example": "button[aria-label=\"Previous page\"] —   Target has insufficient size (14.4px by 24px, should be at least 24px by 24px)"
- },
  "dark · Network & resources · color-contrast": {
   "count": 2,
   "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
@@ -82,10 +78,6 @@
  "light · Handoff · scrollable-region-focusable": {
   "count": 1,
   "example": "pre —   Element should have focusable content"
- },
- "light · Handoff · target-size": {
-  "count": 2,
-  "example": "button[aria-label=\"Previous page\"] —   Target has insufficient size (14.4px by 24px, should be at least 24px by 24px)"
  },
  "light · Network & resources · color-contrast": {
   "count": 1,

@@ -123,5 +123,4 @@ Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
   Elsewhere, `tests/browser/baseline/a11y.json` lists issues that predate the check and may not grow: colour
   contrast of the orange status pills and the demo-mode "Acting as" selector, diagrams marked as images that
   contain buttons, step names that differ from their visible text in the service flow, an unlabelled filter
-  select in the review queue, the spec.json preview not reachable by keyboard for scrolling, and small
-  page buttons in the handoff preview.
+  select in the review queue, and the spec.json preview not reachable by keyboard for scrolling.
