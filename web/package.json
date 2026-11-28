@@ -7,14 +7,18 @@
   "description": "MCP App screens and static dashboard for the telecom-design-studio plugin.",
   "scripts": {
     "build": "vite build && vite build --config vite.model.config.ts",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
   },
   "devDependencies": {
+    "@testing-library/preact": "^3.2.6",
     "@types/cytoscape": "^3.21.9",
+    "jsdom": "^31.0.1",
     "json-schema-to-typescript": "^16.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.4",

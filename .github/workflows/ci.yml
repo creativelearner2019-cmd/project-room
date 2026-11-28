@@ -26,6 +26,8 @@ jobs:
         run: |
           npm run --prefix web typecheck
           python build.py
+      - name: Unit tests (Vitest)
+        run: npm test --prefix web
       - name: Tests (server, rules parity, team git, model, wireframes, browser walk-throughs)
         run: |
           set -e

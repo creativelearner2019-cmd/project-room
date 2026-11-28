@@ -7,6 +7,6 @@ export default defineConfig({
   base: "./",
   plugins: [viteSingleFile({ removeViteModuleLoader: true })],
   // React Flow runs on Preact through preact/compat
-  resolve: { alias: { react: "preact/compat", "react-dom/test-utils": "preact/test-utils", "react-dom": "preact/compat", "react/jsx-runtime": "preact/jsx-runtime" } },
+  resolve: { alias: { react: "preact/compat", "react-dom/test-utils": "preact/test-utils", "react-dom": "preact/compat", "react/jsx-runtime": "preact/jsx-runtime", "react-compiler-runtime": "preact/compat/compiler-runtime" } },
   build: { outDir: "build/app", emptyOutDir: true, target: "es2021", reportCompressedSize: false, chunkSizeWarningLimit: 4096 },
 });
