@@ -1,6 +1,9 @@
+import { h, s } from "./vdom";
+import type { El } from "./vdom";
+import { createRef } from "preact";
 import { CLOSED, Rules } from "./rules";
 import type { GNode, IStep, Interp } from "./rules";
-import { TYPE_LABEL, btn, evidenceBlock, fmt, gated, h, header, headline, pill, plural, s, sec } from "./ui";
+import { TYPE_LABEL, btn, evidenceBlock, fmt, gated, header, headline, pill, plural, sec } from "./ui";
 import type { Ctx } from "./ui";
 import { wrap } from "./screens-model";
 import { evidenceSummary, progressPanel } from "./screens-extra";
@@ -62,7 +65,7 @@ export function interpretationCard(c: Ctx) {
 // Correction drawer (wireframe p11–p12): the interpretation, the conversation so far, and a composer.
 export function correctionDrawer(c: Ctx, it: Interp, readOnly = false) {
   const src = c.room.sources.find(x => x.id === it.source);
-  const thread: HTMLElement[] = [h("div", { class: "bubble" }, h("b", {}, src?.title || it.source), h("ul", { style: "margin:8px 0;padding-left:18px" }, (it.history[0]?.fields || it.fields).map(f => h("li", {}, `${f.key}: ${f.value}`))),
+  const thread: El[] = [h("div", { class: "bubble" }, h("b", {}, src?.title || it.source), h("ul", { style: "margin:8px 0;padding-left:18px" }, (it.history[0]?.fields || it.fields).map(f => h("li", {}, `${f.key}: ${f.value}`))),
     h("p", { style: "margin:0" }, "What should change about the sequence, dependencies, or router ownership?"))];
   it.corrections.forEach((cr, i) => {
     thread.push(h("div", { class: "bubble me" }, cr.text, h("div", { class: "note" }, `${cr.actor}${cr.t ? " · " + fmt(cr.t) : ""}`)));
@@ -71,19 +74,19 @@ export function correctionDrawer(c: Ctx, it: Interp, readOnly = false) {
       h("ul", { style: "margin:6px 0 0;padding-left:18px" }, rev.fields.map(f => h("li", {}, `${f.key}: ${f.value}`)))));
     else if (i === it.corrections.length - 1) thread.push(h("div", { class: "bubble" }, h("i", {}, "The interpretation agent is revising it…")));
   });
-  const ta = h("textarea", { rows: 3, placeholder: "Describe the sequence, prerequisites, or exceptions" }) as HTMLTextAreaElement;
-  const send = async () => { const res = await c.callRaw("correct_interpretation", { text: ta.value, interp_id: it.id }); c.toast(res.message, !res.ok); if (!res.ok) return; c.setRoom(res.room);
-    if (c.be.mode === "host") await c.be.ask(`A reviewer corrected interpretation ${it.id} in project room "${res.room.room.name}": "${ta.value.trim()}". Revise it with propose_interpretation (interp_id ${it.id}), keeping source references.`); };
+  const ref = createRef<HTMLTextAreaElement>(); const ta = { get value() { return ref.current!.value; }, set value(v: string) { ref.current!.value = v; } };
+  const send = async () => { const text = ta.value; const res = await c.callRaw("correct_interpretation", { text, interp_id: it.id }); c.toast(res.message, !res.ok); if (!res.ok) return; c.setRoom(res.room);
+    if (c.be.mode === "host") await c.be.ask(`A reviewer corrected interpretation ${it.id} in project room "${res.room.room.name}": "${text.trim()}". Revise it with propose_interpretation (interp_id ${it.id}), keeping source references.`); };
   c.drawer("Correct Interpretation", h("div", {}, thread,
     readOnly || it.status === "confirmed" ? null : h("button", { class: "suggest", onclick: () => (ta.value = "Run access provisioning and router configuration in parallel; skip configuration for customer-managed routers.") },
       h("b", {}, "› Run parallel work; skip customer-managed routers"), h("span", {}, "Clarify dependencies and the router ownership exception."))),
-    readOnly || it.status === "confirmed" ? undefined : h("div", {}, h("div", { class: "compose" }, ta, btn("Send", send, "solid")),
+    readOnly || it.status === "confirmed" ? undefined : h("div", {}, h("div", { class: "compose" }, h("textarea", { ref, rows: 3, placeholder: "Describe the sequence, prerequisites, or exceptions" }), btn("Send", send, "solid")),
       h("div", { class: "note" }, "Your correction is saved as human rationale. The interpretation agent then proposes a revised version for confirmation.")));
 }
 
 export const QUEUE_ST = ["proposed", "inferred", "conflict", "incomplete", "rework", "impacted"];
 
-export function screenReview(c: Ctx): HTMLElement {
+export function screenReview(c: Ctx): El {
   const r = c.room;
   const filter = c.param && c.param.startsWith("f:") ? c.param.slice(2) : "pending";
   const list = r.nodes.filter(n => filter === "all" || (filter === "pending" ? QUEUE_ST.includes(n.status) : n.status === filter));
@@ -111,8 +114,9 @@ export function itemDetail(c: Ctx, n: GNode) {
   const down = Rules.downstream(r, n.id).map(id => r.nodes.find(x => x.id === id)!).filter(Boolean);
   const blocking = r.findings.filter(f => f.affects.includes(n.id) && !CLOSED.includes(f.status));
   const hist = r.audit.filter(a => a.target === n.id);
-  const sel = h("select", {}, ([["approve", "Approve"], ["approve_conditions", "Approve with conditions"], ["reject", "Reject"], ["rework", "Return for rework"], ["not_applicable", "Not applicable"], ["annotate", "Add note only"]] as [string, string][]).map(([v, l]) => h("option", { value: v }, l))) as HTMLSelectElement;
-  const ta = h("textarea", { rows: 3, placeholder: "Rationale, conditions or note (required except for a plain approval)" }) as HTMLTextAreaElement;
+  const selRef = createRef<HTMLSelectElement>(), taRef = createRef<HTMLTextAreaElement>();
+  const sel = h("select", { ref: selRef }, ([["approve", "Approve"], ["approve_conditions", "Approve with conditions"], ["reject", "Reject"], ["rework", "Return for rework"], ["not_applicable", "Not applicable"], ["annotate", "Add note only"]] as [string, string][]).map(([v, l]) => h("option", { value: v }, l)));
+  const ta = h("textarea", { ref: taRef, rows: 3, placeholder: "Rationale, conditions or note (required except for a plain approval)" });
   const canDecide = Rules.has(r, "reviewer") || Rules.has(r, "approver");
   return sec("Item under review", n.label, `${TYPE_LABEL[n.type]} · ${n.id}`,
     h("div", { class: "card" },
@@ -126,7 +130,7 @@ export function itemDetail(c: Ctx, n: GNode) {
       down.length ? h("div", { class: "chips" }, down.map(d => h("button", { class: "chip", onclick: () => c.go("review", d.id) }, `${d.label}`))) : h("p", { class: "empty" }, "No downstream items."),
       h("div", { class: "sec-label", style: "margin-top:14px" }, "Decision"),
       h("label", { class: "field" }, sel), h("label", { class: "field" }, h("span", {}, "Rationale"), ta),
-      gated("Record decision", canDecide ? [] : ["You need the reviewer or approver role."], async () => { await c.act("review_item", { item_id: n.id, decision: sel.value, rationale: ta.value }); }),
+      gated("Record decision", canDecide ? [] : ["You need the reviewer or approver role."], async () => { await c.act("review_item", { item_id: n.id, decision: selRef.current!.value, rationale: taRef.current!.value }); }),
       hist.length ? h("div", { style: "margin-top:14px" }, h("div", { class: "sec-label" }, "Review history"), hist.map(a => h("p", { class: "note" }, `${fmt(a.t)} · ${a.actor}: ${a.action} (${a.from} → ${a.to})${a.rationale ? ` — “${a.rationale}”` : ""}`))) : null,
       h("div", { class: "btns" }, btn("Show in graph", () => c.go("graph", n.id), "quiet"))));
 }
