@@ -1,6 +1,6 @@
 # Telecom Design Workspace — Skills, Plugin & MCP Build Plan
 
-> Snapshot of the Claude Doc (https://claude.ai/artifact/WDyaSCxroUkwGqDgyqa8ME), revision 24. The live document is the source of truth. Companion: [build roadmap](build-roadmap.md).
+> Snapshot of the Claude Doc (https://claude.ai/artifact/WDyaSCxroUkwGqDgyqa8ME), revision 26. The live document is the source of truth. Companion: [build roadmap](build-roadmap.md).
 
 2026-11-27 · @Creative Learner
 
@@ -130,7 +130,7 @@ The handoff task fails with the reasons when any check fails.
 - Each baseline approval keeps an exact copy of spec.json; any two versions, or a version and the draft, can be compared.
 - After approval, a rework runs on a copy of the baseline. Accepting it needs a new baseline approval; discarding it restores the copy exactly.
 
-**Stack as built:** the code now runs on the planned stack, shown in the Technology stack table above. The move kept MCP tool names, arguments, visibility and results, the ontology (1.2.0), spec.json and its fingerprints, the validation report, the audit chain and roles digests. Two visible differences: knowledge-graph links are straight lines, and each screen page is about 1.3 MB.
+**Stack as built:** the code now runs on the planned stack, shown in the Technology stack table above. The move kept MCP tool names, arguments, visibility and results, the ontology (1.2.0), spec.json and its fingerprints, the validation report, the audit chain and roles digests. Two visible differences: knowledge-graph links are straight lines, and each screen page carries only the diagram library it draws (about 0.75 MB for Project room and Handoff, up to 1.5 MB for Explore and the static dashboard). Inside a host, a tab for a screen that isn't on the page asks the assistant to open that screen.
 
 ## MCP Apps
 
@@ -185,7 +185,7 @@ Python runs the MCP servers and every deterministic rule; TypeScript builds the 
 | Layer | As built | Why |
 | --- | --- | --- |
 | Server language | Python 3.11+ (CI on 3.12) | Deterministic rules, validation, spec assembly, parsing and git live here. |
-| UI language and build | TypeScript, bundled by Vite with vite-plugin-singlefile into one self-contained HTML file per screen; `build.py` adds the seed room and the ontology, spec-schema and sample-workspace embeds | As planned. Each screen page is about 1.3 MB, mostly the diagram libraries. |
+| UI language and build | TypeScript, bundled by Vite with vite-plugin-singlefile into one self-contained HTML file per screen; `build.py` adds the seed room and the ontology, spec-schema and sample-workspace embeds | As planned. Each screen page carries only the diagram library it draws: about 0.75 MB with none, 1.05–1.2 MB with one, 1.5 MB for Explore and the dashboard. |
 | MCP servers | Official MCP Python SDK, stdio only: scd-studio (core) plus scd-docparse and scd-workspace | Local-only: the host starts each as a process. No hosting, no network listener. |
 | MCP App bridge | Official MCP Apps TypeScript SDK (`@modelcontextprotocol/ext-apps`): handshake, `tools/call`, `ui/message`, host theme and automatic size reports; a demo backend for the static dashboard; polling while an agent works | As planned. Approvals stay app-only tools. |
 | Contracts | JSON Schema 2020-12 for spec.json, room.json, roles.json, audit entries, manifests and view specs; Pydantic models generated with datamodel-code-generator and TypeScript types with json-schema-to-typescript; a parity test that requires identical Python and TypeScript answers, including spec fingerprints | As planned. |

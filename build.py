@@ -2,9 +2,10 @@
 
 Usage: python3 build.py   (runs `npm run build` in web/; run `npm ci --prefix web` once first)
 
-Vite (with vite-plugin-singlefile) bundles web/src into one self-contained page, web/build/app/index.html.
-This script copies it once per screen and adds what differs per page: the title, the starting screen and
-the seed room, plus the ontology, spec schema and sample workspace that the screens read at start.
+Vite (with vite-plugin-singlefile) bundles web/src into self-contained pages, one per bundle
+(web/build/<bundle>/index.html). Each screen page uses the bundle with only the diagram library it draws
+(see web/vite.config.ts). This script copies a bundle per screen and adds what differs per page: the title,
+the starting screen and the seed room, plus the ontology, spec schema and sample workspace.
 
 Outputs
   web/dist/<screen>.html      one self-contained MCP App resource per screen
@@ -12,6 +13,7 @@ Outputs
   python/scd_studio/ui/*.html copies served by the MCP server
 """
 import json
+import os
 import subprocess
 import sys
 import pathlib
@@ -19,6 +21,9 @@ import shutil
 
 ROOT = pathlib.Path(__file__).parent
 WEB = ROOT / "web"
+# screen -> bundle (web/vite.config.ts): core has no diagram library, graph has Cytoscape.js,
+# flow has React Flow + dagre, full has both
+BUNDLE = {"room": "core", "handoff": "core", "graph": "graph", "nrm": "graph", "review": "flow", "sf": "flow", "plan": "flow", "explore": "full"}
 APP_SCREENS = {
     "room": "Project room — readiness & gaps",
     "review": "Review queue",
@@ -55,18 +60,22 @@ def main() -> None:
     if not (WEB / "node_modules").exists():
         sys.exit("web/node_modules is missing: run `npm ci --prefix web` first.")
     shutil.rmtree(WEB / "build", ignore_errors=True)
-    subprocess.run(["npm", "run", "--silent", "build"], cwd=WEB, check=True, env={**__import__("os").environ, "VITE_CONFIG_NATIVE_IGNORE_WARNING": "true"})
-    app = (WEB / "build" / "app" / "index.html").read_text()
+    env = {**os.environ, "VITE_CONFIG_NATIVE_IGNORE_WARNING": "true"}
+    apps = {}
+    for b in sorted(set(BUNDLE.values()) | {"full"}):
+        subprocess.run(["npx", "--no-install", "vite", "build", "--logLevel", "warn"], cwd=WEB, check=True, env={**env, "SCD_BUNDLE": b})
+        apps[b] = (WEB / "build" / b / "index.html").read_text()
+    subprocess.run(["npx", "--no-install", "vite", "build", "--logLevel", "warn", "--config", "vite.model.config.ts"], cwd=WEB, check=True, env=env)
     seed = json.dumps(json.loads((ROOT / "data" / "room-northstar.json").read_text())).replace("</", "<\\/")
     dist = WEB / "dist"
     dist.mkdir(exist_ok=True)
     for screen, title in APP_SCREENS.items():
-        (dist / f"{screen}.html").write_text(page(title, screen, app, seed))
-    (dist / "dashboard.html").write_text(page("Telecom Design Studio — dashboard", "home", app, seed))
+        (dist / f"{screen}.html").write_text(page(title, screen, apps[BUNDLE[screen]], seed))
+    (dist / "dashboard.html").write_text(page("Telecom Design Studio — dashboard", "home", apps["full"], seed))
     pilot = ROOT / "data" / "room-pilot.json"
     if pilot.exists():  # pilot room extracted from a real document
         pseed = json.dumps(json.loads(pilot.read_text())).replace("</", "<\\/")
-        (dist / "pilot-dashboard.html").write_text(page("Pilot — Consolidated Fulfillment Orchestration", "room", app, pseed))
+        (dist / "pilot-dashboard.html").write_text(page("Pilot — Consolidated Fulfillment Orchestration", "room", apps["full"], pseed))
     ui = ROOT / "plugin" / "server" / "scd_studio" / "ui"
     ui.mkdir(parents=True, exist_ok=True)
     for f in [x for x in dist.glob("*.html") if not x.name.startswith("pilot")]:
@@ -74,7 +83,8 @@ def main() -> None:
     seed_dir = ROOT / "plugin" / "server" / "scd_studio" / "seed"
     seed_dir.mkdir(exist_ok=True)
     shutil.copy(ROOT / "data" / "room-northstar.json", seed_dir / "room-northstar.json")
-    print(f"Built {len(APP_SCREENS) + 1} pages, {len(app) // 1024} KB of bundled script and styles each.")
+    sizes = ", ".join(f"{s} {(dist / f'{s}.html').stat().st_size // 1024} KB" for s in [*APP_SCREENS, "dashboard"])
+    print(f"Built {len(APP_SCREENS) + 1} pages: {sizes}.")
 
 
 if __name__ == "__main__":

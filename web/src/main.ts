@@ -18,6 +18,21 @@ import { panelCollapsed } from "./screens-extra";
 
 declare const __SEED__: Room;
 declare const __SCREEN__: string;
+// The screens this page is built with (vite.config.ts); null means every screen (Explore, the static dashboard).
+declare const __PAGE_SCREENS__: string[] | null;
+const ON_PAGE = (sc: string) => !__PAGE_SCREENS__ || __PAGE_SCREENS__.includes(sc);
+// The host screen and its open tool for each screen, used when a screen is not on this page.
+const HOST_SCREEN: Record<string, [string, string]> = {
+  review: ["review queue", "open_review_queue"], graph: ["knowledge graph", "open_knowledge_graph"], sf: ["Service Fulfillment view", "open_service_fulfillment"],
+  nrm: ["Network & Resource view", "open_network_resources"], plan: ["plan board", "open_plan_board"], explore: ["exploration view", "open_explore"],
+};
+/** The message that asks the host's assistant to open a screen this page doesn't carry, with what was selected. */
+export function openScreenMessage(sc: string, p?: string): string {
+  const [name, tool] = HOST_SCREEN[sc];
+  if (sc === "explore" && p) return `Show this exploration view with propose_view: ${p}`;
+  const item = (p || "").split("|")[0].replace(/^f:/, "");
+  return `Open the ${name} (${tool})${item ? ` and select ${item}` : ""}.`;
+}
 
 export const SCREENS: [string, string, (c: Ctx) => Kid][] = [
   ["home", "Projects", screenHome], ["room", "Project room", screenRoom], ["review", "Review", screenReview], ["graph", "Graph", screenGraph],
@@ -35,14 +50,17 @@ export const App = {
     const embedded = window.parent !== window;
     this.be = embedded ? new HostBackend() : new DemoBackend(__SEED__);
     applyTheme(localStorage.getItem("scd-theme") || "dark");
-    this.screen = new URLSearchParams(location.search).get("screen") || __SCREEN__ || "room";
+    const q = new URLSearchParams(location.search);
+    this.screen = q.get("screen") || __SCREEN__ || "room"; this.param = q.get("param") || undefined;
     this.root = document.createElement("div"); this.root.id = "root"; this.root.style.display = "contents"; document.body.appendChild(this.root);
     try { this.room = await this.be.load(); } catch (e: any) {
       render(h("div", { style: "padding:40px" }, h("h2", {}, "Could not load the project room"), h("p", {}, String(e?.message || e))), this.root); return;
     }
     if (this.be.theme) applyTheme(this.be.theme);
     if (this.be.initialView) { this.screen = "explore"; this.param = JSON.stringify(this.be.initialView); }
-    this.render();
+    if (!ON_PAGE(this.screen)) {  // asked for a screen this page doesn't carry: show the page's own screen and hand that one on
+      const [sc, p] = [this.screen, this.param]; this.screen = __SCREEN__; this.param = undefined; this.render(); this.ctx().go(sc, p);
+    } else this.render();
     // Live updates: the demo backend pushes changes from its simulated agent; in a host we poll while an agent works.
     this.be.onChange = (room: Room) => this.refresh(room);
     if (this.be.mode === "host") setInterval(() => this.poll(), 2500);
@@ -51,7 +69,16 @@ export const App = {
     return {
       // room is read live: a drawer opened from this context after an action sees the room the action returned
       get room() { return App.room; }, be: this.be, screen: this.screen, param: this.param, dashboard: this.be.mode === "demo",
-      go: (sc, p) => { this.screen = sc; this.param = p; this.overlay = null; this.render(); window.scrollTo(0, 0); },
+      go: (sc, p) => {
+        if (!ON_PAGE(sc)) {
+          // This page is built without that screen's diagram library: in a host, ask the assistant to open the
+          // screen; outside one, open it in the static dashboard, which carries every screen.
+          if (this.be.mode === "host") { const m = openScreenMessage(sc, p); this.be.ask(m).then(() => this.toast(`Asked the assistant to open the ${HOST_SCREEN[sc][0]}.`), e => this.toast(String(e?.message || e), true)); }
+          else location.href = `dashboard.html?screen=${encodeURIComponent(sc)}${p ? `&param=${encodeURIComponent(p)}` : ""}`;
+          return;
+        }
+        this.screen = sc; this.param = p; this.overlay = null; this.render(); window.scrollTo(0, 0);
+      },
       act: async (tool, args) => {
         try { const res = await this.be.call(tool, args); if (res.ok) { this.room = res.room; this.render(); } this.toast(res.message, !res.ok); return res.ok; }  // a refusal keeps the open form and its text
         catch (e: any) { this.toast(String(e?.message || e), true); return false; }

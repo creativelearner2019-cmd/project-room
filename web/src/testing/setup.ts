@@ -9,3 +9,4 @@ g.__SPEC_SCHEMA__ = read("../../../plugin/server/scd_studio/schemas/studio-model
 g.__SAMPLE_WS__ = read("../../../data/sample-workspace-inventory.json");
 g.__SEED__ = read("../../../data/room-northstar.json");
 g.__SCREEN__ = "room";
+g.__PAGE_SCREENS__ = null;  // the full bundle: every screen

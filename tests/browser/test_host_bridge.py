@@ -118,6 +118,16 @@ def walk():
         assert msg and msg[-1]["params"]["role"] == "user", msg
         assert msg[-1]["params"]["content"][0]["text"] == "[Northstar Systems · room] What blocks the plan?", msg[-1]
 
+        # the room page is built without the diagram libraries: the Graph tab asks the host to open that screen
+        app.get_by_role("tab", name="Graph").click()
+        expect(app.locator(".toast").filter(has_text="Asked the assistant to open the knowledge graph.")).to_be_visible()
+        msg = [x for x in page.evaluate("hostLog") if x["method"] == "ui/message"]
+        assert msg[-1]["params"]["content"][0]["text"] == "Open the knowledge graph (open_knowledge_graph).", msg[-1]
+        expect(app.get_by_role("tab", name="Project room")).to_have_attribute("aria-selected", "true")  # the page stays where it was
+        app.get_by_role("tab", name="Handoff").click()  # a screen this page carries still opens in place
+        expect(app.get_by_role("tab", name="Handoff")).to_have_attribute("aria-selected", "true")
+        app.get_by_role("tab", name="Project room").click()
+
         # host polling while the assistant works: progress reported over MCP appears without any click
         call("report_progress", {"kind": "extracting", "label": "Extracting sources", "done": 0, "total": 3,
                                  "steps": [{"label": "Read S1", "state": "active"}, {"label": "Read S2", "state": "pending"}, {"label": "Propose items", "state": "pending"}]})

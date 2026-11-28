@@ -118,4 +118,4 @@ Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
 - `tools/validate_plugin.py` uses a transcribed `mcp.schema.json` and a rebuilt
   `plugin.schema.json`; also run the official schemas.
 - `web/src/rules.ts` (demo mode) and `rules.py` (authoritative) must stay in step; `tests/test_parity.py` checks the model and the validation.
-- Each screen is one self-contained HTML file of about 1.3 MB (Cytoscape.js and React Flow are most of it), as MCP App resources must be.
+- Each screen is one self-contained HTML file, as MCP App resources must be, carrying only the diagram library it draws: Project room and Handoff about 0.75 MB (no diagram library), Review, Service Fulfillment and Plan about 1.05 MB (React Flow + dagre), Graph and Network & Resource about 1.2 MB (Cytoscape.js), Explore and the static dashboard about 1.5 MB (both). Inside a host, a tab for a screen the page doesn't carry asks the assistant to open that screen (its open_* tool), so the item selected on the first page isn't carried over automatically; outside a host it opens in the static dashboard.
