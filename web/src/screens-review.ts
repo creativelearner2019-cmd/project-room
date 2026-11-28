@@ -1,4 +1,4 @@
-import { h, s } from "./vdom";
+import { h } from "./vdom";
 import type { El } from "./vdom";
 import { cloneElement, createRef } from "preact";
 import { CLOSED, Rules } from "./rules";
@@ -6,32 +6,27 @@ import type { GNode, IStep, Interp } from "./rules";
 import { TYPE_LABEL, btn, evidenceBlock, fmt, gated, header, headline, pill, plural, sec } from "./ui";
 import type { Ctx } from "./ui";
 import { wrap } from "./screens-model";
+import { FlowDiagram, dagreLayout } from "./diagrams";
+import type { FEdge, FNode } from "./diagrams";
 import { evidenceSummary, progressPanel } from "./screens-extra";
 import { itemOntology } from "./screens-model2";
 import { searchBox } from "./screens-team";
 
 // Review queue (wireframe p7–p12): interpretation card with flow, correction drawer, item queue with evidence and decisions.
 
-// Branching flow: steps placed in columns by dependency depth; parallel steps stack in one column.
+// Branching flow (React Flow + dagre): steps with no dependency between them stack in the same column and run in parallel.
 export function interpFlow(steps: IStep[]) {
-  const depth = new Map<string, number>();
-  const d = (st: IStep): number => { if (depth.has(st.id)) return depth.get(st.id)!; depth.set(st.id, 0); const v = st.deps.length ? 1 + Math.max(...st.deps.map(x => d(steps.find(y => y.id === x) || st))) : 0; depth.set(st.id, v); return v; };
-  steps.forEach(d);
-  const cols: IStep[][] = []; steps.forEach(st => (cols[depth.get(st.id)!] ||= []).push(st));
-  const bw = 176, bh = 40, gy = 14, maxRows = Math.max(1, ...cols.map(c => c.length)), H = maxRows * (bh + gy) + 10;
-  const W = Math.max(840, cols.length * (bw + 40)), gap = cols.length > 1 ? (W - 40 - bw * cols.length) / (cols.length - 1) : 0;
-  const pos = new Map<string, { x: number; y: number }>();
-  cols.forEach((col, ci) => col.forEach((st, ri) => pos.set(st.id, { x: 20 + ci * (bw + gap), y: 5 + ri * (bh + gy) + ((maxRows - col.length) * (bh + gy)) / 2 })));
+  const bw = 176, bh = 40;
+  const lay = dagreLayout(steps.map(st => ({ id: st.id, w: bw, h: bh })), steps.flatMap(st => st.deps.map(d => ({ from: d, to: st.id }))), { nodesep: 14, ranksep: 40, marginx: 20 });
   const fill: Record<string, string> = { ok: "#2b6f86", warn: "#5f6f80", accent: "#c4690f" };
-  return s("svg", { class: "diagram", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Interpreted service flow" },
-    s("defs", {}, s("marker", { id: "ia", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, s("path", { d: "M0 0L10 5L0 10z", fill: "#8aa0b8" }))),
-    steps.flatMap(st => st.deps.filter(x => pos.has(x)).map(dp => { const a = pos.get(dp)!, b = pos.get(st.id)!; const x1 = a.x + bw, y1 = a.y + bh / 2, x2 = b.x - 2, y2 = b.y + bh / 2;
-      return s("path", { d: `M${x1} ${y1}C${x1 + gap / 2} ${y1} ${x2 - gap / 2} ${y2} ${x2} ${y2}`, fill: "none", stroke: "#8aa0b8", "stroke-dasharray": st.state === "accent" || st.state === "warn" ? "3 3" : null, "marker-end": "url(#ia)" }); })),
-    steps.map(st => { const p = pos.get(st.id)!;
-      return s("g", {}, s("rect", { x: p.x, y: p.y, width: bw, height: bh, rx: 4, fill: fill[st.state] || fill.ok, stroke: st.state === "warn" ? "#e1a03a" : "none" }),
-        s("rect", { x: p.x + 6, y: p.y + 9, width: 22, height: 22, rx: 3, fill: "rgba(255,255,255,.18)" }),
-        s("text", { x: p.x + 34, y: p.y + 17, "font-size": 10.5, "font-weight": 600, fill: "#fff" }, wrap(st.label, 22)[0]),
-        s("text", { x: p.x + 34, y: p.y + 31, "font-size": 9.5, fill: "rgba(255,255,255,.75)" }, wrap(st.sub, 26)[0]), s("title", {}, `${st.label} — ${st.sub}`)); }));
+  const nodes: FNode[] = steps.map(st => { const q = lay.pos.get(st.id)!;
+    return { id: st.id, x: q.x, y: q.y, w: bw, h: bh, title: `${st.label} — ${st.sub}`,
+      style: `background:${fill[st.state] || fill.ok};border:1px solid ${st.state === "warn" ? "#e1a03a" : "transparent"};border-radius:4px;display:flex;align-items:center;gap:6px;padding:0 6px;color:#fff;overflow:hidden`,
+      content: h("div", { style: "display:flex;align-items:center;gap:6px;min-width:0" }, h("span", { style: "flex:none;width:22px;height:22px;border-radius:3px;background:rgba(255,255,255,.18)" }),
+        h("div", { style: "min-width:0;line-height:13px" }, h("div", { style: "font-size:10.5px;font-weight:600;white-space:nowrap" }, wrap(st.label, 22)[0]), h("div", { style: "font-size:9.5px;color:rgba(255,255,255,.75);white-space:nowrap" }, wrap(st.sub, 26)[0]))) }; });
+  const ids = new Set(steps.map(st => st.id));
+  const edges: FEdge[] = steps.flatMap(st => st.deps.filter(x => ids.has(x)).map(dp => ({ from: dp, to: st.id, dashed: st.state === "accent" || st.state === "warn" })));
+  return h(FlowDiagram, { label: "Interpreted service flow", nodes, edges, W: Math.max(840, lay.W), H: lay.H + 10 });
 }
 
 export let interpIdx = 0;

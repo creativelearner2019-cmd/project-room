@@ -164,6 +164,16 @@ table.t { width: 100%; border-collapse: collapse; font-size: 12px; }
 svg text { font-family: var(--sans); }
 .diagram { width: 100%; height: auto; display: block; }
 .node-rect { cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.diagram.cy, .diagram.rf { position: relative; width: 100%; }
+.cy-hit { position: absolute; inset: 0; pointer-events: none; }
+.cy-hit button { position: absolute; pointer-events: auto; background: transparent; border: 0; padding: 0; border-radius: 6px; }
+.cy-hit button:focus-visible, .rf-box:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.diagram.rf .react-flow { background: transparent; --xy-background-color: transparent; --xy-edge-label-background-color: transparent; }
+.diagram.rf .react-flow__node { font: inherit; }
+.diagram.rf .react-flow__node:has(.node-rect) { pointer-events: all !important; }
+.diagram.rf .react-flow__pane, .diagram.rf .react-flow__renderer { cursor: default; }
+.rf-box, .rf-stage { width: 100%; height: 100%; box-sizing: border-box; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--text-2); margin-top: 10px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 

@@ -7,6 +7,8 @@ import type { El } from "./vdom";
 import { createRef } from "preact";
 import type { Ctx } from "./ui";
 import { layered, statusLegend, wrap } from "./screens-model";
+import { FlowDiagram, dagreLayout } from "./diagrams";
+import type { FEdge, FNode } from "./diagrams";
 import { emailEditor, planRunPanel, reportReceipt } from "./screens-extra";
 import { compareView, flowView, manifestBlock, reworkCard, validationCard, versionCard } from "./screens-model2";
 
@@ -19,21 +21,16 @@ export const TASK_ST: Record<string, [string, string, string]> = {
 };
 export function taskGraph(c: Ctx): El {
   const r = c.room;
-  if (!r.plan.tasks.length) return h("p", { class: "empty" }, "No plan yet. The planning agent proposes one once the interpretation is confirmed."); const depth = new Map<string, number>();
-  const d = (t: Task): number => { if (depth.has(t.id)) return depth.get(t.id)!; const v = t.deps.length ? 1 + Math.max(...t.deps.map(x => d(r.plan.tasks.find(y => y.id === x)!))) : 0; depth.set(t.id, v); return v; };
-  r.plan.tasks.forEach(d);
-  const cols: Task[][] = []; r.plan.tasks.forEach(t => (cols[depth.get(t.id)!] ||= []).push(t));
-  const bw = 170, bh = 62, gx = 46, gy = 16; const maxRows = Math.max(...cols.map(x => x.length));
-  const H = maxRows * (bh + gy) + 10, W = cols.length * (bw + gx) - gx + 20; const pos = new Map<string, { x: number; y: number }>();
-  cols.forEach((col, ci) => col.forEach((t, ri) => pos.set(t.id, { x: 10 + ci * (bw + gx), y: 5 + ri * (bh + gy) + ((maxRows - col.length) * (bh + gy)) / 2 })));
-  return s("svg", { class: "diagram", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Task graph" },
-    s("defs", {}, s("marker", { id: "ta", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, s("path", { d: "M0 0L10 5L0 10z", fill: "#8aa0b8" }))),
-    r.plan.tasks.flatMap(t => t.deps.map(dp => { const a = pos.get(dp)!, b = pos.get(t.id)!; const x1 = a.x + bw, y1 = a.y + bh / 2, x2 = b.x - 2, y2 = b.y + bh / 2;
-      return s("path", { d: `M${x1} ${y1}C${x1 + gx / 2} ${y1} ${x2 - gx / 2} ${y2} ${x2} ${y2}`, fill: "none", stroke: "#8aa0b8", "marker-end": "url(#ta)" }); })),
-    r.plan.tasks.map(t => { const p = pos.get(t.id)!; const st = Rules.taskState(r, t); const [lbl, , col] = TASK_ST[st.state];
-      return s("g", {}, s("rect", { x: p.x, y: p.y, width: bw, height: bh, rx: 6, fill: "var(--panel)", stroke: col, "stroke-width": 1.5 }),
-        wrap(`${t.id} · ${t.title}`, 25).map((ln, i) => s("text", { x: p.x + 10, y: p.y + 18 + i * 14, "font-size": 11, "font-weight": 600, fill: "var(--text)" }, ln)),
-        s("text", { x: p.x + 10, y: p.y + 52, "font-size": 10, fill: col }, lbl), s("title", {}, `${t.title}: ${st.why}`)); }));
+  if (!r.plan.tasks.length) return h("p", { class: "empty" }, "No plan yet. The planning agent proposes one once the interpretation is confirmed.");
+  const bw = 170, bh = 62;
+  const lay = dagreLayout(r.plan.tasks.map(t => ({ id: t.id, w: bw, h: bh })), r.plan.tasks.flatMap(t => t.deps.map(d => ({ from: d, to: t.id }))), { nodesep: 16, ranksep: 46, marginx: 10 });
+  const nodes: FNode[] = r.plan.tasks.map(t => { const q = lay.pos.get(t.id)!; const st = Rules.taskState(r, t); const [lbl, , col] = TASK_ST[st.state];
+    return { id: t.id, x: q.x, y: q.y, w: bw, h: bh, title: `${t.title}: ${st.why}`,
+      style: `background:var(--panel);border:1.5px solid ${col};border-radius:6px;padding:6px 10px;display:flex;flex-direction:column;justify-content:space-between;color:var(--text)`,
+      content: h("div", { style: "display:flex;flex-direction:column;justify-content:space-between;height:100%" }, h("div", { style: "font-size:11px;font-weight:600;line-height:14px" }, wrap(`${t.id} · ${t.title}`, 25).map(ln => h("div", {}, ln))),
+        h("div", { style: `font-size:10px;color:${col}` }, lbl)) }; });
+  const edges: FEdge[] = r.plan.tasks.flatMap(t => t.deps.map(dp => ({ from: dp, to: t.id })));
+  return h(FlowDiagram, { label: "Task graph", nodes, edges, W: lay.W + 10, H: lay.H + 5, maxWidth: Math.round((lay.W + 10) * 1.6) });
 }
 
 export function manifest(r: Room, t: Task) {

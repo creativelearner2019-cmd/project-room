@@ -50,7 +50,7 @@ class Errors(list):
 
     def watch(self, page: Page) -> None:
         page.on("console", lambda m: self.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
-        page.on("pageerror", lambda e: self.append(f"pageerror: {e}"))
+        page.on("pageerror", lambda e: self.append(f"pageerror: {e}\n{getattr(e, 'stack', '')[:1500]}"))
 
     def check(self) -> None:
         assert not self, "console errors:\n  " + "\n  ".join(self)
