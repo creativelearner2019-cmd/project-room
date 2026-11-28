@@ -1,3 +1,5 @@
+import { viewErrors } from "./validation";
+import VIEW_SCHEMA from "../../plugin/server/scd_studio/schemas/view.schema.json";
 import { Model } from "./model";
 
 
@@ -6,44 +8,12 @@ import { Model } from "./model";
 // Deterministic rules shared by every screen. The Python server enforces the same rules;
 // in an AI host the server's answer is authoritative, these only drive previews and hints.
 
-export interface Ev { loc: string; text: string }
-export interface Source { id: string; title: string; type: string; origin: string; version: string; received: string; checksum: string; classification: string; status: string; sections: Ev[]; path?: string; bytes?: number }
-export interface GNode { id: string; type: string; label: string; status: string; ev: string[]; rationale?: string; confidence?: number; stage?: string; conditions?: string; props?: Record<string, any> }
-export interface GEdge { from: string; to: string; type: string; status: string; rel?: string | null; qualifier?: string }
-export interface Finding { id: string; title: string; category: string; severity: string; explanation: string; owner: string; due: string; blocks: string; status: string; ev: string[]; question: string; sample: string; answer?: string; rationale?: string; affects: string[] }
-export interface IStep { id: string; label: string; sub: string; state: string; deps: string[] }
-export interface Interp { id: string; source: string; status: string; agent: string; version: number; headline: string; subline: string; steps: IStep[];
-  fields: { key: string; value: string; state: string }[]; context: string; corrections: { t: string; actor: string; text: string; version: number }[];
-  history: { version: number; t: string; headline: string; steps: IStep[]; fields: { key: string; value: string; state: string }[] }[]; revisionNote?: string }
-export interface Progress { kind: string; label: string; done: number; total: number; detail?: string; status: string; steps: { label: string; state: string }[]; started: string; updated: string }
-export interface Manifest { id: string; task: string; planVersion: number; capability: string; approvedBy: string; approvedAt: string; digest: string; inputs: any }
-export interface Task { id: string; title: string; agent: string; capability: string; deps: string[]; blockers: string[]; package: string; status: string; detail: string; output?: string; manifest?: Manifest }
-export interface Person { id: string; name: string; roles: string[]; initials?: string }
-export interface Audit { id: string; t: string; actor: string; role: string; action: string; target: string; from: string; to: string; rationale?: string; hash: string }
-export interface ViewSpec { type: string; title: string; filter?: { types?: string[]; statuses?: string[] }; groupBy?: string; columns?: string; pattern?: string; compare?: { kind: string; a: string; b: string } }
-export interface Room {
-  schemaVersion: string;
-  room: { id: string; name: string; owner: string; status: string; updated: string; scope: string[]; purpose: string;
-    description?: string; lifecycle?: string; participants?: string[]; jiraRefs?: string[]; release?: string; workspaceBaseline?: string };
-  user: Person; people: Person[];
-  portfolio: { id: string; name: string; status: string; updated: string; folder?: string }[];
-  sources: Source[]; nodes: GNode[]; edges: GEdge[]; findings: Finding[];
-  interpretations: Interp[];
-  progress?: Progress | null;
-  report?: { version: number; generatedAt: string; by: string };
-  plan: { version: number; status: string; approvedBy: string | null; approvedAt: string | null; goal: string; tasks: Task[];
-    run?: { mode: string; status: string; startedBy: string; startedAt: string; packages: string[]; finishedAt?: string; reason?: string };
-    changeRequests?: { t: string; actor: string; text: string }[] };
-  baseline: { status: string; version: number | null; approvedBy: string | null; approvedAt: string | null };
-  handoff: { status: string; bundleId: string | null; checksum: string | null; validation: string; released: boolean; releasedBy?: string; releasedAt?: string; report?: any };
-  workspace?: { path: string; fingerprint: string; importedAt: string; importedBy: string; families: string[]; projects: any[]; entities: any[]; problems: string[]; counts: any } | null;
-  specHistory?: { version: number; approvedBy: string; approvedAt: string; fingerprint: string; spec: any }[];
-  reworks?: { id: string; status: string; reason: string; tasks: string[]; openedBy: string; openedAt: string; baselineVersion: number; copy: string; copySha: string; closedBy?: string; closedAt?: string; rationale?: string }[];
-  manifestLog?: { id: string; task: string; digest: string; at: string }[];
-  artifacts: { name: string; status: string; summary: string }[];
-  activity: { t: string; text: string }[];
-  audit: Audit[]; views: (ViewSpec & { id: string; savedBy: string })[];
-}
+// Room data types are generated from the JSON Schemas (src/generated/contracts.ts); the screens use these names.
+import type { AuditEntry, Edge, Finding as FindingT, Interpretation, Manifest as ManifestT, Node, Person as PersonT, Progress as ProgressT, Room as RoomT,
+  Section, Source as SourceT, Step, Task as TaskT, ViewSpec as ViewSpecT } from "./generated/contracts";
+export type Ev = Section; export type Source = SourceT; export type GNode = Node; export type GEdge = Edge; export type Finding = FindingT;
+export type IStep = Step; export type Interp = Interpretation; export type Progress = ProgressT; export type Manifest = ManifestT; export type Task = TaskT;
+export type Person = PersonT; export type Audit = AuditEntry; export type ViewSpec = ViewSpecT; export type Room = RoomT;
 export interface Result { ok: boolean; message: string; room: Room }
 
 export const CLOSED = ["resolved", "accepted_risk", "not_applicable", "rejected", "deferred"];
@@ -89,7 +59,7 @@ export const Rules = {
     if (drift.length) return { state: "needs_package", why: "Inputs changed since the package was approved (" + drift.slice(0, 4).join("; ") + "). Approve a new package." };
     return { state: "ready", why: "Predecessors, blockers and approvals are complete." };
   },
-  has(r: Room, role: string): boolean { return r.user.roles.includes(role); },
+  has(r: Room, role: string): boolean { return (r.user.roles as string[]).includes(role); },
   planGate(r: Room): string[] {
     const why: string[] = [];
     if (!Rules.has(r, "approver")) why.push("You need the approver role.");
@@ -134,7 +104,7 @@ export const Rules = {
     if ((r.reworks || []).some(w => w.status === "open")) why.push("A rework is open.");
     return why;
   },
-  roomStatus(r: Room): string {
+  roomStatus(r: Room): Room["room"]["status"] {
     if (r.handoff.released) return "completed";
     if (!r.sources.length) return "capturing";
     if (!r.nodes.length) return "agent_reviewing";
@@ -165,30 +135,9 @@ export const Rules = {
   },
   // spec.json from approved content only
   spec(r: Room): { spec: any; excluded: GNode[] } { return Model.buildSpec(r); },
-  validateView(v: any): string[] {
-    const errs: string[] = [];
-    const allowed = ["type", "title", "filter", "groupBy", "columns", "compare", "pattern"];
-    if (!v || typeof v !== "object" || Array.isArray(v)) return ["The view must be a JSON object."];
-    for (const k of Object.keys(v)) if (!allowed.includes(k)) errs.push(`Field "${k}" is not allowed in a view spec.`);
-    if (!["table", "chart", "graph", "matrix", "flow", "compare"].includes(v.type)) errs.push("type must be one of table, chart, graph, matrix, flow, compare.");
-    if (v.type === "compare") { const c = v.compare; if (!c || typeof c !== "object" || !["spec", "source"].includes(c.kind) || typeof c.a !== "string" || typeof c.b !== "string")
-      errs.push('compare needs {"kind": "spec" or "source", "a": ..., "b": ...}: spec versions like "v1" or "draft", or source ids.'); }
-    else if ("compare" in v) errs.push("compare is only for type compare.");
-    if ("pattern" in v && (v.type !== "flow" || typeof v.pattern !== "string")) errs.push("pattern is only for type flow and must be an item id.");
-    if (typeof v.title !== "string" || !v.title.trim() || v.title.length > 80) errs.push("title must be text up to 80 characters.");
-    const types = [...REQ_TYPES, ...MODEL_TYPES, "gap"]; const sts = ["approved", "approved_conditions", "proposed", "inferred", "conflict", "incomplete", "impacted", "rejected", "not_applicable", "rework"];
-    if (v.filter !== undefined) {
-      if (typeof v.filter !== "object") errs.push("filter must be an object.");
-      else {
-        for (const k of Object.keys(v.filter)) if (!["types", "statuses"].includes(k)) errs.push(`filter.${k} is not allowed.`);
-        (v.filter.types || []).forEach((t: string) => { if (!types.includes(t)) errs.push(`Unknown item type "${t}".`); });
-        (v.filter.statuses || []).forEach((s: string) => { if (!sts.includes(s)) errs.push(`Unknown status "${s}".`); });
-      }
-    }
-    if (v.groupBy !== undefined && !["type", "status"].includes(v.groupBy)) errs.push("groupBy must be type or status.");
-    if (v.columns !== undefined && v.columns !== "status") errs.push("columns must be status.");
-    return errs;
-  },
+  // a view spec against view.schema.json (Ajv), reported in the rules' own sentences
+  validateView(v: any): string[] { return viewErrors(v, VIEW_SCHEMA); },
+
 };
 
 // File checks the screens run before upload. The server repeats them; these only give early feedback.

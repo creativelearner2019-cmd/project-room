@@ -1,3 +1,4 @@
+import { specErrors } from "./validation";
 import type { Ev } from "./rules";
 
 
@@ -315,33 +316,7 @@ export const Model = (() => {
   }
 
   // ---- JSON Schema subset
-  function schemaErrors(inst: any, schema: any, root?: any, path = "$"): string[] {
-    root = root || schema;
-    if ("$ref" in schema) return schemaErrors(inst, root.$defs[schema.$ref.split("/").pop()], root, path);
-    const errs: string[] = [];
-    const is: Record<string, (x: any) => boolean> = { object: x => x !== null && typeof x === "object" && !Array.isArray(x), array: Array.isArray, string: x => typeof x === "string",
-      integer: x => Number.isInteger(x), boolean: x => typeof x === "boolean", number: x => typeof x === "number", null: x => x === null };
-    if (schema.type) { const ts = Array.isArray(schema.type) ? schema.type : [schema.type]; if (!ts.some((t: string) => is[t](inst))) return [`${path}: expected ${ts.join(" or ")}`]; }
-    if ("const" in schema && !eq(inst, schema.const)) errs.push(`${path}: must be '${schema.const}'`);
-    if ("enum" in schema && !schema.enum.some((x: any) => eq(x, inst))) errs.push(`${path}: must be one of ${schema.enum.map(String).join(", ")}`);
-    if (typeof inst === "string") {
-      if (inst.length < (schema.minLength ?? 0)) errs.push(`${path}: must not be empty`);
-      if ("pattern" in schema && !new RegExp(schema.pattern).test(inst)) errs.push(`${path}: '${inst}' does not match ${schema.pattern}`);
-    }
-    if (is.object(inst)) {
-      for (const k of schema.required || []) if (!(k in inst)) errs.push(`${path}: missing required field ${k}`);
-      const props = schema.properties || {};
-      for (const [k, val] of Object.entries(inst)) { if (k in props) errs.push(...schemaErrors(val, props[k], root, `${path}.${k}`)); else if (schema.additionalProperties === false) errs.push(`${path}: field ${k} is not allowed`); }
-    }
-    if (Array.isArray(inst)) {
-      if (inst.length < (schema.minItems ?? 0)) errs.push(`${path}: needs at least ${schema.minItems} entr${schema.minItems === 1 ? "y" : "ies"}`);
-      if (schema.items) inst.forEach((x, i) => errs.push(...schemaErrors(x, schema.items, root, `${path}[${i}]`)));
-      const key: string[] | undefined = schema["x-uniqueKey"];
-      if (key) { const seen = new Set<string>(); inst.forEach((x, i) => { const k = is.object(x) ? key.map(p => str(x[p] === undefined ? null : x[p])) : [String(x)]; const ks = k.join("\u0000");
-        if (seen.has(ks)) errs.push(`${path}[${i}]: duplicate ${key.join("/")} ${k.join("/")}`); seen.add(ks); }); }
-    }
-    return errs;
-  }
+
 
   function validateSpec(r: any, spec: any): any {
     const sm = spec.studioModel || {};
@@ -371,7 +346,7 @@ export const Model = (() => {
     const inc = spec["x-scd"]?.incremental;
     const incErrors = (inc?.collisions || []).map((c: any) => `${c.name} is new as a ${CLASSES[c.class].label} but the workspace already has a ${CLASSES[c.existing].label} with that name (${c.path}).`);
     const incWarn = (r.workspace?.problems || []).map((w: string) => `Workspace: ${w}`);
-    const sch = schemaErrors(spec, SPEC_SCHEMA);
+    const sch = specErrors(spec, SPEC_SCHEMA);  // Ajv, in the wording and order this report has always used
     const blocking = onto.filter(o => o.severity === "blocking");
     const passed = !(sch.length || xref.length || mandatory.length || blocking.length || incErrors.length);
     const counts: any = {}; for (const k of ["domains", "productSpecifications", "customerFacingServices", "fulfillmentPatterns", "fulfillmentFunctions", "productSpecCfsMappings", "productSpecFulfillmentPatternMappings"]) counts[k] = (sm[k] || []).length;
@@ -428,5 +403,5 @@ export const Model = (() => {
   }
 
   return { ONTOLOGY, CLASSES, SPEC_FORMAT, STUDIO_KEYS, canon, sha256, hash, resolveRelation, allowedRelations, normalizeEdges, pascal, nameOf, displayOf, dataType,
-    Graph, checkModel, buildSpec, incremental, schemaErrors, validateSpec, diffSpec, diffSections, manifestInputs, manifestDigest, manifestDrift };
+    Graph, checkModel, buildSpec, incremental, schemaErrors: (spec: any) => specErrors(spec, SPEC_SCHEMA), validateSpec, diffSpec, diffSections, manifestInputs, manifestDigest, manifestDrift };
 })();

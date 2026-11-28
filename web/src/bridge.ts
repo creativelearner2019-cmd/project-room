@@ -2,7 +2,7 @@ declare const __SAMPLE_WS__: any;
 import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 import { Model } from "./model";
 import { CLOSED, NEEDS_RATIONALE, Rules, SETTLED, UPLOAD } from "./rules";
-import type { Audit, Person, Result, Room, Task } from "./rules";
+import type { Audit, GNode, Person, Progress, Result, Room, Task } from "./rules";
 import { ITEM_STATUS } from "./ui";
 
 
@@ -57,7 +57,7 @@ export class DemoBackend implements Backend {
   async load() { return this.copy(); }
   private push() { this.r.room.status = Rules.roomStatus(this.r); this.syncPortfolio(); this.onChange?.(this.copy()); }
   // Demo stand-in for the assistant: walks a list of steps on a timer, reporting progress like report_progress does.
-  private simulate(kind: string, label: string, steps: string[], each: () => void, end: () => void, ms = 900) {
+  private simulate(kind: Progress["kind"], label: string, steps: string[], each: () => void, end: () => void, ms = 900) {
     clearInterval(this.timer); let i = 0;
     this.r.progress = { kind, label, done: 0, total: steps.length, status: "running", steps: steps.map((l, j) => ({ label: l, state: j ? "pending" : "active" })), started: this.now(), updated: this.now() };
     this.push();
@@ -75,7 +75,7 @@ export class DemoBackend implements Backend {
   private hash(s: string) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, "0"); }
   private audit(action: string, target: string, from: string, to: string, rationale?: string) {
     const r = this.r; const prev = r.audit.length ? r.audit[r.audit.length - 1].hash : "genesis";
-    const e: Audit = { id: `AU-${r.audit.length + 1}`, t: this.now(), actor: r.user.name, role: r.user.roles.join("+"), action, target, from, to, rationale, hash: "" };
+    const e: Audit = { id: `AU-${r.audit.length + 1}`, t: this.now(), actor: r.user.name, role: r.user.roles.join("+"), action, target, from, to, rationale: rationale as string | null, hash: "" };  // undefined (not null) as always: JSON drops it
     e.hash = this.hash(prev + JSON.stringify({ ...e, hash: "" }));
     r.audit.push(e);
   }
@@ -167,7 +167,7 @@ export class DemoBackend implements Backend {
         const map: Record<string, string> = { approve: "approved", approve_conditions: "approved_conditions", reject: "rejected", rework: "rework", not_applicable: "not_applicable" };
         const from = n.status;
         if (a.decision === "annotate") { this.audit("annotate", n.id, from, from, a.rationale); return this.done("Note added."); }
-        n.status = map[a.decision]; if (a.decision === "approve_conditions") n.conditions = a.rationale;
+        n.status = map[a.decision] as GNode["status"]; if (a.decision === "approve_conditions") n.conditions = a.rationale;
         r.edges.filter(e => (e.from === n.id || e.to === n.id) && e.status !== "approved").forEach(e => {
           const o = r.nodes.find(x => x.id === (e.from === n.id ? e.to : e.from));
           if (o && SETTLED.includes(o.status) && SETTLED.includes(n.status)) e.status = n.status === "rejected" || o.status === "rejected" ? "rejected" : "approved";
@@ -217,7 +217,7 @@ export class DemoBackend implements Backend {
         const before = r.people.find(p => p.id === r.user.id), after = ps.find(p => p.id === r.user.id);
         if (before && (!after || [...after.roles].sort().join() !== [...before.roles].sort().join())) return this.fail("You cannot change your own roles or logins; another approver must.");
         const rv: any = (r as any).roles || { version: 0 }; const version = rv.version + 1;
-        r.people = ps.map(p => ({ ...p, roles: roles.filter(x => p.roles.includes(x)) }));
+        r.people = ps.map(p => ({ ...p, roles: roles.filter(x => (p.roles as string[]).includes(x)) })) as Person[];
         (r as any).roles = { version, approvedBy: r.user.name, approvedAt: this.now(), digest: "sha256:" + Model.hash({ version, people: r.people }).slice(0, 24) };
         this.audit("roles", "people", rv.digest || "none", (r as any).roles.digest, a.rationale.trim()); this.log(`People and roles updated to version ${version} by ${r.user.name}.`);
         return this.done(`People and roles saved (version ${version}).`);

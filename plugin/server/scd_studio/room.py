@@ -19,6 +19,8 @@ from . import model as M
 from . import workspace as WS
 from . import roles as RO
 from . import rules as R
+from . import validation as VAL
+from .contracts import AuditEntry, Manifest, ViewSpec
 
 ITEM_LABEL = {"approved": "approved", "approved_conditions": "approved with conditions", "rejected": "rejected", "rework": "returned for rework", "not_applicable": "not applicable"}
 FIELD_FOR = {"FD-2": "Activation prerequisite", "FD-3": "Router ownership", "FD-4": "Exception handling"}
@@ -70,6 +72,7 @@ class Room:
         self.path = folder / "room.json"
         self.audit_path = folder / "audit.jsonl"
         self.r = json.loads(self.path.read_text())
+        VAL.warn_if_invalid("room", self.r, str(self.path))  # room.schema.json; a mismatch is reported on stderr, not fatal
         R.normalize(self.r)
         self._merge_audit()
         self._load_roles()
@@ -124,6 +127,7 @@ class Room:
         e = {"id": f"AU-{len(self.r['audit']) + 1}", "t": _now(), "actor": self.r["user"]["name"], "role": "+".join(self.r["user"]["roles"]),
              "action": action, "target": target, "from": frm, "to": to, "rationale": rationale, "prev": prev}
         e["hash"] = hashlib.sha256(json.dumps(e, sort_keys=True).encode()).hexdigest()[:16]
+        e = AuditEntry.model_validate(e).model_dump(by_alias=True)  # the audit-entry contract; same fields, same order
         self.r["audit"].append(e)
         with self.audit_path.open("a") as f:
             f.write(json.dumps(e) + "\n")
@@ -320,6 +324,7 @@ class Room:
         mid = f"MF-{self.r['room']['id']}-p{self.r['plan']['version']}-{t['id']}-{n}"
         m = {"id": mid, "task": t["id"], "planVersion": self.r["plan"]["version"], "capability": t["capability"], "approvedBy": self.r["user"]["name"],
              "approvedAt": _now(), "digest": M.manifest_digest(inputs), "inputs": inputs}
+        m = Manifest.model_validate(m).model_dump(by_alias=True)  # the manifest contract; written once, never changed
         d = self.folder / "manifests"; d.mkdir(exist_ok=True)
         (d / f"{mid}.json").write_text(json.dumps(m, indent=2))
         self.r.setdefault("manifestLog", []).append({"id": mid, "task": t["id"], "digest": m["digest"], "at": m["approvedAt"]})
@@ -1043,6 +1048,7 @@ class Room:
         errs = R.validate_view(spec)
         if errs:
             return self.result(False, " ".join(errs))
+        ViewSpec.model_validate(spec)  # the view contract (already checked against view.schema.json)
         self.r["views"].append({**spec, "id": f"V{len(self.r['views']) + 1}", "savedBy": self.r["user"]["name"]})
         self._log(f'Saved view "{spec["title"]}".')
         return self.result(True, "View saved to the project room.")

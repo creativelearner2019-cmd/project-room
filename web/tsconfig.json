@@ -31,7 +31,8 @@
       ]
     },
     "jsx": "react-jsx",
-    "jsxImportSource": "preact"
+    "jsxImportSource": "preact",
+    "resolveJsonModule": true
   },
   "include": [
     "src/**/*.ts",

@@ -1,7 +1,7 @@
 """Design model logic shared by every tool: the SCD ontology, spec.json in the cartridge generator's
 format, its validation report, version comparison and input-package manifests.
 
-Deterministic and dependency-free. Mirrors web/src/model.ts; tests/test_parity.py runs both on the
+Deterministic; spec.json is checked against its JSON Schema with jsonschema (validation.py). Mirrors web/src/model.ts; tests/test_parity.py runs both on the
 same rooms and fails if they disagree.
 """
 from __future__ import annotations
@@ -10,6 +10,8 @@ import hashlib
 import json
 import pathlib
 import re
+
+from . import validation as V
 
 HERE = pathlib.Path(__file__).parent
 ONTOLOGY = json.loads((HERE / "ontology" / "scd-ontology.json").read_text())
@@ -427,57 +429,6 @@ def incremental(r: dict, g: Graph | None = None) -> dict:
             "counts": {c: sum(1 for x in rows if x["change"] == c) for c in ("new", "changed", "unchanged")} | {"untouched": len(untouched)}}
 
 
-# ---------------------------------------------------------------- JSON Schema (2020-12 subset)
-def schema_errors(inst, schema: dict, root: dict | None = None, path: str = "$") -> list[str]:
-    """Validates the subset the spec schema uses: $ref/$defs, type, const, enum, required, properties,
-    additionalProperties, items, minItems, minLength, pattern, uniqueItems-by-key (x-uniqueKey)."""
-    root = root or schema
-    if "$ref" in schema:
-        ref = schema["$ref"].split("/")[-1]
-        return schema_errors(inst, root["$defs"][ref], root, path)
-    errs: list[str] = []
-    t = schema.get("type")
-    kinds = {"object": dict, "array": list, "string": str, "integer": int, "boolean": bool, "number": (int, float), "null": type(None)}
-    if t:
-        ts = t if isinstance(t, list) else [t]
-        if not any(isinstance(inst, kinds[x]) and not (x in ("integer", "number") and isinstance(inst, bool)) for x in ts):
-            return [f"{path}: expected {' or '.join(ts)}"]
-    if "const" in schema and inst != schema["const"]:
-        errs.append(f"{path}: must be {schema['const']!r}")
-    if "enum" in schema and inst not in schema["enum"]:
-        errs.append(f"{path}: must be one of {', '.join(map(str, schema['enum']))}")
-    if isinstance(inst, str):
-        if len(inst) < schema.get("minLength", 0):
-            errs.append(f"{path}: must not be empty")
-        if "pattern" in schema and not re.search(schema["pattern"], inst):
-            errs.append(f"{path}: {inst!r} does not match {schema['pattern']}")
-    if isinstance(inst, dict):
-        for k in schema.get("required", []):
-            if k not in inst:
-                errs.append(f"{path}: missing required field {k}")
-        props = schema.get("properties", {})
-        for k, val in inst.items():
-            if k in props:
-                errs += schema_errors(val, props[k], root, f"{path}.{k}")
-            elif schema.get("additionalProperties") is False:
-                errs.append(f"{path}: field {k} is not allowed")
-    if isinstance(inst, list):
-        if len(inst) < schema.get("minItems", 0):
-            errs.append(f"{path}: needs at least {schema['minItems']} entr{'y' if schema['minItems'] == 1 else 'ies'}")
-        if "items" in schema:
-            for i, x in enumerate(inst):
-                errs += schema_errors(x, schema["items"], root, f"{path}[{i}]")
-        key = schema.get("x-uniqueKey")
-        if key:
-            seen = set()
-            for i, x in enumerate(inst):
-                k = tuple(x.get(p) for p in key) if isinstance(x, dict) else x
-                if k in seen:
-                    errs.append(f"{path}[{i}]: duplicate {'/'.join(key)} {'/'.join(map(str, k))}")
-                seen.add(k)
-    return errs
-
-
 def validate_spec(r: dict, spec: dict) -> dict:
     """The validation report written beside spec.json: schema, cross-references, mandatory content,
     ontology shapes over approved content, and incremental-update rules."""
@@ -510,7 +461,7 @@ def validate_spec(r: dict, spec: dict) -> dict:
     inc = (spec.get("x-scd") or {}).get("incremental")
     inc_errors = [f"{c['name']} is new as a {CLASSES[c['class']]['label']} but the workspace already has a {CLASSES[c['existing']]['label']} with that name ({c['path']})." for c in (inc or {}).get("collisions", [])]
     inc_warn = [f"Workspace: {w}" for w in (r.get("workspace") or {}).get("problems", [])]
-    sch = schema_errors(spec, SPEC_SCHEMA)
+    sch = V.spec_errors(spec)  # jsonschema, in the wording and order this report has always used
     blocking = [o for o in onto if o["severity"] == "blocking"]
     passed = not (sch or xref or mandatory or blocking or inc_errors)
     return {"format": "scd-validation-report/1.0", "spec": SPEC_FORMAT, "specFingerprint": "sha256:" + _h(spec)[:16], "passed": passed,

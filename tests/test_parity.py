@@ -19,6 +19,9 @@ sys.path.insert(0, str(ROOT / "tests"))
 from scd_studio import model as M, rules as R, server as S  # noqa: E402
 
 PKG = ROOT / "plugin" / "server" / "scd_studio"
+# spec.json fingerprints recorded on the code before the stack migration (fixed clock and folder); every step must keep them
+FINGERPRINTS = {"northstar seed": "sha256:de0f7609ba976d19", "pilot": "sha256:3c350ce07590c302",
+                "approved + workspace": "sha256:f7e7a3f5cdd08358", "broken": "sha256:832504fa342547e6"}
 
 
 def _sc(res):
@@ -26,7 +29,10 @@ def _sc(res):
 
 
 async def approved_room(base: pathlib.Path) -> dict:
-    """Northstar taken to a released baseline, with a workspace imported afterwards."""
+    """Northstar taken to a released baseline, with a workspace imported afterwards. The clock is fixed so the
+    approval time in spec.json, and so the fingerprints, are the same on every run."""
+    from scd_studio import room as RM
+    RM._now = lambda: "2026-11-28T12:00:00"
     os.environ.update(SCD_ROOM=str(base / "ns"), SCD_USER="u-maya", SCD_ROOMS_DIR=str(base / "rooms"))
     call = lambda t, **a: S.server.call_tool(t, a)  # noqa: E731
     for f in ["FD-2", "FD-3", "FD-4", "FD-5"]:
@@ -48,7 +54,8 @@ async def approved_room(base: pathlib.Path) -> dict:
 
 
 def cases() -> list[tuple[str, dict]]:
-    base = pathlib.Path(tempfile.mkdtemp())
+    base = pathlib.Path(tempfile.gettempdir()) / "scd-parity"  # a fixed folder: the workspace path is part of spec.json
+    shutil.rmtree(base, ignore_errors=True); base.mkdir()
     ns = json.loads((ROOT / "data" / "room-northstar.json").read_text())
     pilot = json.loads((ROOT / "data" / "room-pilot.json").read_text())
     done = asyncio.run(approved_room(base))
@@ -88,6 +95,7 @@ globalThis.__ONTOLOGY__ = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 globalThis.__SPEC_SCHEMA__ = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
 const Model = new Function(fs.readFileSync(process.argv[4], "utf8") + "; return Model;")();
 const rooms = JSON.parse(fs.readFileSync(process.argv[5], "utf8"));
+const broken = JSON.parse(fs.readFileSync(process.argv[6], "utf8"));
 const out = rooms.map(r => {
   const { spec, excluded } = Model.buildSpec(r); const t = r.plan.tasks[r.plan.tasks.length - 1];
   const other = JSON.parse(JSON.stringify(spec)); other.studioModel.domains = [...other.studioModel.domains.slice(1), { name: "Zeta", displayName: "Zeta" }];
@@ -97,7 +105,7 @@ const out = rooms.map(r => {
       ["fulfilled by", "rfs", "system"], ["decomposes to", "cfs", "rfs"], ["nonsense", "cfs", "rfs"], ["Realizes", "product_spec", "cfs"]].map(([x, a, b]) => Model.resolveRelation(x, a, b)),
     pascal: ["Decompose to CFS / RFS", "5G slice", "ünd copper", ""].map(Model.pascal) };
 });
-process.stdout.write(JSON.stringify(out));
+process.stdout.write(JSON.stringify({ out, schema: broken.map(s => Model.schemaErrors(s)) }));
 """
 
 
@@ -109,10 +117,19 @@ def run() -> list[str]:
     tmp = pathlib.Path(tempfile.mkdtemp())
     (tmp / "rooms.json").write_text(json.dumps([r for _, r in cs]))
     (tmp / "run.js").write_text(JS)
-    res = subprocess.run([node, str(tmp / "run.js"), str(PKG / "ontology" / "scd-ontology.json"), str(PKG / "schemas" / "studio-model-spec.v2.schema.json"), str(js), str(tmp / "rooms.json")],
+    # broken specs: seeded random mutations; Ajv (screens) and jsonschema (server) must report the same schema problems
+    import random
+    from test_contracts import mutations
+    sp = M.build_spec(cs[0][1])[0]
+    broken = [x for x in mutations(sp, random.Random(7), 200) if isinstance(x, dict)]
+    (tmp / "broken.json").write_text(json.dumps(broken))
+    res = subprocess.run([node, str(tmp / "run.js"), str(PKG / "ontology" / "scd-ontology.json"), str(PKG / "schemas" / "studio-model-spec.v2.schema.json"), str(js), str(tmp / "rooms.json"), str(tmp / "broken.json")],
                          capture_output=True, text=True, timeout=120)
     assert res.returncode == 0, res.stderr[-3000:]
-    ts = json.loads(res.stdout)
+    got = json.loads(res.stdout); ts = got["out"]
+    from scd_studio import validation as V
+    for i, (b, t) in enumerate(zip(broken, got["schema"])):
+        assert V.spec_errors(b) == t, f"broken spec {i}: schema errors differ\n  python: {V.spec_errors(b)[:4]}\n  ts:     {t[:4]}"
     log = []
     for (name, r), t in zip(cs, ts):
         py = json.loads(json.dumps(python_answers(r)))
@@ -123,7 +140,9 @@ def run() -> list[str]:
                 first = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
                 raise AssertionError(f"{name}: {k} differs at line {first}:\n  python: {a[first] if first < len(a) else '<end>'}\n  ts:     {b[first] if first < len(b) else '<end>'}")
         rep = py["report"]
+        assert rep["specFingerprint"] == FINGERPRINTS[name], f"{name}: spec fingerprint {rep['specFingerprint']} differs from the recorded {FINGERPRINTS[name]}"
         log.append(f"{name}: identical — {len(py['check'])} ontology findings, spec {rep['specFingerprint']}, validation {'passed' if rep['passed'] else 'failed'}")
+    log.append(f"{len(broken)} broken specs: Ajv and jsonschema report identical schema problems ({sum(1 for x in got['schema'] if x)} with problems)")
     return log
 
 
