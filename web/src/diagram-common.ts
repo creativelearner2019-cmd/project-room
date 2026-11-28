@@ -4,7 +4,7 @@ import type { El } from "./vdom";
 
 export const STATUS_COLOR: Record<string, string> = {
   approved: "#8bd17c", approved_conditions: "#8bd17c", proposed: "#2b7f9e", inferred: "#9b8fd0", conflict: "#d8392a", incomplete: "#e1a03a",
-  impacted: "#c4690f", rejected: "#4b5b70", not_applicable: "#4b5b70", rework: "#c4690f", open: "#d8392a", resolved: "#8bd17c", accepted_risk: "#e1a03a", deferred: "#4b5b70",
+  impacted: "#b15f0e", rejected: "#4b5b70", not_applicable: "#4b5b70", rework: "#b15f0e", open: "#d8392a", resolved: "#8bd17c", accepted_risk: "#e1a03a", deferred: "#4b5b70",
 };
 export const colorOf = (st: string) => STATUS_COLOR[st] || "#4b5b70";
 export const DASHED = ["proposed", "inferred", "incomplete"];

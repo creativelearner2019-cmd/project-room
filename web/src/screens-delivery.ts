@@ -16,7 +16,7 @@ import { compareView, flowView, manifestBlock, reworkCard, validationCard, versi
 
 export const TASK_ST: Record<string, [string, string, string]> = {
   done: ["Done", "green", "#8bd17c"], ready: ["Ready", "teal", "#2b7f9e"], needs_package: ["Needs input approval", "amber", "#e1a03a"],
-  blocked: ["Blocked", "red", "#d8392a"], waiting: ["Waiting", "outline", "#5d6f84"], waiting_plan: ["Plan not approved", "outline", "#5d6f84"],
+  blocked: ["Blocked", "red", "#d8392a"], waiting: ["Waiting", "outline", "var(--wait)"], waiting_plan: ["Plan not approved", "outline", "var(--wait)"],
   output_review: ["Output to review", "purple", "#9b8fd0"], running: ["Running", "teal", "#4cb3b4"], failed: ["Failed", "red", "#d8392a"],
 };
 export function taskGraph(c: Ctx): El {
@@ -87,7 +87,7 @@ export function outputDrawer(c: Ctx, t: Task) {
   const taRef = createRef<HTMLTextAreaElement>(); const ta = h("textarea", { ref: taRef, rows: 3, placeholder: "Rationale (required to reject)" });
   c.drawer(`Output review · ${t.id}`, h("div", {}, h("p", {}, `${t.agent} produced ${t.output}.`),
     t.capability === "scd-spec-handoff" ? h("div", {}, c.room.handoff.report ? h("p", { class: c.room.handoff.report.passed ? "note" : "why" }, `Validation ${c.room.handoff.report.passed ? "passed" : "failed"} · ${c.room.handoff.report.specFingerprint}`) : null,
-      h("pre", { class: "code" }, JSON.stringify(Rules.spec(c.room).spec, null, 2).slice(0, 1600) + "\n…")) : h("p", { class: "note" }, "Validation: schema, ontology and traceability checks passed."),
+      h("pre", { class: "code", tabindex: 0, role: "region", "aria-label": "spec.json output" }, JSON.stringify(Rules.spec(c.room).spec, null, 2).slice(0, 1600) + "\n…")) : h("p", { class: "note" }, "Validation: schema, ontology and traceability checks passed."),
     h("label", { class: "field" }, h("span", {}, "Rationale"), ta), h("p", { class: "note" }, "Rejected or unreviewed outputs can never feed dependent tasks or the final spec.json.")),
     h("div", { class: "btns" }, btn("Approve output", async () => { if (await c.act("review_output", { task_id: t.id, decision: "approve" })) c.close(); }, "solid"),
       btn("Reject output", async () => { if (await c.act("review_output", { task_id: t.id, decision: "reject", rationale: taRef.current!.value })) c.close(); }, "danger")));
@@ -136,7 +136,7 @@ export function screenHandoff(c: Ctx): El {
         h("div", { style: "margin-top:14px" }, released ? h("p", {}, `Released by ${r.handoff.releasedBy} on ${fmt(r.handoff.releasedAt)}.`) : gated("Release bundle to cartridge generator", rGate, () => c.act("release_bundle"))),
         h("div", { class: "btns" }, btn(approved ? "Download spec.json" : "Download draft spec.json", () => download(approved ? `spec-${r.room.id}-v${r.baseline.version}.json` : `DRAFT-NOT-APPROVED-spec-${r.room.id}.json`, specText), "quiet"),
           btn("Write email", () => emailEditor(c), "quiet"))),
-      sec("spec.json preview", approved ? "Approved content" : "Draft — not approved", `${spec.schema} · the cartridge generator's input format · built deterministically from the approved graph`, h("pre", { class: "code" }, specText))),
+      sec("spec.json preview", approved ? "Approved content" : "Draft — not approved", `${spec.schema} · the cartridge generator's input format · built deterministically from the approved graph`, h("pre", { class: "code", tabindex: 0, role: "region", "aria-label": "spec.json preview" }, specText))),
     h("div", { class: "grid2", style: "margin-top:28px" }, validationCard(c), versionCard(c)),
     (() => { const rw = reworkCard(c); return rw ? h("div", { style: "margin-top:28px" }, rw) : null; })());
 }

@@ -1,9 +1,7 @@
 """Accessibility: axe-core (WCAG 2.2 A/AA rules) on every screen in both themes, and a keyboard-only walk-through.
 
-- The screen switcher, the rail and the message live regions must have no violations at all.
-- Whole screens are compared with tests/browser/baseline/a11y.json, the issues known when this test was
-  added: a new kind of issue, or more of a known one on a screen, fails. Fixing one is fine; run with
-  --update afterwards to lower the baseline.
+- Every screen must have no violations at all; the screen switcher, rail and message live regions are
+  also scanned on their own, so a problem there is named precisely.
 - Keyboard: reach the switcher with Tab, open a screen with Enter, land on its heading, hear messages.
 """
 import json
@@ -14,7 +12,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from harness import ROOT, browser_page, expect, run  # noqa: E402
 
 AXE = (ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js").read_text()
-BASELINE = pathlib.Path(__file__).parent / "baseline" / "a11y.json"
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 SCREENS = ["Projects", "Project room", "Review", "Graph", "Service fulfillment", "Network & resources", "Plan", "Handoff", "Explore"]
 STRICT = ["nav.tabs", "nav.rail", ".live"]
@@ -91,13 +88,7 @@ def keyboard():
 
 def walk():
     found = scan()
-    if "--update" in sys.argv:
-        BASELINE.write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n")
-        print(f"baseline: {len(found)} known issues written to {BASELINE.relative_to(ROOT)}")
-    else:
-        known = json.loads(BASELINE.read_text())
-        worse = {k: v for k, v in found.items() if k not in known or v["count"] > known[k]["count"]}
-        assert not worse, "new accessibility issues (fix them, or run with --update if intended):\n" + json.dumps(worse, indent=1, ensure_ascii=False)
+    assert not found, "accessibility issues:\n" + json.dumps(found, indent=1, ensure_ascii=False)
     keyboard()
 
 

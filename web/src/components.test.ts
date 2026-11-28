@@ -85,6 +85,6 @@ describe("components", () => {
   });
   it("the plan task graph is drawn with an accessible name", () => {
     const { c } = ctx(); render(taskGraph(c));
-    expect(screen.getByRole("img", { name: "Task graph" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Task graph" })).toBeTruthy();
   });
 });

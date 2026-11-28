@@ -22,7 +22,7 @@ def walk():
 
         # ---- Service Fulfillment
         tab(page, "Service fulfillment")
-        expect(page.get_by_role("img", name="End-to-end fulfillment flow")).to_be_visible()
+        expect(page.get_by_role("group", name="End-to-end fulfillment flow")).to_be_visible()
         expect(page.get_by_text("Net-new workspace · no existing baseline to compare")).to_be_visible()
         cat = section(page, "Catalog mapping")
         expect(cat.locator("thead")).to_contain_text("Product Spec")
@@ -30,7 +30,7 @@ def walk():
         expect(page.get_by_role("button", name="Implementation view")).to_have_class(re.compile(r"\bon\b"))
         page.get_by_role("button", name="Business view").click()
         # select a step in the flow
-        flow = page.get_by_role("img", name="End-to-end fulfillment flow")
+        flow = page.get_by_role("group", name="End-to-end fulfillment flow")
         step = flow.get_by_role("button").first
         step_label = step.get_attribute("aria-label")
         step.click()
@@ -50,12 +50,12 @@ def walk():
 
         # ---- Graph: default and OSM orchestration layer
         tab(page, "Graph")
-        g = page.get_by_role("img", name="Relationship diagram")
+        g = page.get_by_role("group", name="Relationship diagram")
         expect(g).to_be_visible()
         expect(page.locator(".legend").first).to_contain_text("Dashed line = not yet approved")
         page.get_by_role("button", name="OSM orchestration layer").click()
         expect(page.get_by_role("button", name="OSM orchestration layer")).to_have_class(re.compile(r"\bon\b"))
-        g = page.get_by_role("img", name="Relationship diagram")
+        g = page.get_by_role("group", name="Relationship diagram")
         for col in ["Catalog", "Orders & PSR", "Orchestration", "Tasks & runtime"]:
             expect(g.get_by_text(col, exact=True).first).to_be_attached()
         node = g.get_by_role("button", name=re.compile(r", (Approved|Proposed|Inferred|Incomplete|Conflict)$")).first
@@ -67,7 +67,7 @@ def walk():
         page.get_by_role("button", name="Clear selection").click()
         expect(page.get_by_role("button", name="Clear selection")).to_have_count(0)
         page.get_by_role("button", name="Include fulfillment steps").click()
-        expect(page.get_by_role("img", name="Relationship diagram").get_by_text("Fulfillment steps", exact=True)).to_be_attached()
+        expect(page.get_by_role("group", name="Relationship diagram").get_by_text("Fulfillment steps", exact=True)).to_be_attached()
 
         # ---- Network & resources: reverse trace
         tab(page, "Network & resources")
@@ -91,7 +91,7 @@ def walk():
         expect(page.locator(".why").first).to_contain_text('Field "html" is not allowed in a view spec.')
         page.get_by_role("button", name="› Graph of the OSM orchestration layer").click()
         expect(view.locator("h3")).to_have_text("Orders, orchestration, tasks and runtime")
-        expect(view.get_by_role("img", name="Relationship diagram")).to_be_visible()
+        expect(view.get_by_role("group", name="Relationship diagram")).to_be_visible()
         page.get_by_role("button", name="› Chart items by review status").click()
         expect(view.get_by_role("img", name="Items by review status")).to_be_visible()
         page.get_by_role("button", name="› Matrix of item types by status").click()

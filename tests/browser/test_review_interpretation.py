@@ -13,7 +13,7 @@ def walk():
         tab(page, "Review")
         card = page.locator(".doccard")
         expect(card).to_contain_text("1 of 2")
-        expect(page.get_by_role("img", name="Interpreted service flow")).to_be_visible()
+        expect(page.get_by_role("group", name="Interpreted service flow")).to_be_visible()
         first_headline = card.locator("h3").inner_text()
 
         # pager

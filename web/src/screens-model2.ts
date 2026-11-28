@@ -145,7 +145,7 @@ export function manifestBlock(c: Ctx, t: Task): El {
       .map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", {}, v))))) : h("p", { class: "note" }, `Preview — digest ${Model.manifestDigest(inputs)}. Approving writes this manifest once; it cannot change afterwards.`),
     drift.length ? h("div", { class: "why" }, `Inputs changed since approval: ${drift.join("; ")}. The task cannot run until a new package is approved.`) : null,
     h("p", { class: "note" }, `${inputs.items.length} approved items · ${inputs.links.length} approved links · ${inputs.sourceRefs.length} sources · upstream ${inputs.upstreamOutputs.map((u: any) => `${u.task}: ${u.output ?? "pending"}`).join(", ") || "none"}`),
-    h("details", { class: "adjust" }, h("summary", {}, "Manifest contents"), h("pre", { class: "code" }, JSON.stringify(inputs, null, 2).slice(0, 4000))));
+    h("details", { class: "adjust" }, h("summary", {}, "Manifest contents"), h("pre", { class: "code", tabindex: 0, role: "region", "aria-label": "Manifest contents" }, JSON.stringify(inputs, null, 2).slice(0, 4000))));
 }
 
 // ---------- flow and compare exploration views

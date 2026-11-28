@@ -20,7 +20,7 @@ export const ROOM_STATUS: Record<string, [string, string]> = {
 export const ITEM_STATUS: Record<string, [string, string, string]> = {
   approved: ["Approved", "green", "#8bd17c"], approved_conditions: ["Approved with conditions", "green", "#8bd17c"], proposed: ["Proposed", "teal", "#2b7f9e"],
   inferred: ["Inferred", "purple", "#9b8fd0"], conflict: ["Conflict", "red", "#d8392a"], incomplete: ["Incomplete", "amber", "#e1a03a"],
-  impacted: ["Impacted", "orange", "#c4690f"], rejected: ["Rejected", "", "#4b5b70"], not_applicable: ["Not applicable", "outline", "#4b5b70"], rework: ["Rework", "orange", "#c4690f"],
+  impacted: ["Impacted", "orange", "#b15f0e"], rejected: ["Rejected", "", "#4b5b70"], not_applicable: ["Not applicable", "outline", "#4b5b70"], rework: ["Rework", "orange", "#b15f0e"],
   open: ["Open", "red", "#d8392a"], resolved: ["Resolved", "green", "#8bd17c"], accepted_risk: ["Accepted risk", "amber", "#e1a03a"], deferred: ["Deferred", "outline", "#4b5b70"],
 };
 export const TYPE_LABEL: Record<string, string> = {

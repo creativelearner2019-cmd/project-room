@@ -46,7 +46,7 @@ export function FlowDiagram({ label, nodes, edges, W, H, maxWidth }: FlowProps):
     type: "default", selectable: false, focusable: false, label: e.label, labelStyle: { fill: "var(--text-2)", fontSize: 10 }, labelShowBg: false,
     style: { stroke: e.color || "#8aa0b8", strokeWidth: 1.2, strokeDasharray: e.dashed ? "3 3" : undefined },
     markerEnd: { type: MarkerType.ArrowClosed, color: e.color || "#8aa0b8", width: 14, height: 14 } }));
-  return h("div", { class: "diagram rf", role: "img", "aria-label": label, style: `aspect-ratio:${W}/${H};${maxWidth ? `max-width:${maxWidth}px;` : ""}` },
+  return h("div", { class: "diagram rf", role: "group", "aria-label": label, style: `aspect-ratio:${W}/${H};${maxWidth ? `max-width:${maxWidth}px;` : ""}` },
     h(ReactFlowProvider as any, {}, h(ReactFlow as any, { nodes: rfNodes, edges: rfEdges, nodeTypes: NODE_TYPES, fitView: true, fitViewOptions: { padding: 0 }, minZoom: 0.1, maxZoom: 2,
       nodesDraggable: false, nodesConnectable: false, elementsSelectable: false, panOnDrag: false, panOnScroll: false, zoomOnScroll: false, zoomOnPinch: false, zoomOnDoubleClick: false,
       preventScrolling: false, nodesFocusable: false, edgesFocusable: false, disableKeyboardA11y: true, proOptions: { hideAttribution: true }, colorMode: "system" }, h(Refit, {}))));

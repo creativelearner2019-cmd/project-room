@@ -13,7 +13,7 @@ import { diffTable, ontologyPanel } from "./screens-model2";
 // Portfolio home (wireframe p1, p22) and Project room / Readiness & gaps (wireframe p2–p6, p13, p20).
 
 export const GROUPS: [string, string[], string][] = [
-  ["Needs specialist input", ["needs_review"], "#c4690f"], ["Confirm interpretation", ["confirm_interpretation"], "#e1a03a"],
+  ["Needs specialist input", ["needs_review"], "#b15f0e"], ["Confirm interpretation", ["confirm_interpretation"], "#e1a03a"],
   ["Agent working", ["agent_reviewing", "agent_planning", "executing"], "#b4a6e0"], ["Capturing documents", ["capturing"], "#8fb4dc"],
   ["Awaiting approval", ["awaiting_approval", "awaiting_baseline"], "#e08c6a"], ["Complete", ["completed"], "#4cb3b4"],
 ];

@@ -82,7 +82,7 @@ export function screenSF(c: Ctx): El {
   const box = (n: GNode, x: number, y: number): FNode => { const lines = wrap(n.label, 15);
     return { id: n.id, x, y, w: bw, h: bh, aria: n.label, onSel: () => pick(n.id),
       style: `background:var(--panel);border:${n.id === selId ? 2.2 : 1.4}px ${n.stage === "exception" ? "dashed" : "solid"} ${n.id === selId ? "var(--text)" : color(n.status)};border-radius:6px;box-shadow:inset 0 -5px 0 ${color(n.status)};display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:13px;color:var(--text);text-align:center;cursor:pointer`,
-      content: h("div", {}, lines.map(l => h("div", {}, l))) }; };
+      content: h("div", {}, lines.map((l, i) => h("div", {}, i ? ` ${l}` : l))) }; };  // the space keeps the name readable as one phrase
   const nodes: FNode[] = STAGES.map(st => { const ids = steps.filter(n => n.stage === st).map(n => xs.get(n.id)!); return { st, x0: Math.min(...ids), x1: Math.max(...ids) + bw }; }).filter(x => isFinite(x.x0))
     .map(sp => ({ id: `stage-${sp.st}`, kind: "stage" as const, x: sp.x0 - 6, y: 8, w: sp.x1 - sp.x0 + 12, h: 100,
       style: "width:100%;height:100%;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid var(--line-soft);position:relative",

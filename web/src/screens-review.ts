@@ -18,12 +18,12 @@ import { searchBox } from "./screens-team";
 export function interpFlow(steps: IStep[]) {
   const bw = 176, bh = 40;
   const lay = dagreLayout(steps.map(st => ({ id: st.id, w: bw, h: bh })), steps.flatMap(st => st.deps.map(d => ({ from: d, to: st.id }))), { nodesep: 14, ranksep: 40, marginx: 20 });
-  const fill: Record<string, string> = { ok: "#2b6f86", warn: "#5f6f80", accent: "#c4690f" };
+  const fill: Record<string, string> = { ok: "#2b6f86", warn: "#5f6f80", accent: "#b15f0e" };
   const nodes: FNode[] = steps.map(st => { const q = lay.pos.get(st.id)!;
     return { id: st.id, x: q.x, y: q.y, w: bw, h: bh, title: `${st.label} — ${st.sub}`,
       style: `background:${fill[st.state] || fill.ok};border:1px solid ${st.state === "warn" ? "#e1a03a" : "transparent"};border-radius:4px;display:flex;align-items:center;gap:6px;padding:0 6px;color:#fff;overflow:hidden`,
       content: h("div", { style: "display:flex;align-items:center;gap:6px;min-width:0" }, h("span", { style: "flex:none;width:22px;height:22px;border-radius:3px;background:rgba(255,255,255,.18)" }),
-        h("div", { style: "min-width:0;line-height:13px" }, h("div", { style: "font-size:10.5px;font-weight:600;white-space:nowrap" }, wrap(st.label, 22)[0]), h("div", { style: "font-size:9.5px;color:rgba(255,255,255,.75);white-space:nowrap" }, wrap(st.sub, 26)[0]))) }; });
+        h("div", { style: "min-width:0;line-height:13px" }, h("div", { style: "font-size:10.5px;font-weight:600;white-space:nowrap" }, wrap(st.label, 22)[0]), h("div", { style: "font-size:9.5px;color:#fff;white-space:nowrap" }, wrap(st.sub, 26)[0]))) }; });
   const ids = new Set(steps.map(st => st.id));
   const edges: FEdge[] = steps.flatMap(st => st.deps.filter(x => ids.has(x)).map(dp => ({ from: dp, to: st.id, dashed: st.state === "accent" || st.state === "warn" })));
   return h(FlowDiagram, { label: "Interpreted service flow", nodes, edges, W: Math.max(840, lay.W), H: lay.H + 10 });
@@ -110,7 +110,7 @@ export function itemDetail(c: Ctx, n: GNode) {
   const blocking = r.findings.filter(f => f.affects.includes(n.id) && !CLOSED.includes(f.status));
   const hist = r.audit.filter(a => a.target === n.id);
   const selRef = createRef<HTMLSelectElement>(), taRef = createRef<HTMLTextAreaElement>();
-  const sel = h("select", { ref: selRef }, ([["approve", "Approve"], ["approve_conditions", "Approve with conditions"], ["reject", "Reject"], ["rework", "Return for rework"], ["not_applicable", "Not applicable"], ["annotate", "Add note only"]] as [string, string][]).map(([v, l]) => h("option", { value: v }, l)));
+  const sel = h("select", { ref: selRef, "aria-label": "Decision" }, ([["approve", "Approve"], ["approve_conditions", "Approve with conditions"], ["reject", "Reject"], ["rework", "Return for rework"], ["not_applicable", "Not applicable"], ["annotate", "Add note only"]] as [string, string][]).map(([v, l]) => h("option", { value: v }, l)));
   const ta = h("textarea", { ref: taRef, rows: 3, placeholder: "Rationale, conditions or note (required except for a plain approval)" });
   const canDecide = Rules.has(r, "reviewer") || Rules.has(r, "approver");
   // keyed by item: picking another item starts a fresh decision form

@@ -1,6 +1,6 @@
 # Telecom Design Workspace — Skills, Plugin & MCP Build Plan
 
-> Snapshot of the Claude Doc (https://claude.ai/artifact/WDyaSCxroUkwGqDgyqa8ME), revision 27. The live document is the source of truth. Companion: [build roadmap](build-roadmap.md).
+> Snapshot of the Claude Doc (https://claude.ai/artifact/WDyaSCxroUkwGqDgyqa8ME), revision 28. The live document is the source of truth. Companion: [build roadmap](build-roadmap.md).
 
 2026-11-27 · @Creative Learner
 
@@ -130,7 +130,7 @@ The handoff task fails with the reasons when any check fails.
 - Each baseline approval keeps an exact copy of spec.json; any two versions, or a version and the draft, can be compared.
 - After approval, a rework runs on a copy of the baseline. Accepting it needs a new baseline approval; discarding it restores the copy exactly.
 
-**Stack as built:** the code now runs on the planned stack, shown in the Technology stack table above. The move kept MCP tool names, arguments, visibility and results, the ontology (1.2.0), spec.json and its fingerprints, the validation report, the audit chain and roles digests. Two visible differences: knowledge-graph links are straight lines, and each screen page carries only the diagram library it draws (about 0.75 MB for Project room and Handoff, up to 1.5 MB for Explore and the static dashboard). Inside a host, a tab for a screen that isn't on the page asks the assistant to open that screen.
+**Stack as built:** the code now runs on the planned stack, shown in the Technology stack table above. The move kept MCP tool names, arguments, visibility and results, the ontology (1.2.0), spec.json and its fingerprints, the validation report, the audit chain and roles digests. The knowledge graph keeps its original curved links and left-aligned labels. Visible differences: status colours were darkened slightly to meet WCAG 2.2 AA contrast, and each screen page carries only the diagram library it draws (about 0.75 MB for Project room and Handoff, up to 1.5 MB for Explore and the static dashboard). Inside a host, a tab for a screen that isn't on the page asks the assistant to open that screen.
 
 ## MCP Apps
 

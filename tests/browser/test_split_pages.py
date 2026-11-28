@@ -33,7 +33,7 @@ def walk():
         assert page.url.endswith("/graph.html"), page.url
         tab(page, "Graph")
         # a screen it doesn't carry opens in the dashboard, keeping the selected item
-        nodes = page.get_by_role("img", name="Relationship diagram").get_by_role("button")
+        nodes = page.get_by_role("group", name="Relationship diagram").get_by_role("button")
         review = page.get_by_role("button", name="Open in review queue")
         for i in range(nodes.count()):  # the first column holds source documents; pick the first item
             nodes.nth(i).click()

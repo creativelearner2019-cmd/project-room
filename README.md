@@ -119,8 +119,5 @@ Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
   `plugin.schema.json`; also run the official schemas.
 - `web/src/rules.ts` (demo mode) and `rules.py` (authoritative) must stay in step; `tests/test_parity.py` checks the model and the validation.
 - Each screen is one self-contained HTML file, as MCP App resources must be, carrying only the diagram library it draws: Project room and Handoff about 0.75 MB (no diagram library), Review, Service Fulfillment and Plan about 1.05 MB (React Flow + dagre), Graph and Network & Resource about 1.2 MB (Cytoscape.js), Explore and the static dashboard about 1.5 MB (both). Inside a host, a tab for a screen the page doesn't carry asks the assistant to open that screen (its open_* tool), so the item selected on the first page isn't carried over automatically; outside a host it opens in the static dashboard.
-- Accessibility: the screen switcher, rail and message live regions pass axe-core (WCAG 2.2 A/AA) with no issues.
-  Elsewhere, `tests/browser/baseline/a11y.json` lists issues that predate the check and may not grow: colour
-  contrast of the orange status pills and the demo-mode "Acting as" selector, diagrams marked as images that
-  contain buttons, step names that differ from their visible text in the service flow, an unlabelled filter
-  select in the review queue, and the spec.json preview not reachable by keyboard for scrolling.
+- Accessibility: every screen passes axe-core (WCAG 2.2 A/AA) in both themes with no issues, and a
+  keyboard-only walk-through runs in CI. Dialogs and drawers are not scanned yet.

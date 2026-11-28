@@ -14,7 +14,7 @@ def walk():
 
         # before the gates pass, Start is refused with the reasons
         tab(page, "Plan")
-        expect(page.get_by_role("img", name="Task graph")).to_be_visible()
+        expect(page.get_by_role("group", name="Task graph")).to_be_visible()
         expect(page.get_by_text(re.compile(r"The cartridge preparation plan v1 is waiting on \d+ conditions?\."))).to_be_visible()
         start = page.get_by_role("button", name="Approve and start plan v1")
         expect(start).to_be_disabled()
