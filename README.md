@@ -97,5 +97,4 @@ Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
   GitHub Copilot and others are.
 - `tools/validate_plugin.py` uses a transcribed `mcp.schema.json` and a rebuilt
   `plugin.schema.json`; also run the official schemas.
-- The screens' host bridge is hand-written; swap in the official MCP Apps SDK.
 - `web/src/rules.ts` (demo mode) and `rules.py` (authoritative) must stay in step.

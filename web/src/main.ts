@@ -39,7 +39,6 @@ export const App = {
     this.be.onChange = (room: Room) => this.refresh(room);
     if (this.be.mode === "host") setInterval(() => this.poll(), 2500);
     setInterval(tickSince, 1000);
-    if (this.be.resize) new ResizeObserver(() => this.be.resize!(document.documentElement.scrollHeight)).observe(document.body);
   },
   ctx(): Ctx {
     return {

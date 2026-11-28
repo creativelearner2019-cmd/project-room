@@ -134,6 +134,10 @@ def walk():
         page.wait_for_timeout(6000)  # idle again: polling stops
         assert len([c for c in page.evaluate("hostLog") if c["method"] == "tools/call" and c["params"]["name"] == "get_room"]) == n_after
 
+        # the host switches theme
+        page.evaluate("""document.getElementById('app').contentWindow.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { theme: 'dark' } }, '*')""")
+        expect(app.locator("html")).to_have_attribute("data-theme", "dark")
+
         # size-changed is reported to the host
         sizes = [x for x in page.evaluate("hostLog") if x["method"] == "ui/notifications/size-changed"]
         assert sizes and sizes[-1]["params"]["height"] > 400, sizes

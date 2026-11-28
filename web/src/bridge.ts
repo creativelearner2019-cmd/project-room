@@ -1,4 +1,5 @@
 declare const __SAMPLE_WS__: any;
+import { App, PostMessageTransport } from "@modelcontextprotocol/ext-apps";
 import { Model } from "./model";
 import { CLOSED, NEEDS_RATIONALE, Rules, SETTLED, UPLOAD } from "./rules";
 import type { Audit, Person, Result, Room, Task } from "./rules";
@@ -6,47 +7,42 @@ import { ITEM_STATUS } from "./ui";
 
 
 // Connects the screens to their data.
-// HostBackend: inside an MCP Apps host. Talks JSON-RPC over postMessage; the host proxies
+// HostBackend: inside an MCP Apps host, through the official MCP Apps SDK; the host proxies
 //   tools/call to the scd-studio Python server, which enforces every rule.
 // DemoBackend: opened as a plain file (static dashboard preview). Same tool names, simulated
 //   locally with the same rules, clearly labelled as demo.
 
-export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: any; onChange?: (r: Room) => void; load(): Promise<Room>; call(tool: string, args?: any): Promise<Result>; ask(text: string): Promise<void>; resize?(h: number): void }
+export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: any; onChange?: (r: Room) => void; load(): Promise<Room>; call(tool: string, args?: any): Promise<Result>; ask(text: string): Promise<void> }
 
+// HostBackend: inside an MCP Apps host, through the official MCP Apps SDK (@modelcontextprotocol/ext-apps).
+// The SDK runs the ui/initialize handshake, proxies tools/call to the scd-studio server (which enforces every
+// rule), sends ui/message, and reports size changes to the host itself (autoResize).
 export class HostBackend implements Backend {
   mode: "host" = "host"; theme?: string; initialView?: any;
-  private id = 0; private pending = new Map<number, (v: any) => void>();
+  private app = new App({ name: "scd-studio-ui", version: "0.1.0" }, {}, { autoResize: true });
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
   constructor() {
     this.first = new Promise(res => (this.resolveFirst = res));
-    window.addEventListener("message", e => {
-      if (e.source !== window.parent) return;
-      const m = e.data; if (!m || m.jsonrpc !== "2.0") return;
-      if (m.id !== undefined && this.pending.has(m.id)) { const f = this.pending.get(m.id)!; this.pending.delete(m.id); f(m.error ? { error: m.error } : m.result); return; }
-      if (m.method === "ui/notifications/tool-result") { const sc = m.params?.structuredContent; if (sc?.view) this.initialView = sc.view; if (sc?.room) this.resolveFirst(sc.room); else if (sc?.schemaVersion) this.resolveFirst(sc); }
-      if (m.method === "ui/notifications/host-context-changed" && m.params?.theme) applyTheme(m.params.theme);
+    // registered before connect(): the host may send the opening tool result right after the handshake
+    this.app.addEventListener("toolresult", p => {
+      const sc: any = p.structuredContent; if (sc?.view) this.initialView = sc.view;
+      if (sc?.room) this.resolveFirst(sc.room); else if (sc?.schemaVersion) this.resolveFirst(sc);
     });
-  }
-  private req(method: string, params: any): Promise<any> {
-    const id = ++this.id; window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
-    return new Promise((res, rej) => { this.pending.set(id, res); setTimeout(() => { if (this.pending.delete(id)) rej(new Error(`${method} timed out`)); }, 30000); });
+    this.app.addEventListener("hostcontextchanged", c => { if (c.theme) applyTheme(c.theme); });
   }
   async load(): Promise<Room> {
-    const init = await this.req("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "scd-studio-ui", version: "0.1.0" }, appCapabilities: {} });
-    this.theme = init?.hostContext?.theme;
-    window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }, "*");
+    await this.app.connect(new PostMessageTransport(window.parent, window.parent));
+    this.theme = this.app.getHostContext()?.theme;
     const timeout = new Promise<null>(res => setTimeout(() => res(null), 1500));
     const got = await Promise.race([this.first, timeout]);
     return got || (await this.call("get_room")).room;
   }
   async call(tool: string, args: any = {}): Promise<Result> {
-    const r = await this.req("tools/call", { name: tool, arguments: args });
-    if (r?.error) throw new Error(r.error.message || "Tool call failed");
-    const sc = r?.structuredContent; if (!sc) throw new Error(r?.content?.[0]?.text || "No result from server");
-    return sc as Result;
+    const r = await this.app.callServerTool({ name: tool, arguments: args }, { timeout: 30000 });
+    const sc = r.structuredContent; if (!sc) throw new Error((r.content?.[0] as any)?.text || "No result from server");
+    return sc as unknown as Result;
   }
-  async ask(text: string) { await this.req("ui/message", { role: "user", content: [{ type: "text", text }] }); }
-  resize(h: number) { window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/size-changed", params: { height: h } }, "*"); }
+  async ask(text: string) { await this.app.sendMessage({ role: "user", content: [{ type: "text", text }] }); }
 }
 
 export class DemoBackend implements Backend {
