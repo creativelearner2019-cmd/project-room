@@ -4,7 +4,6 @@ import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
 export default defineConfig({
-  root: __dirname,
   base: "./",
   plugins: [viteSingleFile({ removeViteModuleLoader: true })],
   build: { outDir: "build/app", emptyOutDir: true, target: "es2021", reportCompressedSize: false, chunkSizeWarningLimit: 4096 },

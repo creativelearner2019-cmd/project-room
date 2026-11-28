@@ -376,7 +376,15 @@ class Room:
             self.r["handoff"]["validation"] = "not_run"
         self._audit("approve" if decision == "approve" else "reject", f"{t['id']} output", "output_review", t["status"], rationale or None)
         self._log(f"{t['id']} output approved for downstream use." if t["status"] == "done" else f"{t['id']} output rejected; dependent tasks stay blocked.")
+        self._finish_run_if_done()
         return self.result(True, "Output approved." if t["status"] == "done" else "Output rejected and recorded as evidence.")
+
+    def _finish_run_if_done(self) -> None:
+        """A run ends when every task is done, also when the last output was approved by hand (step by step)."""
+        run = self.r["plan"].get("run") or {}
+        if run.get("status") == "running" and self.r["plan"]["tasks"] and all(t["status"] == "done" for t in self.r["plan"]["tasks"]):
+            run.update(status="completed", finishedAt=_now())
+            self._log(f"Resolution plan v{self.r['plan']['version']} completed.")
 
     def t_retry_task(self, task_id: str) -> dict:
         t = self._task(task_id)

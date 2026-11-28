@@ -73,7 +73,11 @@ def walk():
         rw.get_by_role("button", name="Open rework").click()
         toast(page, "Rework RW-2 opened for T5.")
         section(page, "Rework").get_by_role("button", name="Open plan board").click()
-        # the earlier run shows as completed, so the reworked task goes step by step
+        # the plan board offers Start again for the reworked task (fixed: it used to show the old run as completed)
+        expect(page.get_by_text(re.compile(r"Resolution plan v\d+ completed"))).to_have_count(0)
+        page.get_by_text("Step by step", exact=True).click()
+        page.get_by_role("button", name="Start", exact=True).click()
+        toast(page, "Plan v1 started.")
         t5 = page.locator("ul.steps li", has_text="T5 ·")
         t5.get_by_role("button", name="Review input package").click()
         d = drawer(page, "Input package · T5")
@@ -87,6 +91,7 @@ def walk():
         expect(d.locator("pre.code")).to_contain_text('"schema": "oracle-communications-studio-model-spec/v2"')
         d.get_by_role("button", name="Approve output").click()
         toast(page, "Output approved.")
+        expect(page.get_by_text("Resolution plan v1 completed").first).to_be_visible()  # the step-by-step run ends with its last output
         tab(page, "Handoff")
         rw = section(page, "Rework")
         expect(rw).to_contain_text("Every reworked task is done.")

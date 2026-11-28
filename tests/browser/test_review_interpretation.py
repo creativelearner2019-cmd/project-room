@@ -45,6 +45,19 @@ def walk():
         expect(d.locator(".bubble.me")).to_contain_text("in parallel")
         d.get_by_role("button", name="Close").click()
 
+        # answering one question reopens the drawer with only the questions still open (fixed: it used to show stale ones)
+        tab(page, "Project room")
+        page.get_by_role("button", name="Answer questions").first.click()
+        d = drawer(page, "Answer Validation Questions")
+        expect(d.locator(".bubble .meta").first).to_contain_text("FD-2")
+        d.locator("button.suggest", has_text="Use sample answer").first.click()
+        d.get_by_role("button", name="Send", exact=True).click()
+        toast(page, "Answer recorded.")
+        d = drawer(page, "Answer Validation Questions")
+        expect(d.locator(".bubble .meta", has_text="FD-2")).to_have_count(0)
+        expect(d.locator(".bubble .meta")).to_have_count(3)
+        d.get_by_role("button", name="Close").click()
+
         # answer the open questions, then confirm both interpretations
         answer_all_questions(page)
         tab(page, "Review")

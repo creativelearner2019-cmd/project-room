@@ -306,6 +306,7 @@ export class DemoBackend implements Backend {
         if (t.status === "failed" && t.capability === "scd-spec-handoff") r.handoff.validation = "not_run";
         this.audit(a.decision === "approve" ? "approve" : "reject", `${t.id} output`, "output_review", t.status, a.rationale);
         this.log(t.status === "done" ? `${t.id} output approved for downstream use.` : `${t.id} output rejected; dependent tasks stay blocked.`);
+        if (r.plan.run?.status === "running" && r.plan.tasks.every(x => x.status === "done")) { r.plan.run.status = "completed"; r.plan.run.finishedAt = this.now(); this.log(`Resolution plan v${r.plan.version} completed.`); }
         return this.done(t.status === "done" ? "Output approved." : "Output rejected and recorded as evidence.");
       }
       case "retry_task": {

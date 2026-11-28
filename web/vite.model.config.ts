@@ -2,7 +2,6 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  root: __dirname,
   build: {
     outDir: "build", emptyOutDir: false, target: "es2021", minify: false, reportCompressedSize: false,
     lib: { entry: "src/model-entry.ts", formats: ["iife"], name: "Model", fileName: () => "model.js" },

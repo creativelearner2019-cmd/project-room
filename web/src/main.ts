@@ -43,7 +43,8 @@ export const App = {
   },
   ctx(): Ctx {
     return {
-      room: this.room, be: this.be, screen: this.screen, param: this.param, dashboard: this.be.mode === "demo",
+      // room is read live: a drawer opened from this context after an action sees the room the action returned
+      get room() { return App.room; }, be: this.be, screen: this.screen, param: this.param, dashboard: this.be.mode === "demo",
       go: (sc, p) => { this.screen = sc; this.param = p; this.overlay = null; this.render(); window.scrollTo(0, 0); },
       act: async (tool, args) => {
         try { const res = await this.be.call(tool, args); if (res.ok) { this.room = res.room; this.render(); } this.toast(res.message, !res.ok); return res.ok; }  // a refusal keeps the open form and its text

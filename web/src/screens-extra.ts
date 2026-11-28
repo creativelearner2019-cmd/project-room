@@ -62,7 +62,8 @@ export function planRunPanel(c: Ctx): HTMLElement {
     h("p", { class: "meta" }, `Started by ${run.startedBy} · `, liveSince(run.startedAt, "running for ")),
     progressPanel(c, ["executing"]) || h("p", { class: "note" }, "Waiting for the assistant to pick up the first task…"),
     approvedAdjustments(r));
-  if (allDone || run?.status === "completed") return h("div", { class: "card runbox done" },
+  // a completed run with tasks reopened since (a rework or a retry) offers Start again
+  if (allDone) return h("div", { class: "card runbox done" },
     h("div", { class: "top" }, h("span", { class: "okmark", "aria-hidden": "true" }, "✓"), h("div", {}, h("b", {}, `Resolution plan v${r.plan.version} completed`),
       h("div", { class: "meta" }, run?.finishedAt ? `Finished ${fmt(run.finishedAt)}${run.startedAt ? ` · took ${dur(Math.max(0, Math.round((parseT(run.finishedAt) - parseT(run.startedAt)) / 1000)))}` : ""}` : "Every task output is approved."))),
     approvedAdjustments(r),
