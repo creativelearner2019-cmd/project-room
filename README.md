@@ -76,13 +76,28 @@ approver, technical_lead, release_authority. Add a release authority before the 
 ## Build and check
 
 ```bash
-npm ci --prefix web                    # once: Vite and the screen libraries
+npm ci --prefix web                    # once: Vite, Preact, the diagram libraries, the test and governance tools
+pip install ./plugin/server playwright datamodel-code-generator pip-licenses cyclonedx-bom
 python3 build.py                       # screens (Vite, one self-contained HTML each) → plugin/server/scd_studio/ui
-python3 tools/validate_plugin.py plugin # conformance
-python3 tests/test_server.py            # workflow, gates, proposals, audit chain
+npm test --prefix web                  # Vitest: model, rules, Ajv validation, Preact components
+for t in tests/test_*.py tests/browser/test_*.py; do python3 "$t"; done   # server, parity, contracts, Playwright walk-throughs
+python3 tools/validate_plugin.py plugin                                  # Agent Plugins 1.0.0 + Agent Skills conformance
+python3 tools/governance/licenses.py && python3 tools/governance/sbom.py # licence policy and CycloneDX SBOM
 ```
 
 Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| MCP server | Python 3.11+, MCP Python SDK (`mcp`), stdio only, local files (room folders, git) |
+| Contracts | JSON Schema 2020-12 (`plugin/server/scd_studio/schemas/`): spec.json, room.json, roles.json, audit entries, manifests, view specs. Pydantic models and TypeScript types are generated (`tools/gen_contracts.py`); jsonschema validates on the server, precompiled Ajv in the screens |
+| Graphs and documents | NetworkX (traversal, cycle checks, rework impact); pdfplumber, python-docx, openpyxl, python-pptx, lxml behind `docparse.parse()` with standard-library fallbacks; SQLite FTS search |
+| Screens | Preact 11, TypeScript, Vite + vite-plugin-singlefile; MCP Apps SDK (`@modelcontextprotocol/ext-apps`) in a host, a demo backend in the static dashboard |
+| Diagrams | Cytoscape.js (knowledge graph, OSM orchestration layer, network & resources); React Flow on preact/compat with dagre (service flow, interpretation flow, plan task graph) |
+| Tests | Vitest (unit, components); Playwright walk-throughs (end to end, zero console errors); Python tests for the server, parity, contracts and governance |
+| Governance | pip-licenses and license-checker under one licence policy (copyleft refused); CycloneDX SBOM from cyclonedx-bom and cyclonedx-npm; gitleaks; append-only audit check |
 
 ## Tools
 
@@ -97,4 +112,5 @@ Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
   GitHub Copilot and others are.
 - `tools/validate_plugin.py` uses a transcribed `mcp.schema.json` and a rebuilt
   `plugin.schema.json`; also run the official schemas.
-- `web/src/rules.ts` (demo mode) and `rules.py` (authoritative) must stay in step.
+- `web/src/rules.ts` (demo mode) and `rules.py` (authoritative) must stay in step; `tests/test_parity.py` checks the model and the validation.
+- Each screen is one self-contained HTML file of about 1.3 MB (Cytoscape.js and React Flow are most of it), as MCP App resources must be.

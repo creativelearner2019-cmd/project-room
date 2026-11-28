@@ -16,27 +16,39 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
-        with: { node-version: "22" }
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
       - name: Install
         run: |
-          python -m pip install "mcp>=2.3" pypdf playwright jsonschema
+          python -m pip install ./plugin/server "pypdf>=4" playwright datamodel-code-generator pip-licenses cyclonedx-bom
           npm ci --prefix web
           python -m playwright install --with-deps chromium
-      - name: Build screens (Vite) and ontology exports
+      - name: Contracts are up to date (JSON Schemas, Pydantic models, TypeScript types, Ajv validators)
+        run: |
+          python tools/write_schemas.py --check
+          python tools/gen_contracts.py --check
+      - name: Type check and unit tests (Vitest)
         run: |
           npm run --prefix web typecheck
-          python build.py
-      - name: Unit tests (Vitest)
-        run: npm test --prefix web
-      - name: Tests (server, rules parity, team git, model, wireframes, browser walk-throughs)
+          npm test --prefix web
+      - name: Build screens (Vite, one self-contained HTML each) and ontology exports
+        run: python build.py
+      - name: Tests (server, parity, contracts, graphs, documents, governance, team git, workflow)
         run: |
           set -e
-          for t in tests/test_*.py; do python "$t"; done
-          for t in tests/browser/test_*.py; do python "$t"; done
+          for t in tests/test_*.py; do echo "::group::$t"; python "$t"; echo "::endgroup::"; done
+      - name: Browser walk-throughs (Playwright, zero console errors)
+        run: |
+          set -e
+          for t in tests/browser/test_*.py; do echo "::group::$t"; python "$t"; echo "::endgroup::"; done
       - name: Plugin conformance (Agent Plugins 1.0.0, Agent Skills) and export targets
         run: |
           python tools/validate_plugin.py
           python tools/export_targets.py
+      - name: Claude plugin validation (marketplace and plugin)
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate dist/claude/telecom-design-studio-marketplace
+          claude plugin validate dist/claude/telecom-design-studio-marketplace/plugins/telecom-design-studio
 
   governance:
     runs-on: ubuntu-latest
@@ -45,11 +57,15 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Install runtime dependencies only
-        run: python -m pip install "mcp>=2.3" pypdf
-      - name: Licence policy
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
+      - name: Install the shipped dependencies and the governance tools
+        run: |
+          python -m pip install ./plugin/server "pypdf>=4" pip-licenses cyclonedx-bom
+          npm ci --prefix web
+      - name: Licence policy (pip-licenses for Python, license-checker for npm; copyleft refused)
         run: python tools/governance/licenses.py
-      - name: CycloneDX SBOM
+      - name: CycloneDX SBOM (cyclonedx-bom for Python, cyclonedx-npm for the screens)
         run: python tools/governance/sbom.py dist/sbom.cdx.json
       - uses: actions/upload-artifact@v4
         with: { name: sbom, path: dist/sbom.cdx.json }

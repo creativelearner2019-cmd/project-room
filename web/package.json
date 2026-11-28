@@ -11,10 +11,12 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@testing-library/preact": "^3.2.6",
     "@types/cytoscape": "^3.21.9",
     "jsdom": "^31.0.1",
     "json-schema-to-typescript": "^16.0.0",
+    "license-checker": "^25.0.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-singlefile": "^2.3.4",
