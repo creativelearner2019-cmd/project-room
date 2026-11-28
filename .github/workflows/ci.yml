@@ -69,11 +69,20 @@ jobs:
         run: python tools/governance/sbom.py dist/sbom.cdx.json
       - uses: actions/upload-artifact@v4
         with: { name: sbom, path: dist/sbom.cdx.json }
-      - name: Secret scan (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+      - name: Secret scan (gitleaks, full history)
+        # The gitleaks action scans "<first pushed commit>^..<last>", which fails when a push
+        # contains the root commit. Running the pinned binary over the whole history avoids that.
         env:
-          GITLEAKS_CONFIG: .gitleaks.toml
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.24.3
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release download "v$GITLEAKS_VERSION" -R gitleaks/gitleaks \
+            -p "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -p "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+          tar xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --redact --verbose --exit-code 1
       - name: Secret scan (offline rules, same patterns)
         run: python tools/governance/secret_scan.py
       - name: Audit logs are append-only
