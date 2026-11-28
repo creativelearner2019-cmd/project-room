@@ -1,0 +1,4 @@
+[console_scripts]
+scd-docparse = scd_studio.server_docparse:main
+scd-studio = scd_studio.server:main
+scd-workspace = scd_studio.server_workspace:main

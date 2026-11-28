@@ -1,0 +1,1330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scd-studio.invalid/schemas/room.schema.json",
+  "title": "Project room (room.json)",
+  "description": "The state of one project room. The server writes it after every accepted change; the screens read it. Proposals stay proposed or inferred until a person decides; approvals, baseline and release are recorded here and in audit.jsonl.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1.0"
+    },
+    "room": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "capturing",
+            "agent_reviewing",
+            "needs_review",
+            "confirm_interpretation",
+            "agent_planning",
+            "awaiting_approval",
+            "executing",
+            "awaiting_baseline",
+            "completed"
+          ]
+        },
+        "updated": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "lifecycle": {
+          "enum": [
+            "Draft",
+            "Active",
+            "On hold",
+            "Closed"
+          ]
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "jiraRefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "release": {
+          "type": "string"
+        },
+        "workspaceBaseline": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "owner",
+        "status",
+        "updated",
+        "scope",
+        "purpose"
+      ]
+    },
+    "user": {
+      "$ref": "#/$defs/user"
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/person"
+      }
+    },
+    "portfolio": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "updated"
+        ]
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "interpretations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/interpretation"
+      }
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_approved",
+            "approved",
+            "needs_rereview"
+          ]
+        },
+        "version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "approvedBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "draft",
+            "released"
+          ]
+        },
+        "bundleId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checksum": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "validation": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed"
+          ]
+        },
+        "released": {
+          "type": "boolean"
+        },
+        "releasedBy": {
+          "type": "string"
+        },
+        "releasedAt": {
+          "type": "string"
+        },
+        "report": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "status",
+        "validation",
+        "released"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ]
+      }
+    },
+    "activity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "t",
+          "text"
+        ]
+      }
+    },
+    "audit": {
+      "type": "array",
+      "items": {
+        "$ref": "audit-entry.schema.json"
+      }
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/view"
+      }
+    },
+    "specHistory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "approvedBy": {
+            "type": "string"
+          },
+          "approvedAt": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "spec": {
+            "$ref": "https://telecom-design-studio.dev/schemas/studio-model-spec.v2.schema.json"
+          }
+        },
+        "required": [
+          "version",
+          "approvedBy",
+          "approvedAt",
+          "fingerprint",
+          "spec"
+        ]
+      }
+    },
+    "reworks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rework"
+      }
+    },
+    "progress": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/progress"
+        }
+      ]
+    },
+    "manifestLog": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "task",
+          "digest"
+        ]
+      }
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generatedAt": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ]
+    },
+    "roles": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "approvedBy": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "approvedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "rolesProblem": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workspace": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "room",
+    "user",
+    "people",
+    "portfolio",
+    "sources",
+    "nodes",
+    "edges",
+    "findings",
+    "interpretations",
+    "plan",
+    "baseline",
+    "handoff",
+    "artifacts",
+    "activity",
+    "audit",
+    "views"
+  ],
+  "$defs": {
+    "section": {
+      "type": "object",
+      "properties": {
+        "loc": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "loc",
+        "text"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^S\\d+$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^r\\d+$"
+        },
+        "received": {
+          "type": "string"
+        },
+        "checksum": {
+          "type": "string"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "registered",
+            "extracted",
+            "reviewed",
+            "superseded",
+            "withdrawn"
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        "path": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supersedes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "type",
+        "version",
+        "checksum",
+        "status",
+        "sections"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "action_type",
+            "assumption",
+            "attribute",
+            "automation_task",
+            "cfs",
+            "composite_view",
+            "concurrency_model",
+            "data_structure",
+            "decision",
+            "decomposition_rule",
+            "domain",
+            "event_handler",
+            "fulfillment_mode",
+            "fulfillment_pattern",
+            "fulfillment_state_map",
+            "fulfillment_step",
+            "functional_area",
+            "granularity",
+            "hosted_specification",
+            "integration_contract",
+            "lifecycle_policy",
+            "manual_task",
+            "mapping_rule",
+            "network_entity",
+            "orchestration_process",
+            "orchestration_sequence",
+            "orchestration_stage",
+            "order_item_spec",
+            "order_type",
+            "parameter_binding",
+            "ponr_policy",
+            "product_spec",
+            "provider_function",
+            "recognition_rule",
+            "relationship_type",
+            "requirement",
+            "resource_logical",
+            "resource_physical",
+            "rfs",
+            "role",
+            "routing_rule",
+            "state_rule",
+            "subprocess",
+            "system",
+            "transformation_sequence",
+            "workgroup",
+            "xquery"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "inferred",
+            "approved",
+            "approved_conditions",
+            "rejected",
+            "not_applicable",
+            "rework",
+            "conflict",
+            "incomplete",
+            "impacted"
+          ]
+        },
+        "ev": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "props": {
+          "type": "object"
+        },
+        "stage": {
+          "type": "string"
+        },
+        "conditions": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "label",
+        "status",
+        "ev"
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "rel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualifier": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "inferred",
+            "incomplete",
+            "approved",
+            "rejected",
+            "conflict"
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "type",
+        "status"
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string"
+        },
+        "blocks": {
+          "enum": [
+            "plan",
+            "handoff"
+          ]
+        },
+        "status": {
+          "enum": [
+            "open",
+            "resolved",
+            "accepted_risk",
+            "deferred",
+            "not_applicable",
+            "rejected"
+          ]
+        },
+        "ev": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "question": {
+          "type": "string"
+        },
+        "sample": {
+          "type": "string"
+        },
+        "affects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "answer": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "severity",
+        "explanation",
+        "owner",
+        "due",
+        "blocks",
+        "status",
+        "ev",
+        "question",
+        "sample",
+        "affects"
+      ]
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "warn",
+            "accent"
+          ]
+        },
+        "deps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "sub",
+        "state",
+        "deps"
+      ]
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "warn"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "value",
+        "state"
+      ]
+    },
+    "interpretation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "awaiting_confirmation",
+            "revision_requested",
+            "confirmed"
+          ]
+        },
+        "agent": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "headline": {
+          "type": "string"
+        },
+        "subline": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "context": {
+          "type": "string"
+        },
+        "corrections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "revisionNote": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "status",
+        "agent",
+        "version",
+        "headline",
+        "subline",
+        "steps",
+        "fields",
+        "context",
+        "corrections",
+        "history"
+      ]
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "agent": {
+          "type": "string"
+        },
+        "capability": {
+          "type": "string"
+        },
+        "deps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "package": {
+          "enum": [
+            "pending",
+            "approved"
+          ]
+        },
+        "status": {
+          "enum": [
+            "not_started",
+            "running",
+            "output_review",
+            "done",
+            "failed"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        },
+        "output": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "manifest": {
+          "$ref": "manifest.schema.json"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "capability",
+        "deps",
+        "blockers",
+        "package",
+        "status"
+      ]
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "full_auto",
+            "step"
+          ]
+        },
+        "status": {
+          "enum": [
+            "running",
+            "stopped",
+            "completed"
+          ]
+        },
+        "startedBy": {
+          "type": "string"
+        },
+        "startedAt": {
+          "type": "string"
+        },
+        "finishedAt": {
+          "type": "string"
+        },
+        "stoppedAt": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "mode",
+        "status",
+        "startedBy",
+        "startedAt",
+        "packages"
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "approved",
+            "needs_rereview"
+          ]
+        },
+        "approvedBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "goal": {
+          "type": "string"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        },
+        "run": {
+          "$ref": "#/$defs/run"
+        },
+        "changeRequests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        }
+      },
+      "required": [
+        "version",
+        "status",
+        "tasks"
+      ]
+    },
+    "view": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^V\\d+$"
+        },
+        "savedBy": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "table",
+            "chart",
+            "graph",
+            "matrix",
+            "flow",
+            "compare"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "filter": {
+          "type": "object"
+        },
+        "groupBy": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "compare": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "savedBy",
+        "type",
+        "title"
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "validating",
+            "extracting",
+            "planning",
+            "executing",
+            "interpreting"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detail": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "done",
+            "failed",
+            "paused"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "done",
+                  "active",
+                  "pending",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "state"
+            ]
+          }
+        },
+        "started": {
+          "type": "string"
+        },
+        "updated": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "label",
+        "done",
+        "total",
+        "status",
+        "steps",
+        "started",
+        "updated"
+      ]
+    },
+    "rework": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "accepted",
+            "discarded"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "openedBy": {
+          "type": "string"
+        },
+        "openedAt": {
+          "type": "string"
+        },
+        "baselineVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "copy": {
+          "type": "string"
+        },
+        "copySha": {
+          "type": "string"
+        },
+        "closedBy": {
+          "type": "string"
+        },
+        "closedAt": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "reason",
+        "tasks"
+      ]
+    },
+    "person": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "viewer",
+              "reviewer",
+              "approver",
+              "release_authority",
+              "technical_lead"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "roles"
+      ]
+    },
+    "user": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "logins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "viewer",
+              "reviewer",
+              "approver",
+              "release_authority",
+              "technical_lead"
+            ]
+          }
+        },
+        "initials": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "roles"
+      ]
+    }
+  }
+}

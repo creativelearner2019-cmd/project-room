@@ -1,7 +1,7 @@
 """Design model logic shared by every tool: the SCD ontology, spec.json in the cartridge generator's
 format, its validation report, version comparison and input-package manifests.
 
-Deterministic and dependency-free. Mirrors web/src/model.ts; tests/test_parity.py runs both on the
+Deterministic. Items and links are held in NetworkX graphs; spec.json is checked against its JSON Schema with jsonschema (validation.py). Mirrors web/src/model.ts; tests/test_parity.py runs both on the
 same rooms and fails if they disagree.
 """
 from __future__ import annotations
@@ -10,6 +10,10 @@ import hashlib
 import json
 import pathlib
 import re
+
+import networkx as nx
+
+from . import validation as V
 
 HERE = pathlib.Path(__file__).parent
 ONTOLOGY = json.loads((HERE / "ontology" / "scd-ontology.json").read_text())
@@ -104,7 +108,9 @@ def display_of(n: dict) -> str:
 
 
 class Graph:
-    """Read-only view of a room's items and links, optionally only approved content."""
+    """Read-only view of a room's items and links (optionally only approved content), held in a NetworkX
+    multigraph. Every link keeps its position in the room (attribute i), and queries return links in that
+    order, so the results are the same as walking the room's link list."""
 
     def __init__(self, r: dict, settled: bool = False):
         self.r = r
@@ -120,17 +126,31 @@ class Graph:
                 rel, q = resolve_relation(e.get("type", ""), self.nodes[e["from"]]["type"], self.nodes[e["to"]]["type"])
                 e = {**e, "rel": rel, **({"qualifier": q} if q is not None and "qualifier" not in e else {})}
             self.edges.append(e)
+        self.G = nx.MultiDiGraph()
+        self.G.add_nodes_from(self.nodes)
+        for i, e in enumerate(self.edges):
+            self.G.add_edge(e["from"], e["to"], i=i, rel=e.get("rel"), e=e)
 
     def of(self, t: str) -> list[dict]:
         return sorted((n for n in self.nodes.values() if n["type"] == t), key=lambda n: n["id"])
 
     def out(self, nid: str, rels: str) -> list[dict]:
         want = set(rels.split("|"))
-        return [e for e in self.edges if e["from"] == nid and e.get("rel") in want]
+        if nid not in self.G:
+            return []
+        return [d["e"] for _, _, d in sorted(self.G.out_edges(nid, data=True), key=lambda x: x[2]["i"]) if d["rel"] in want]
 
     def inn(self, nid: str, rels: str) -> list[dict]:
         want = set(rels.split("|"))
-        return [e for e in self.edges if e["to"] == nid and e.get("rel") in want]
+        if nid not in self.G:
+            return []
+        return [d["e"] for _, _, d in sorted(self.G.in_edges(nid, data=True), key=lambda x: x[2]["i"]) if d["rel"] in want]
+
+    def rel_graph(self, rels: str) -> "nx.DiGraph":
+        """The items linked by the given relations, as a simple directed graph (successors in link order)."""
+        want = set(rels.split("|")); D = nx.DiGraph(); D.add_nodes_from(self.nodes)
+        D.add_edges_from((u, v) for u, v, d in sorted(self.G.edges(data=True), key=lambda x: x[2]["i"]) if d["rel"] in want)
+        return D
 
     def targets(self, nid: str, path: str) -> list[str]:
         """path: 'a|b' alternatives, 'a/b' composition."""
@@ -167,6 +187,33 @@ class Graph:
             except ValueError:
                 return 0
         return [self.nodes[e["to"]] for e in sorted(es, key=lambda e: (order(e), e["to"]))]
+
+
+def first_cycle(D: "nx.DiGraph", starts: list[str]) -> list[str] | None:
+    """The first cycle a depth-first walk from `starts` (in order, successors in link order) runs into, as the
+    walked path from its start to the repeated item. NetworkX decides whether there is a cycle at all; the walk
+    only names it, in the same words as always."""
+    if nx.is_directed_acyclic_graph(D):
+        return None
+    seen: dict[str, int] = {}
+
+    def visit(nid: str, stack: list[str]) -> list[str] | None:
+        seen[nid] = 1
+        for nxt in D.successors(nid):
+            if seen.get(nxt) == 1:
+                return stack + [nxt]
+            if not seen.get(nxt):
+                c = visit(nxt, stack + [nxt])
+                if c:
+                    return c
+        seen[nid] = 2
+        return None
+    for n in starts:
+        if not seen.get(n):
+            c = visit(n, [n])
+            if c:
+                return c
+    return None
 
 
 # ---------------------------------------------------------------- ontology check
@@ -208,24 +255,9 @@ def check_model(r: dict, settled: bool = False) -> list[dict]:
                 if len(qs) != len(set(qs)) or None in qs:
                     v(s["id"], s["severity"], n, f"{n['label']}: {s['description']}")
         if "acyclic" in s:
-            seen: dict[str, int] = {}
-            def visit(nid, stack):
-                seen[nid] = 1
-                for e in g.out(nid, s["acyclic"]):
-                    if seen.get(e["to"]) == 1:
-                        return stack + [e["to"]]
-                    if not seen.get(e["to"]):
-                        c = visit(e["to"], stack + [e["to"]])
-                        if c:
-                            return c
-                seen[nid] = 2
-                return None
-            for n in g.of(s["class"]):
-                if not seen.get(n["id"]):
-                    cyc = visit(n["id"], [n["id"]])
-                    if cyc:
-                        v(s["id"], s["severity"], g.nodes[cyc[-1]], f"Cycle: {' → '.join(g.nodes[x]['label'] for x in cyc)}.")
-                        break
+            cyc = first_cycle(g.rel_graph(s["acyclic"]), [n["id"] for n in g.of(s["class"])])
+            if cyc:
+                v(s["id"], s["severity"], g.nodes[cyc[-1]], f"Cycle: {' → '.join(g.nodes[x]['label'] for x in cyc)}.")
     return out
 
 
@@ -427,57 +459,6 @@ def incremental(r: dict, g: Graph | None = None) -> dict:
             "counts": {c: sum(1 for x in rows if x["change"] == c) for c in ("new", "changed", "unchanged")} | {"untouched": len(untouched)}}
 
 
-# ---------------------------------------------------------------- JSON Schema (2020-12 subset)
-def schema_errors(inst, schema: dict, root: dict | None = None, path: str = "$") -> list[str]:
-    """Validates the subset the spec schema uses: $ref/$defs, type, const, enum, required, properties,
-    additionalProperties, items, minItems, minLength, pattern, uniqueItems-by-key (x-uniqueKey)."""
-    root = root or schema
-    if "$ref" in schema:
-        ref = schema["$ref"].split("/")[-1]
-        return schema_errors(inst, root["$defs"][ref], root, path)
-    errs: list[str] = []
-    t = schema.get("type")
-    kinds = {"object": dict, "array": list, "string": str, "integer": int, "boolean": bool, "number": (int, float), "null": type(None)}
-    if t:
-        ts = t if isinstance(t, list) else [t]
-        if not any(isinstance(inst, kinds[x]) and not (x in ("integer", "number") and isinstance(inst, bool)) for x in ts):
-            return [f"{path}: expected {' or '.join(ts)}"]
-    if "const" in schema and inst != schema["const"]:
-        errs.append(f"{path}: must be {schema['const']!r}")
-    if "enum" in schema and inst not in schema["enum"]:
-        errs.append(f"{path}: must be one of {', '.join(map(str, schema['enum']))}")
-    if isinstance(inst, str):
-        if len(inst) < schema.get("minLength", 0):
-            errs.append(f"{path}: must not be empty")
-        if "pattern" in schema and not re.search(schema["pattern"], inst):
-            errs.append(f"{path}: {inst!r} does not match {schema['pattern']}")
-    if isinstance(inst, dict):
-        for k in schema.get("required", []):
-            if k not in inst:
-                errs.append(f"{path}: missing required field {k}")
-        props = schema.get("properties", {})
-        for k, val in inst.items():
-            if k in props:
-                errs += schema_errors(val, props[k], root, f"{path}.{k}")
-            elif schema.get("additionalProperties") is False:
-                errs.append(f"{path}: field {k} is not allowed")
-    if isinstance(inst, list):
-        if len(inst) < schema.get("minItems", 0):
-            errs.append(f"{path}: needs at least {schema['minItems']} entr{'y' if schema['minItems'] == 1 else 'ies'}")
-        if "items" in schema:
-            for i, x in enumerate(inst):
-                errs += schema_errors(x, schema["items"], root, f"{path}[{i}]")
-        key = schema.get("x-uniqueKey")
-        if key:
-            seen = set()
-            for i, x in enumerate(inst):
-                k = tuple(x.get(p) for p in key) if isinstance(x, dict) else x
-                if k in seen:
-                    errs.append(f"{path}[{i}]: duplicate {'/'.join(key)} {'/'.join(map(str, k))}")
-                seen.add(k)
-    return errs
-
-
 def validate_spec(r: dict, spec: dict) -> dict:
     """The validation report written beside spec.json: schema, cross-references, mandatory content,
     ontology shapes over approved content, and incremental-update rules."""
@@ -510,7 +491,7 @@ def validate_spec(r: dict, spec: dict) -> dict:
     inc = (spec.get("x-scd") or {}).get("incremental")
     inc_errors = [f"{c['name']} is new as a {CLASSES[c['class']]['label']} but the workspace already has a {CLASSES[c['existing']]['label']} with that name ({c['path']})." for c in (inc or {}).get("collisions", [])]
     inc_warn = [f"Workspace: {w}" for w in (r.get("workspace") or {}).get("problems", [])]
-    sch = schema_errors(spec, SPEC_SCHEMA)
+    sch = V.spec_errors(spec)  # jsonschema, in the wording and order this report has always used
     blocking = [o for o in onto if o["severity"] == "blocking"]
     passed = not (sch or xref or mandatory or blocking or inc_errors)
     return {"format": "scd-validation-report/1.0", "spec": SPEC_FORMAT, "specFingerprint": "sha256:" + _h(spec)[:16], "passed": passed,

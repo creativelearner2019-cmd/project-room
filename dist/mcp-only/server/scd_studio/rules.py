@@ -174,31 +174,6 @@ def build_spec(r: dict) -> tuple[dict, list[dict]]:
 
 
 def validate_view(v) -> list[str]:
-    if not isinstance(v, dict):
-        return ["The view must be a JSON object."]
-    errs = [f'Field "{k}" is not allowed in a view spec.' for k in v if k not in {"type", "title", "filter", "groupBy", "columns", "compare", "pattern"}]
-    if v.get("type") not in VIEW_TYPES:
-        errs.append("type must be one of table, chart, graph, matrix, flow, compare.")
-    if v.get("type") == "compare":
-        c = v.get("compare")
-        if not isinstance(c, dict) or c.get("kind") not in ("spec", "source") or not isinstance(c.get("a"), str) or not isinstance(c.get("b"), str):
-            errs.append('compare needs {"kind": "spec" or "source", "a": ..., "b": ...}: spec versions like "v1" or "draft", or source ids.')
-    elif "compare" in v:
-        errs.append("compare is only for type compare.")
-    if "pattern" in v and (v.get("type") != "flow" or not isinstance(v["pattern"], str)):
-        errs.append("pattern is only for type flow and must be an item id.")
-    if not isinstance(v.get("title"), str) or not v["title"].strip() or len(v["title"]) > 80:
-        errs.append("title must be text up to 80 characters.")
-    flt = v.get("filter")
-    if flt is not None:
-        if not isinstance(flt, dict):
-            errs.append("filter must be an object.")
-        else:
-            errs += [f"filter.{k} is not allowed." for k in flt if k not in {"types", "statuses"}]
-            errs += [f'Unknown item type "{t}".' for t in flt.get("types", []) if t not in REQ_TYPES | MODEL_TYPES | {"gap"}]
-            errs += [f'Unknown status "{s}".' for s in flt.get("statuses", []) if s not in VIEW_STATUSES]
-    if "groupBy" in v and v["groupBy"] not in ("type", "status"):
-        errs.append("groupBy must be type or status.")
-    if "columns" in v and v["columns"] != "status":
-        errs.append("columns must be status.")
-    return errs
+    """A view spec against view.schema.json (jsonschema), reported in the rules' own sentences."""
+    from . import validation
+    return validation.view_errors(v)

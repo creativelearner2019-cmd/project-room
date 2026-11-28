@@ -1,16 +1,23 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:0aa96ab2-4ed9-43fe-89fa-886cb62eefaa",
+  "serialNumber": "urn:uuid:b86fd6f1-a33f-40b5-aad9-01fd1cbd9359",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-28T07:59:06+00:00",
     "tools": {
       "components": [
         {
           "type": "application",
+          "name": "cyclonedx-py"
+        },
+        {
+          "type": "application",
+          "name": "cyclonedx-npm"
+        },
+        {
+          "type": "application",
           "name": "telecom-design-studio sbom.py",
-          "version": "1.0"
+          "version": "2.0"
         }
       ]
     },
@@ -31,361 +38,4144 @@
   },
   "components": [
     {
-      "type": "library",
-      "bom-ref": "pkg:pypi/annotated-types@0.8.0",
-      "name": "annotated-types",
-      "version": "0.8.0",
-      "scope": "required",
-      "purl": "pkg:pypi/annotated-types@0.8.0",
-      "licenses": [
+      "bom-ref": "PyJWT==2.15.0",
+      "description": "JSON Web Token implementation in Python",
+      "externalReferences": [
         {
-          "expression": "MIT"
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/jpadilla/pyjwt"
         }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/anyio@4.15.1",
-      "name": "anyio",
-      "version": "4.15.1",
-      "scope": "required",
-      "purl": "pkg:pypi/anyio@4.15.1",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/attrs@26.1.0",
-      "name": "attrs",
-      "version": "26.1.0",
-      "scope": "required",
-      "purl": "pkg:pypi/attrs@26.1.0",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/click@8.5.0",
-      "name": "click",
-      "version": "8.5.0",
-      "scope": "required",
-      "purl": "pkg:pypi/click@8.5.0",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/h11@0.16.0",
-      "name": "h11",
-      "version": "0.16.0",
-      "scope": "required",
-      "purl": "pkg:pypi/h11@0.16.0",
+      ],
       "licenses": [
         {
           "license": {
-            "name": "MIT License"
+            "id": "MIT"
           }
         }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/httpcore2@2.13.1",
-      "name": "httpcore2",
-      "version": "2.13.1",
-      "scope": "required",
-      "purl": "pkg:pypi/httpcore2@2.13.1",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/httpx2@2.13.1",
-      "name": "httpx2",
-      "version": "2.13.1",
-      "scope": "required",
-      "purl": "pkg:pypi/httpx2@2.13.1",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/idna@3.20",
-      "name": "idna",
-      "version": "3.20",
-      "scope": "required",
-      "purl": "pkg:pypi/idna@3.20",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/jsonschema@4.26.0",
-      "name": "jsonschema",
-      "version": "4.26.0",
-      "scope": "required",
-      "purl": "pkg:pypi/jsonschema@4.26.0",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/jsonschema-specifications@2025.9.1",
-      "name": "jsonschema-specifications",
-      "version": "2025.9.1",
-      "scope": "required",
-      "purl": "pkg:pypi/jsonschema-specifications@2025.9.1",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/mcp@2.3.0",
-      "name": "mcp",
-      "version": "2.3.0",
-      "scope": "required",
-      "purl": "pkg:pypi/mcp@2.3.0",
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT License"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/mcp-types@2.3.0",
-      "name": "mcp-types",
-      "version": "2.3.0",
-      "scope": "required",
-      "purl": "pkg:pypi/mcp-types@2.3.0",
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT License"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/opentelemetry-api@1.45.0",
-      "name": "opentelemetry-api",
-      "version": "1.45.0",
-      "scope": "required",
-      "purl": "pkg:pypi/opentelemetry-api@1.45.0",
-      "licenses": [
-        {
-          "expression": "Apache-2.0"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/pydantic@2.13.5",
-      "name": "pydantic",
-      "version": "2.13.5",
-      "scope": "required",
-      "purl": "pkg:pypi/pydantic@2.13.5",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/pydantic_core@2.46.5",
-      "name": "pydantic_core",
-      "version": "2.46.5",
-      "scope": "required",
-      "purl": "pkg:pypi/pydantic_core@2.46.5",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/pyjwt@2.15.0",
+      ],
       "name": "PyJWT",
-      "version": "2.15.0",
-      "scope": "required",
       "purl": "pkg:pypi/pyjwt@2.15.0",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
-    },
-    {
       "type": "library",
-      "bom-ref": "pkg:pypi/python-multipart@0.0.32",
-      "name": "python-multipart",
-      "version": "0.0.32",
-      "scope": "required",
-      "purl": "pkg:pypi/python-multipart@0.0.32",
-      "licenses": [
-        {
-          "expression": "Apache-2.0"
-        }
-      ]
+      "version": "2.15.0",
+      "scope": "required"
     },
     {
+      "bom-ref": "PyJWT==2.7.0",
+      "description": "JSON Web Token implementation in Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/jpadilla/pyjwt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "PyJWT",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "crypto"
+        }
+      ],
+      "purl": "pkg:pypi/pyjwt@2.7.0",
       "type": "library",
-      "bom-ref": "pkg:pypi/referencing@0.37.0",
-      "name": "referencing",
-      "version": "0.37.0",
-      "scope": "required",
-      "purl": "pkg:pypi/referencing@0.37.0",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
+      "version": "2.7.0",
+      "scope": "required"
     },
     {
+      "bom-ref": "annotated-types==0.8.0",
+      "description": "Reusable constraint types to use with typing.Annotated",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/annotated-types/annotated-types"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/annotated-types/annotated-types/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/annotated-types/annotated-types"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "annotated-types",
+      "purl": "pkg:pypi/annotated-types@0.8.0",
       "type": "library",
-      "bom-ref": "pkg:pypi/rpds-py@2026.6.3",
-      "name": "rpds-py",
-      "version": "2026.6.3",
-      "scope": "required",
-      "purl": "pkg:pypi/rpds-py@2026.6.3",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
+      "version": "0.8.0",
+      "scope": "required"
     },
     {
+      "bom-ref": "anyio==4.15.1",
+      "description": "High-level concurrency and networking framework on top of asyncio or Trio",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://anyio.readthedocs.io/en/latest/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/agronholm/anyio/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source code",
+          "type": "other",
+          "url": "https://github.com/agronholm/anyio"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://anyio.readthedocs.io/en/stable/versionhistory.html"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "anyio",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "trio"
+        }
+      ],
+      "purl": "pkg:pypi/anyio@4.15.1",
       "type": "library",
-      "bom-ref": "pkg:pypi/sse-starlette@3.4.11",
-      "name": "sse-starlette",
-      "version": "3.4.11",
-      "scope": "required",
-      "purl": "pkg:pypi/sse-starlette@3.4.11",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ]
+      "version": "4.15.1",
+      "scope": "required"
     },
     {
+      "bom-ref": "attrs==26.1.0",
+      "description": "Classes Without Boilerplate",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://www.attrs.org/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/hynek"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-attrs?utm_source=pypi-attrs&utm_medium=pypi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://www.attrs.org/en/stable/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: GitHub",
+          "type": "vcs",
+          "url": "https://github.com/python-attrs/attrs"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "attrs",
+      "purl": "pkg:pypi/attrs@26.1.0",
       "type": "library",
-      "bom-ref": "pkg:pypi/starlette@1.7.0",
-      "name": "starlette",
-      "version": "1.7.0",
-      "scope": "required",
-      "purl": "pkg:pypi/starlette@1.7.0",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ]
+      "version": "26.1.0",
+      "scope": "required"
     },
     {
+      "bom-ref": "cffi==2.1.1",
+      "description": "Foreign Function Interface for Python calling C code.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Download",
+          "type": "distribution",
+          "url": "https://github.com/python-cffi/cffi/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://cffi.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-cffi/cffi/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source Code",
+          "type": "other",
+          "url": "https://github.com/python-cffi/cffi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Contact",
+          "type": "other",
+          "url": "https://groups.google.com/forum/#!forum/python-cffi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://cffi.readthedocs.io/en/latest/whatsnew.html"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT-0"
+          }
+        }
+      ],
+      "name": "cffi",
+      "purl": "pkg:pypi/cffi@2.1.1",
       "type": "library",
-      "bom-ref": "pkg:pypi/truststore@0.10.4",
-      "name": "truststore",
-      "version": "0.10.4",
-      "scope": "required",
-      "purl": "pkg:pypi/truststore@0.10.4",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
+      "version": "2.1.1",
+      "scope": "required"
     },
     {
+      "bom-ref": "charset-normalizer==3.5.1",
+      "description": "The Real First Universal Charset Detector. Open, modern and actively maintained alternative to Chardet.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://charset-normalizer.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/jawah/charset_normalizer/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Code",
+          "type": "other",
+          "url": "https://github.com/jawah/charset_normalizer"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "charset-normalizer",
+      "purl": "pkg:pypi/charset-normalizer@3.5.1",
       "type": "library",
-      "bom-ref": "pkg:pypi/typing-inspection@0.4.4",
-      "name": "typing-inspection",
-      "version": "0.4.4",
-      "scope": "required",
-      "purl": "pkg:pypi/typing-inspection@0.4.4",
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ]
+      "version": "3.5.1",
+      "scope": "required"
     },
     {
+      "bom-ref": "click==8.1.6",
+      "description": "Composable command line interface toolkit",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Chat",
+          "type": "chat",
+          "url": "https://discord.gg/pallets"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://click.palletsprojects.com/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/pallets/click/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source Code",
+          "type": "other",
+          "url": "https://github.com/pallets/click/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Donate",
+          "type": "other",
+          "url": "https://palletsprojects.com/donate"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://click.palletsprojects.com/changes/"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://palletsprojects.com/p/click/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        },
+        {
+          "license": {
+            "name": "License :: OSI Approved :: BSD License"
+          }
+        }
+      ],
+      "name": "click",
+      "purl": "pkg:pypi/click@8.1.6",
       "type": "library",
-      "bom-ref": "pkg:pypi/typing_extensions@4.16.0",
-      "name": "typing_extensions",
-      "version": "4.16.0",
-      "scope": "required",
-      "purl": "pkg:pypi/typing_extensions@4.16.0",
-      "licenses": [
-        {
-          "expression": "PSF-2.0"
-        }
-      ]
+      "version": "8.1.6",
+      "scope": "required"
     },
     {
+      "bom-ref": "click==8.5.0",
+      "description": "Composable command line interface toolkit",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Chat",
+          "type": "chat",
+          "url": "https://discord.gg/pallets"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://click.palletsprojects.com/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pallets/click/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Donate",
+          "type": "other",
+          "url": "https://palletsprojects.com/donate"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://click.palletsprojects.com/page/changes/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "click",
+      "purl": "pkg:pypi/click@8.5.0",
       "type": "library",
-      "bom-ref": "pkg:pypi/uvicorn@0.54.0",
-      "name": "uvicorn",
-      "version": "0.54.0",
-      "scope": "required",
-      "purl": "pkg:pypi/uvicorn@0.54.0",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ]
+      "version": "8.5.0",
+      "scope": "required"
     },
     {
+      "bom-ref": "cryptography==41.0.7",
+      "description": "cryptography is a package which provides cryptographic recipes and primitives to Python developers.",
+      "evidence": {
+        "licenses": [
+          {
+            "license": {
+              "name": "License :: OSI Approved :: Apache Software License"
+            }
+          },
+          {
+            "license": {
+              "name": "License :: OSI Approved :: BSD License"
+            }
+          }
+        ]
+      },
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: documentation",
+          "type": "documentation",
+          "url": "https://cryptography.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/pyca/cryptography/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: source",
+          "type": "other",
+          "url": "https://github.com/pyca/cryptography/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: changelog",
+          "type": "release-notes",
+          "url": "https://cryptography.io/en/latest/changelog/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: homepage",
+          "type": "website",
+          "url": "https://github.com/pyca/cryptography"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ],
+      "name": "cryptography",
+      "purl": "pkg:pypi/cryptography@41.0.7",
       "type": "library",
-      "bom-ref": "pkg:pypi/pypdf@6.17.0",
-      "name": "pypdf",
-      "version": "6.17.0",
-      "scope": "optional",
-      "purl": "pkg:pypi/pypdf@6.17.0",
-      "licenses": [
-        {
-          "expression": "BSD-3-Clause"
-        }
-      ]
+      "version": "41.0.7",
+      "scope": "required"
     },
     {
-      "type": "application",
-      "bom-ref": "pkg:npm/typescript@7.0.2",
-      "name": "typescript",
-      "version": "7.0.2",
-      "scope": "excluded",
-      "purl": "pkg:npm/typescript@7.0.2",
-      "description": "Build-time compiler for the screens; not shipped.",
+      "bom-ref": "cryptography==50.0.1",
+      "description": "cryptography is a package which provides cryptographic recipes and primitives to Python developers.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: documentation",
+          "type": "documentation",
+          "url": "https://cryptography.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/pyca/cryptography/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: source",
+          "type": "other",
+          "url": "https://github.com/pyca/cryptography/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: changelog",
+          "type": "release-notes",
+          "url": "https://cryptography.io/en/latest/changelog/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: homepage",
+          "type": "website",
+          "url": "https://github.com/pyca/cryptography"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ],
+      "name": "cryptography",
+      "purl": "pkg:pypi/cryptography@50.0.1",
+      "type": "library",
+      "version": "50.0.1",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "et_xmlfile==2.0.0",
+      "description": "An implementation of lxml.xmlfile for the standard library",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://openpyxl.pages.heptapod.net/et_xmlfile/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://foss.heptapod.net/openpyxl/et_xmfile/-/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://foss.heptapod.net/openpyxl/et_xmlfile"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://foss.heptapod.net/openpyxl/et_xmlfile"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "et_xmlfile",
+      "purl": "pkg:pypi/et-xmlfile@2.0.0",
+      "type": "library",
+      "version": "2.0.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "h11==0.16.0",
+      "description": "A pure-Python, bring-your-own-I/O implementation of HTTP/1.1",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/python-hyper/h11"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "h11",
+      "purl": "pkg:pypi/h11@0.16.0",
+      "type": "library",
+      "version": "0.16.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "httpcore2==2.13.1",
+      "description": "A minimal low-level HTTP client.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/httpx2/blob/main/src/httpcore2"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/pydantic/httpx2/blob/main/src/httpcore2/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pydantic/httpx2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "httpcore2",
+      "purl": "pkg:pypi/httpcore2@2.13.1",
+      "type": "library",
+      "version": "2.13.1",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "httpx2==2.13.1",
+      "description": "The next generation HTTP client.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/httpx2"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/pydantic/httpx2/blob/main/src/httpx2/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pydantic/httpx2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "httpx2",
+      "purl": "pkg:pypi/httpx2@2.13.1",
+      "type": "library",
+      "version": "2.13.1",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "idna==3.19",
+      "description": "Internationalized Domain Names in Applications (IDNA)",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/kjd/idna/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/kjd/idna"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/kjd/idna/blob/master/HISTORY.md"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "idna",
+      "purl": "pkg:pypi/idna@3.19",
+      "type": "library",
+      "version": "3.19",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "idna==3.20",
+      "description": "Internationalized Domain Names in Applications (IDNA)",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/kjd/idna/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/kjd/idna"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/kjd/idna/blob/master/HISTORY.md"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "idna",
+      "purl": "pkg:pypi/idna@3.20",
+      "type": "library",
+      "version": "3.20",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "jsonschema==4.26.0",
+      "description": "An implementation of JSON Schema validation for Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://python-jsonschema.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-jsonschema/jsonschema/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/python-jsonschema/jsonschema"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Julian"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-jsonschema?utm_source=pypi-jsonschema&utm_medium=referral&utm_campaign=pypi-link"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/python-jsonschema/jsonschema/blob/main/CHANGELOG.rst"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/python-jsonschema/jsonschema"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jsonschema",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "format-nongpl"
+        }
+      ],
+      "purl": "pkg:pypi/jsonschema@4.26.0",
+      "type": "library",
+      "version": "4.26.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "jsonschema-specifications==2025.9.1",
+      "description": "The JSON Schema meta-schemas and vocabularies, exposed as a Registry",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://jsonschema-specifications.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-jsonschema/jsonschema-specifications/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/python-jsonschema/jsonschema-specifications"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Julian"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-jsonschema-specifications?utm_source=pypi-jsonschema-specifications&utm_medium=referral&utm_campaign=pypi-link"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/python-jsonschema/jsonschema-specifications"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jsonschema-specifications",
+      "purl": "pkg:pypi/jsonschema-specifications@2025.9.1",
+      "type": "library",
+      "version": "2025.9.1",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "lxml==6.1.3",
+      "description": "Powerful and Pythonic XML processing library combining libxml2/libxslt with the ElementTree API.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://bugs.launchpad.net/lxml"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/lxml/lxml"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://lxml.de/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "lxml",
+      "purl": "pkg:pypi/lxml@6.1.3",
+      "type": "library",
+      "version": "6.1.3",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "mcp==2.3.0",
+      "description": "Model Context Protocol SDK",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://py.sdk.modelcontextprotocol.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/modelcontextprotocol/python-sdk/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/modelcontextprotocol/python-sdk"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://modelcontextprotocol.io"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "mcp",
+      "purl": "pkg:pypi/mcp@2.3.0",
+      "type": "library",
+      "version": "2.3.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "mcp-types==2.3.0",
+      "description": "Model Context Protocol wire types",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://py.sdk.modelcontextprotocol.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/modelcontextprotocol/python-sdk/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/modelcontextprotocol/python-sdk"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://modelcontextprotocol.io"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "mcp-types",
+      "purl": "pkg:pypi/mcp-types@2.3.0",
+      "type": "library",
+      "version": "2.3.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "networkx==3.7",
+      "description": "Python package for creating and manipulating graphs and networks",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://networkx.org/documentation/stable/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/networkx/networkx/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source Code",
+          "type": "other",
+          "url": "https://github.com/networkx/networkx"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://networkx.org/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "networkx",
+      "purl": "pkg:pypi/networkx@3.7",
+      "type": "library",
+      "version": "3.7",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "openpyxl==3.1.5",
+      "description": "A Python library to read/write Excel 2010 xlsx/xlsm files",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://openpyxl.readthedocs.io/en/stable/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://foss.heptapod.net/openpyxl/openpyxl/-/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://foss.heptapod.net/openpyxl/openpyxl"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://openpyxl.readthedocs.io"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "openpyxl",
+      "purl": "pkg:pypi/openpyxl@3.1.5",
+      "type": "library",
+      "version": "3.1.5",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "opentelemetry-api==1.45.0",
+      "description": "OpenTelemetry Python API",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/open-telemetry/opentelemetry-python"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api"
+        }
+      ],
       "licenses": [
         {
           "license": {
             "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "opentelemetry-api",
+      "purl": "pkg:pypi/opentelemetry-api@1.45.0",
+      "type": "library",
+      "version": "1.45.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pdfminer.six==20260107",
+      "description": "PDF parser and analyzer",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pdfminer/pdfminer.six"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pdfminer.six",
+      "purl": "pkg:pypi/pdfminer.six@20260107",
+      "type": "library",
+      "version": "20260107",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pdfplumber==0.11.10",
+      "description": "Plumb a PDF for detailed information about each char, rectangle, and line.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/jsvine/pdfplumber"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pdfplumber",
+      "purl": "pkg:pypi/pdfplumber@0.11.10",
+      "type": "library",
+      "version": "0.11.10",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pillow==12.3.0",
+      "description": "Python Imaging Library (fork)",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pillow.readthedocs.io"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Mastodon",
+          "type": "other",
+          "url": "https://fosstodon.org/@pillow"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/python-pillow/Pillow"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Release notes",
+          "type": "other",
+          "url": "https://pillow.readthedocs.io/en/stable/releasenotes/index.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-pillow?utm_source=pypi-pillow&utm_medium=pypi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/python-pillow/Pillow/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://python-pillow.github.io"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT-CMU"
+          }
+        }
+      ],
+      "name": "pillow",
+      "purl": "pkg:pypi/pillow@12.3.0",
+      "type": "library",
+      "version": "12.3.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pycparser==3.0",
+      "description": "C parser in Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/eliben/pycparser"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "pycparser",
+      "purl": "pkg:pypi/pycparser@3.0",
+      "type": "library",
+      "version": "3.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pydantic==2.13.5",
+      "description": "Data validation using Python type hints",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://docs.pydantic.dev"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/pydantic"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/samuelcolvin"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://docs.pydantic.dev/latest/changelog/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pydantic/pydantic"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pydantic",
+      "purl": "pkg:pypi/pydantic@2.13.5",
+      "type": "library",
+      "version": "2.13.5",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pydantic_core==2.46.5",
+      "description": "Core functionality for Pydantic validation and serialization",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/pydantic/tree/main/pydantic-core"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/samuelcolvin"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pydantic"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/pydantic/pydantic"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pydantic_core",
+      "purl": "pkg:pypi/pydantic-core@2.46.5",
+      "type": "library",
+      "version": "2.46.5",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "pypdf==6.17.0",
+      "description": "A pure-python PDF library capable of splitting, merging, cropping, and transforming PDF files",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pypdf.readthedocs.io/en/latest/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Bug Reports",
+          "type": "issue-tracker",
+          "url": "https://github.com/py-pdf/pypdf/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/py-pdf/pypdf"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://pypdf.readthedocs.io/en/latest/meta/CHANGELOG.html"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "pypdf",
+      "purl": "pkg:pypi/pypdf@6.17.0",
+      "type": "library",
+      "version": "6.17.0",
+      "scope": "optional"
+    },
+    {
+      "bom-ref": "pypdfium2==5.14.0",
+      "description": "Python bindings to PDFium",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pypdfium2.readthedocs.io"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/pypdfium2-team/pypdfium2/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pypdfium2-team/pypdfium2"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://pypdfium2.readthedocs.io/en/stable/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/pypdfium2-team/pypdfium2"
+        }
+      ],
+      "name": "pypdfium2",
+      "purl": "pkg:pypi/pypdfium2@5.14.0",
+      "type": "library",
+      "version": "5.14.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "python-docx==1.2.0",
+      "description": "Create, read, and update Microsoft Word .docx files.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://python-docx.readthedocs.org/en/latest/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/python-openxml/python-docx/blob/master/HISTORY.rst"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/python-openxml/python-docx"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/python-openxml/python-docx"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "python-docx",
+      "purl": "pkg:pypi/python-docx@1.2.0",
+      "type": "library",
+      "version": "1.2.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "python-multipart==0.0.32",
+      "description": "A streaming multipart parser for Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://kludex.github.io/python-multipart/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/Kludex/python-multipart"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/Kludex/python-multipart/blob/master/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/Kludex/python-multipart"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "python-multipart",
+      "purl": "pkg:pypi/python-multipart@0.0.32",
+      "type": "library",
+      "version": "0.0.32",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "python-pptx==1.0.2",
+      "description": "Create, read, and update PowerPoint 2007+ (.pptx) files.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://python-pptx.readthedocs.io/en/latest/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/scanny/python-pptx/blob/master/HISTORY.rst"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/scanny/python-pptx"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/scanny/python-pptx"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "python-pptx",
+      "purl": "pkg:pypi/python-pptx@1.0.2",
+      "type": "library",
+      "version": "1.0.2",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "referencing==0.37.0",
+      "description": "JSON Referencing + Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://referencing.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-jsonschema/referencing/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/python-jsonschema/referencing"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Julian"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-referencing?utm_source=pypi-referencing&utm_medium=referral&utm_campaign=pypi-link"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://referencing.readthedocs.io/en/stable/changes/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/python-jsonschema/referencing"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "referencing",
+      "purl": "pkg:pypi/referencing@0.37.0",
+      "type": "library",
+      "version": "0.37.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "rpds-py==2026.6.3",
+      "description": "Python bindings to Rust's persistent data structures (rpds)",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://rpds.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/crate-py/rpds/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/crate-py/rpds"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Upstream",
+          "type": "other",
+          "url": "https://github.com/orium/rpds"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Julian"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-rpds-py?utm_source=pypi-rpds-py&utm_medium=referral&utm_campaign=pypi-link"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/crate-py/rpds"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "rpds-py",
+      "purl": "pkg:pypi/rpds-py@2026.6.3",
+      "type": "library",
+      "version": "2026.6.3",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "sse-starlette==3.4.11",
+      "description": "SSE plugin for Starlette",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/sysid/sse-starlette/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/sysid/sse-starlette"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/sysid/sse-starlette"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/sysid/sse-starlette"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "sse-starlette",
+      "purl": "pkg:pypi/sse-starlette@3.4.11",
+      "type": "library",
+      "version": "3.4.11",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "starlette==1.7.0",
+      "description": "The little ASGI library that shines.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://starlette.dev/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/Kludex/starlette"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Kludex"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://starlette.dev/release-notes/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/Kludex/starlette"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "starlette",
+      "purl": "pkg:pypi/starlette@1.7.0",
+      "type": "library",
+      "version": "1.7.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "truststore==0.10.4",
+      "description": "Verify certificates using native system trust stores",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://truststore.readthedocs.io"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/sethmlarson/truststore"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "truststore",
+      "purl": "pkg:pypi/truststore@0.10.4",
+      "type": "library",
+      "version": "0.10.4",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "typing-inspection==0.4.4",
+      "description": "Runtime typing introspection tools",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pydantic.github.io/typing-inspection/dev/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/typing-inspection"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/pydantic/typing-inspection/blob/main/HISTORY.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pydantic/typing-inspection"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "typing-inspection",
+      "purl": "pkg:pypi/typing-inspection@0.4.4",
+      "type": "library",
+      "version": "0.4.4",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "typing_extensions==4.16.0",
+      "description": "Backported and Experimental Type Hints for Python 3.9+",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://typing-extensions.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/python/typing_extensions/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Q & A",
+          "type": "other",
+          "url": "https://github.com/python/typing/discussions"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://github.com/python/typing_extensions/blob/main/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/python/typing_extensions"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Home",
+          "type": "website",
+          "url": "https://github.com/python/typing_extensions"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "PSF-2.0"
+          }
+        }
+      ],
+      "name": "typing_extensions",
+      "purl": "pkg:pypi/typing-extensions@4.16.0",
+      "type": "library",
+      "version": "4.16.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "uvicorn==0.54.0",
+      "description": "The lightning-fast ASGI server.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/Kludex/uvicorn"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Kludex"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://uvicorn.dev/release-notes"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://uvicorn.dev/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "uvicorn",
+      "purl": "pkg:pypi/uvicorn@0.54.0",
+      "type": "library",
+      "version": "0.54.0",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "xlsxwriter==3.2.9",
+      "description": "A Python module for creating Excel XLSX files.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/jmcnamara/XlsxWriter"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        },
+        {
+          "license": {
+            "name": "License :: OSI Approved :: BSD License"
+          }
+        }
+      ],
+      "name": "xlsxwriter",
+      "purl": "pkg:pypi/xlsxwriter@3.2.9",
+      "type": "library",
+      "version": "3.2.9",
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "dagre",
+      "group": "@dagrejs",
+      "version": "3.1.4",
+      "bom-ref": "scd-studio-web@0.1.0|@dagrejs/dagre@3.1.4",
+      "author": "Chris Pettitt",
+      "description": "Graph layout for JavaScript",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40dagrejs/dagre@3.1.4",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@dagrejs/dagre/-/dagre-3.1.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/dagrejs/dagre/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/dagrejs/dagre.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/dagrejs/dagre#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@dagrejs/dagre"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "graphlib",
+      "group": "@dagrejs",
+      "version": "4.0.8",
+      "bom-ref": "scd-studio-web@0.1.0|@dagrejs/graphlib@4.0.8",
+      "author": "Chris Pettitt",
+      "description": "A directed and undirected multi-graph library",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40dagrejs/graphlib@4.0.8",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@dagrejs/graphlib/-/graphlib-4.0.8.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/dagrejs/graphlib/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/dagrejs/graphlib.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/dagrejs/graphlib#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@dagrejs/graphlib"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "client",
+      "group": "@modelcontextprotocol",
+      "version": "2.4.0",
+      "bom-ref": "scd-studio-web@0.1.0|@modelcontextprotocol/client@2.4.0",
+      "author": "Anthropic, PBC",
+      "description": "Model Context Protocol implementation for TypeScript - Client package",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40modelcontextprotocol/client@2.4.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@modelcontextprotocol/client/-/client-2.4.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/modelcontextprotocol/typescript-sdk/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/modelcontextprotocol/typescript-sdk.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://modelcontextprotocol.io",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=20"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@modelcontextprotocol/client"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "core",
+      "group": "@modelcontextprotocol",
+      "version": "2.4.0",
+      "bom-ref": "scd-studio-web@0.1.0|@modelcontextprotocol/core@2.4.0",
+      "author": "Anthropic, PBC",
+      "description": "Model Context Protocol for TypeScript \u2014 public Zod schemas (spec + OAuth/OpenID)",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40modelcontextprotocol/core@2.4.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@modelcontextprotocol/core/-/core-2.4.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/modelcontextprotocol/typescript-sdk/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/modelcontextprotocol/typescript-sdk.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://modelcontextprotocol.io",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=20"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@modelcontextprotocol/core"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "ext-apps",
+      "group": "@modelcontextprotocol",
+      "version": "2.0.4",
+      "bom-ref": "scd-studio-web@0.1.0|@modelcontextprotocol/ext-apps@2.0.4",
+      "author": "Olivier Chafik",
+      "description": "MCP Apps SDK \u2014 Enable MCP servers to display interactive user interfaces in conversational clients.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40modelcontextprotocol/ext-apps@2.0.4",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@modelcontextprotocol/ext-apps/-/ext-apps-2.0.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/modelcontextprotocol/ext-apps/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/modelcontextprotocol/ext-apps.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/modelcontextprotocol/ext-apps",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=20"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@modelcontextprotocol/ext-apps"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "spec",
+      "group": "@standard-schema",
+      "version": "1.1.0",
+      "bom-ref": "scd-studio-web@0.1.0|@standard-schema/spec@1.1.0",
+      "author": "Colin McDonnell",
+      "description": "A family of specs for interoperable TypeScript",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40standard-schema/spec@1.1.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/standard-schema/standard-schema/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/standard-schema/standard-schema.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://standardschema.dev",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@standard-schema/spec"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-color",
+      "group": "@types",
+      "version": "3.1.3",
+      "bom-ref": "scd-studio-web@0.1.0|@types/d3-color@3.1.3",
+      "description": "TypeScript definitions for d3-color",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-color@3.1.3",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@types/d3-color/-/d3-color-3.1.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-color",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-color",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-color"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-drag",
+      "group": "@types",
+      "version": "3.0.7",
+      "bom-ref": "scd-studio-web@0.1.0|@types/d3-drag@3.0.7",
+      "description": "TypeScript definitions for d3-drag",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-drag@3.0.7",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@types/d3-drag/-/d3-drag-3.0.7.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-drag",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-drag",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-drag"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-interpolate",
+      "group": "@types",
+      "version": "3.0.4",
+      "bom-ref": "scd-studio-web@0.1.0|@types/d3-interpolate@3.0.4",
+      "description": "TypeScript definitions for d3-interpolate",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-interpolate@3.0.4",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@types/d3-interpolate/-/d3-interpolate-3.0.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-interpolate",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-interpolate",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-interpolate"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-selection",
+      "group": "@types",
+      "version": "3.0.13",
+      "bom-ref": "scd-studio-web@0.1.0|@types/d3-selection@3.0.13",
+      "description": "TypeScript definitions for d3-selection",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-selection@3.0.13",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@types/d3-selection/-/d3-selection-3.0.13.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-selection",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-selection",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-selection"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-transition",
+      "group": "@types",
+      "version": "3.0.9",
+      "bom-ref": "scd-studio-web@0.1.0|@types/d3-transition@3.0.9",
+      "description": "TypeScript definitions for d3-transition",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-transition@3.0.9",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@types/d3-transition/-/d3-transition-3.0.9.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-transition",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-transition",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-transition"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-zoom",
+      "group": "@types",
+      "version": "3.0.9",
+      "bom-ref": "scd-studio-web@0.1.0|@types/d3-zoom@3.0.9",
+      "description": "TypeScript definitions for d3-zoom",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-zoom@3.0.9",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@types/d3-zoom/-/d3-zoom-3.0.9.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-zoom",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-zoom",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-zoom"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "react",
+      "group": "@xyflow",
+      "version": "13.0.3",
+      "bom-ref": "scd-studio-web@0.1.0|@xyflow/react@13.0.3",
+      "description": "React Flow - A highly customizable React library for building node-based editors and interactive flow charts.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40xyflow/react@13.0.3",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@xyflow/react/-/react-13.0.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/xyflow/xyflow/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/xyflow/xyflow.git#packages/react",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://reactflow.dev",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=20"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@xyflow/react"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "system",
+      "group": "@xyflow",
+      "version": "1.0.1",
+      "bom-ref": "scd-studio-web@0.1.0|@xyflow/system@1.0.1",
+      "description": "xyflow core system that powers React Flow and Svelte Flow.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40xyflow/system@1.0.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@xyflow/system/-/system-1.0.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/xyflow/xyflow/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/xyflow/xyflow.git#packages/system",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/xyflow/xyflow#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=20"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@xyflow/system"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "ajv",
+      "version": "8.20.0",
+      "bom-ref": "scd-studio-web@0.1.0|ajv@8.20.0",
+      "author": "Evgeny Poberezkin",
+      "description": "Another JSON Schema Validator",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/ajv@8.20.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/ajv/-/ajv-8.20.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/ajv-validator/ajv/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/ajv-validator/ajv.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://ajv.js.org",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/ajv"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "classcat",
+      "version": "5.0.5",
+      "bom-ref": "scd-studio-web@0.1.0|classcat@5.0.5",
+      "author": "Jorge Bucaran",
+      "description": "Build a class attribute string quickly.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/classcat@5.0.5",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/classcat/-/classcat-5.0.5.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/jorgebucaran/classcat/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/jorgebucaran/classcat.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/jorgebucaran/classcat#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/classcat"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cross-spawn",
+      "version": "7.0.6",
+      "bom-ref": "scd-studio-web@0.1.0|cross-spawn@7.0.6",
+      "author": "Andr\u00e9 Cruz",
+      "description": "Cross platform child_process#spawn and child_process#spawnSync",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/moxystudio/node-cross-spawn/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+ssh://git@github.com/moxystudio/node-cross-spawn.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/moxystudio/node-cross-spawn",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">= 8"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/cross-spawn"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "cytoscape",
+      "version": "3.35.0",
+      "bom-ref": "scd-studio-web@0.1.0|cytoscape@3.35.0",
+      "description": "Graph theory (a.k.a. network) library for analysis and visualisation",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/cytoscape@3.35.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/cytoscape/-/cytoscape-3.35.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/cytoscape/cytoscape.js/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/cytoscape/cytoscape.js.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "http://js.cytoscape.org",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=0.10"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/cytoscape"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-color",
+      "version": "3.1.1",
+      "bom-ref": "scd-studio-web@0.1.0|d3-color@3.1.1",
+      "author": "Mike Bostock",
+      "description": "Color spaces! RGB, HSL, Cubehelix, Lab and HCL (Lch).",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-color@3.1.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-color/-/d3-color-3.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-color/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-color.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-color/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-color"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-dispatch",
+      "version": "3.0.2",
+      "bom-ref": "scd-studio-web@0.1.0|d3-dispatch@3.0.2",
+      "author": "Mike Bostock",
+      "description": "Register named callbacks and call them with arguments.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-dispatch@3.0.2",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-dispatch/-/d3-dispatch-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-dispatch/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-dispatch.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-dispatch/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-dispatch"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-drag",
+      "version": "3.0.1",
+      "bom-ref": "scd-studio-web@0.1.0|d3-drag@3.0.1",
+      "author": "Mike Bostock",
+      "description": "Drag and drop SVG, HTML or Canvas using mouse or touch input.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-drag@3.0.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-drag/-/d3-drag-3.0.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-drag/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-drag.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-drag/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-drag"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-ease",
+      "version": "3.0.2",
+      "bom-ref": "scd-studio-web@0.1.0|d3-ease@3.0.2",
+      "author": "Mike Bostock",
+      "description": "Easing functions for smooth animation.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-ease@3.0.2",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-ease/-/d3-ease-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-ease/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-ease.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-ease/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-ease"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-interpolate",
+      "version": "3.0.2",
+      "bom-ref": "scd-studio-web@0.1.0|d3-interpolate@3.0.2",
+      "author": "Mike Bostock",
+      "description": "Interpolate numbers, colors, strings, arrays, objects, whatever!",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-interpolate@3.0.2",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-interpolate/-/d3-interpolate-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-interpolate/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-interpolate.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-interpolate/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-interpolate"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-selection",
+      "version": "3.0.1",
+      "bom-ref": "scd-studio-web@0.1.0|d3-selection@3.0.1",
+      "author": "Mike Bostock",
+      "description": "Data-driven DOM manipulation: select elements and join them to data.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-selection@3.0.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-selection/-/d3-selection-3.0.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-selection/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-selection.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-selection/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-selection"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-timer",
+      "version": "3.0.2",
+      "bom-ref": "scd-studio-web@0.1.0|d3-timer@3.0.2",
+      "author": "Mike Bostock",
+      "description": "An efficient queue capable of managing thousands of concurrent animations.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-timer@3.0.2",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-timer/-/d3-timer-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-timer/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-timer.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-timer/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-timer"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-transition",
+      "version": "3.0.2",
+      "bom-ref": "scd-studio-web@0.1.0|d3-transition@3.0.2",
+      "author": "Mike Bostock",
+      "description": "Animated transitions for D3 selections.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-transition@3.0.2",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-transition/-/d3-transition-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-transition/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-transition.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-transition/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-transition"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "d3-zoom",
+      "version": "3.0.1",
+      "bom-ref": "scd-studio-web@0.1.0|d3-zoom@3.0.1",
+      "author": "Mike Bostock",
+      "description": "Pan and zoom SVG, HTML or Canvas using mouse or touch input.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-zoom@3.0.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/d3-zoom/-/d3-zoom-3.0.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/d3/d3-zoom/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/d3/d3-zoom.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-zoom/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-zoom"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "eventsource-parser",
+      "version": "3.1.1",
+      "bom-ref": "scd-studio-web@0.1.0|eventsource-parser@3.1.1",
+      "author": "Espen Hovlandsdal",
+      "description": "Streaming, source-agnostic EventSource/Server-Sent Events parser",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/eventsource-parser@3.1.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/eventsource-parser/-/eventsource-parser-3.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/rexxars/eventsource-parser/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+ssh://git@github.com/rexxars/eventsource-parser.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/rexxars/eventsource-parser#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=18.0.0"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/eventsource-parser"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "eventsource",
+      "version": "3.0.7",
+      "bom-ref": "scd-studio-web@0.1.0|eventsource@3.0.7",
+      "author": "Espen Hovlandsdal",
+      "description": "WhatWG/W3C compliant EventSource client for Node.js and browsers",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/eventsource@3.0.7",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/eventsource/-/eventsource-3.0.7.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/EventSource/eventsource/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git://git@github.com/EventSource/eventsource.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/EventSource/eventsource#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=18.0.0"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/eventsource"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "fast-deep-equal",
+      "version": "3.1.3",
+      "bom-ref": "scd-studio-web@0.1.0|fast-deep-equal@3.1.3",
+      "author": "Evgeny Poberezkin",
+      "description": "Fast deep equal",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/fast-deep-equal@3.1.3",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/epoberezkin/fast-deep-equal/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/epoberezkin/fast-deep-equal.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/epoberezkin/fast-deep-equal#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/fast-deep-equal"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "fast-uri",
+      "version": "3.1.9",
+      "bom-ref": "scd-studio-web@0.1.0|fast-uri@3.1.9",
+      "author": "Vincent Le Goff",
+      "description": "Dependency-free RFC 3986 URI toolbox",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/fast-uri@3.1.9",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/fastify/fast-uri/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/fastify/fast-uri.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/fastify/fast-uri",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/fast-uri"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "isexe",
+      "version": "2.0.0",
+      "bom-ref": "scd-studio-web@0.1.0|isexe@2.0.0",
+      "author": "Isaac Z. Schlueter",
+      "description": "Minimal module to check if a file is executable.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/isexe@2.0.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/isaacs/isexe/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/isaacs/isexe.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/isaacs/isexe#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/isexe"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "jose",
+      "version": "6.2.18",
+      "bom-ref": "scd-studio-web@0.1.0|jose@6.2.18",
+      "author": "Filip Skokan",
+      "description": "JWA, JWS, JWE, JWT, JWK, JWKS for Node.js, Browser, Cloudflare Workers, Deno, Bun, and other Web-interoperable runtimes",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/jose@6.2.18",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/jose/-/jose-6.2.18.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/panva/jose/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/panva/jose.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/panva/jose",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/jose"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "json-schema-traverse",
+      "version": "1.0.0",
+      "bom-ref": "scd-studio-web@0.1.0|json-schema-traverse@1.0.0",
+      "author": "Evgeny Poberezkin",
+      "description": "Traverse JSON Schema passing each schema object to callback",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/json-schema-traverse@1.0.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/epoberezkin/json-schema-traverse/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/epoberezkin/json-schema-traverse.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/epoberezkin/json-schema-traverse#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/json-schema-traverse"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "path-key",
+      "version": "3.1.1",
+      "bom-ref": "scd-studio-web@0.1.0|path-key@3.1.1",
+      "author": "Sindre Sorhus",
+      "description": "Get the PATH environment variable key cross-platform",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/path-key@3.1.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/sindresorhus/path-key/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/sindresorhus/path-key.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/sindresorhus/path-key#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=8"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/path-key"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "pkce-challenge",
+      "version": "5.0.2",
+      "bom-ref": "scd-studio-web@0.1.0|pkce-challenge@5.0.2",
+      "author": "crouchcd",
+      "description": "Generate or verify a Proof Key for Code Exchange (PKCE) challenge pair",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/pkce-challenge@5.0.2",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/pkce-challenge/-/pkce-challenge-5.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/crouchcd/pkce-challenge/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/crouchcd/pkce-challenge.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/crouchcd/pkce-challenge#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=16.20.0"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/pkce-challenge"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "preact",
+      "version": "11.2.0",
+      "bom-ref": "scd-studio-web@0.1.0|preact@11.2.0",
+      "description": "Fast 4kb React-compatible Virtual DOM library.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/preact@11.2.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/preact/-/preact-11.2.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/preactjs/preact/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/preactjs/preact.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://preactjs.com",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/preact"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "react-compiler-runtime",
+      "version": "1.0.0",
+      "bom-ref": "scd-studio-web@0.1.0|react-compiler-runtime@1.0.0",
+      "description": "Runtime for React Compiler",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-compiler-runtime@1.0.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/react-compiler-runtime/-/react-compiler-runtime-1.0.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/facebook/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/facebook/react.git#compiler/packages/react-compiler-runtime",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/facebook/react#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-compiler-runtime"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "react-dom",
+      "version": "19.3.1",
+      "bom-ref": "scd-studio-web@0.1.0|react-dom@19.3.1",
+      "description": "npm peer dependency; the build aliases it to Preact (preact/compat), so it is not shipped.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-dom@19.3.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/react/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/react/react.git#packages/react-dom",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://react.dev/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-dom"
+        }
+      ],
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "react",
+      "version": "19.3.1",
+      "bom-ref": "scd-studio-web@0.1.0|react@19.3.1",
+      "description": "npm peer dependency; the build aliases it to Preact (preact/compat), so it is not shipped.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react@19.3.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/react/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/react/react.git#packages/react",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://react.dev/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=0.10.0"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react"
+        }
+      ],
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "require-from-string",
+      "version": "2.0.2",
+      "bom-ref": "scd-studio-web@0.1.0|require-from-string@2.0.2",
+      "author": "Vsevolod Strukchinsky",
+      "description": "Require module from string",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/require-from-string@2.0.2",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/floatdrop/require-from-string/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/floatdrop/require-from-string.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/floatdrop/require-from-string#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=0.10.0"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/require-from-string"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "scheduler",
+      "version": "0.28.0",
+      "bom-ref": "scd-studio-web@0.1.0|scheduler@0.28.0",
+      "description": "npm peer dependency; the build aliases it to Preact (preact/compat), so it is not shipped.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/scheduler@0.28.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/react/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/react/react.git#packages/scheduler",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://react.dev/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/scheduler"
+        }
+      ],
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "bom-ref": "scd-studio-web@0.1.0|shebang-command@2.0.0",
+      "author": "Kevin M\u00e5rtensson",
+      "description": "Get the command from a shebang",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/shebang-command@2.0.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/kevva/shebang-command/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/kevva/shebang-command.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/kevva/shebang-command#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=8"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/shebang-command"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "bom-ref": "scd-studio-web@0.1.0|shebang-regex@3.0.0",
+      "author": "Sindre Sorhus",
+      "description": "Regular expression for matching a shebang line",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/shebang-regex@3.0.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/sindresorhus/shebang-regex/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/sindresorhus/shebang-regex.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/sindresorhus/shebang-regex#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=8"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/shebang-regex"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "which",
+      "version": "2.0.2",
+      "bom-ref": "scd-studio-web@0.1.0|which@2.0.2",
+      "author": "Isaac Z. Schlueter",
+      "description": "Like which(1) unix command. Find the first instance of an executable in the PATH.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/which@2.0.2",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/which/-/which-2.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/isaacs/node-which/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git://github.com/isaacs/node-which.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/isaacs/node-which#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">= 8"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/which"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "zod",
+      "version": "4.6.7",
+      "bom-ref": "scd-studio-web@0.1.0|zod@4.6.7",
+      "author": "Colin McDonnell",
+      "description": "TypeScript-first schema declaration and validation library with static type inference",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/zod@4.6.7",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/colinhacks/zod/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/colinhacks/zod.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://zod.dev",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/zod"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "name": "zustand",
+      "version": "5.1.0",
+      "bom-ref": "scd-studio-web@0.1.0|zustand@5.1.0",
+      "author": "Paul Henschel",
+      "description": "\ud83d\udc3b Bear necessities for state management in React",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/zustand@5.1.0",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/zustand/-/zustand-5.1.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        },
+        {
+          "url": "https://github.com/pmndrs/zustand/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "git+https://github.com/pmndrs/zustand.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/pmndrs/zustand",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12.20.0"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/zustand"
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/@cyclonedx/cyclonedx-npm@7.0.1",
+      "name": "@cyclonedx/cyclonedx-npm",
+      "version": "7.0.1",
+      "scope": "excluded",
+      "purl": "pkg:npm/%40cyclonedx/cyclonedx-npm@7.0.1",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/@testing-library/preact@3.2.6",
+      "name": "@testing-library/preact",
+      "version": "3.2.6",
+      "scope": "excluded",
+      "purl": "pkg:npm/%40testing-library/preact@3.2.6",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/@types/cytoscape@3.21.9",
+      "name": "@types/cytoscape",
+      "version": "3.21.9",
+      "scope": "excluded",
+      "purl": "pkg:npm/%40types/cytoscape@3.21.9",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/jsdom@31.0.1",
+      "name": "jsdom",
+      "version": "31.0.1",
+      "scope": "excluded",
+      "purl": "pkg:npm/jsdom@31.0.1",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/json-schema-to-typescript@16.0.0",
+      "name": "json-schema-to-typescript",
+      "version": "16.0.0",
+      "scope": "excluded",
+      "purl": "pkg:npm/json-schema-to-typescript@16.0.0",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/license-checker@25.0.1",
+      "name": "license-checker",
+      "version": "25.0.1",
+      "scope": "excluded",
+      "purl": "pkg:npm/license-checker@25.0.1",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/typescript@7.0.2",
+      "name": "typescript",
+      "version": "7.0.2",
+      "scope": "excluded",
+      "purl": "pkg:npm/typescript@7.0.2",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/vite@8.4.0",
+      "name": "vite",
+      "version": "8.4.0",
+      "scope": "excluded",
+      "purl": "pkg:npm/vite@8.4.0",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/vite-plugin-singlefile@2.3.4",
+      "name": "vite-plugin-singlefile",
+      "version": "2.3.4",
+      "scope": "excluded",
+      "purl": "pkg:npm/vite-plugin-singlefile@2.3.4",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:npm/vitest@5.1.2",
+      "name": "vitest",
+      "version": "5.1.2",
+      "scope": "excluded",
+      "purl": "pkg:npm/vitest@5.1.2",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:pypi/playwright@1.63.0",
+      "name": "playwright",
+      "version": "1.63.0",
+      "scope": "excluded",
+      "purl": "pkg:pypi/playwright@1.63.0",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:pypi/datamodel-code-generator@0.104.0",
+      "name": "datamodel-code-generator",
+      "version": "0.104.0",
+      "scope": "excluded",
+      "purl": "pkg:pypi/datamodel-code-generator@0.104.0",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:pypi/pip-licenses@5.5.5",
+      "name": "pip-licenses",
+      "version": "5.5.5",
+      "scope": "excluded",
+      "purl": "pkg:pypi/pip-licenses@5.5.5",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "build:pkg:pypi/cyclonedx-bom@9.0.0",
+      "name": "cyclonedx-bom",
+      "version": "9.0.0",
+      "scope": "excluded",
+      "purl": "pkg:pypi/cyclonedx-bom@9.0.0",
+      "description": "Build or test tool; not shipped.",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache Software License"
           }
         }
       ]
@@ -395,164 +4185,576 @@
     {
       "ref": "pkg:generic/telecom-design-studio@0.1.0",
       "dependsOn": [
-        "pkg:pypi/mcp@2.3.0"
+        "jsonschema==4.26.0",
+        "lxml==6.1.3",
+        "mcp==2.3.0",
+        "networkx==3.7",
+        "openpyxl==3.1.5",
+        "pdfplumber==0.11.10",
+        "pydantic==2.13.5",
+        "python-docx==1.2.0",
+        "python-pptx==1.0.2",
+        "scd-studio-web@0.1.0|@dagrejs/dagre@3.1.4",
+        "scd-studio-web@0.1.0|@modelcontextprotocol/client@2.4.0",
+        "scd-studio-web@0.1.0|@modelcontextprotocol/core@2.4.0",
+        "scd-studio-web@0.1.0|@modelcontextprotocol/ext-apps@2.0.4",
+        "scd-studio-web@0.1.0|@xyflow/react@13.0.3",
+        "scd-studio-web@0.1.0|ajv@8.20.0",
+        "scd-studio-web@0.1.0|cytoscape@3.35.0",
+        "scd-studio-web@0.1.0|preact@11.2.0",
+        "scd-studio-web@0.1.0|zod@4.6.7"
       ]
     },
     {
-      "ref": "pkg:pypi/mcp@2.3.0",
-      "dependsOn": [
-        "pkg:pypi/anyio@4.15.1",
-        "pkg:pypi/httpx2@2.13.1",
-        "pkg:pypi/jsonschema@4.26.0",
-        "pkg:pypi/mcp-types@2.3.0",
-        "pkg:pypi/opentelemetry-api@1.45.0",
-        "pkg:pypi/pydantic@2.13.5",
-        "pkg:pypi/pyjwt@2.15.0",
-        "pkg:pypi/python-multipart@0.0.32",
-        "pkg:pypi/sse-starlette@3.4.11",
-        "pkg:pypi/starlette@1.7.0",
-        "pkg:pypi/typing_extensions@4.16.0",
-        "pkg:pypi/typing-inspection@0.4.4",
-        "pkg:pypi/uvicorn@0.54.0"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/uvicorn@0.54.0",
-      "dependsOn": [
-        "pkg:pypi/click@8.5.0",
-        "pkg:pypi/h11@0.16.0"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/h11@0.16.0",
+      "ref": "PyJWT==2.15.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/click@8.5.0",
+      "ref": "PyJWT==2.7.0",
+      "dependsOn": [
+        "cryptography==41.0.7",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "annotated-types==0.8.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/typing-inspection@0.4.4",
+      "ref": "anyio==4.15.1",
       "dependsOn": [
-        "pkg:pypi/typing_extensions@4.16.0"
+        "idna==3.19",
+        "typing_extensions==4.16.0"
       ]
     },
     {
-      "ref": "pkg:pypi/typing_extensions@4.16.0",
+      "ref": "attrs==26.1.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/starlette@1.7.0",
+      "ref": "cffi==2.1.1",
       "dependsOn": [
-        "pkg:pypi/anyio@4.15.1"
+        "pycparser==3.0"
       ]
     },
     {
-      "ref": "pkg:pypi/anyio@4.15.1",
-      "dependsOn": [
-        "pkg:pypi/idna@3.20",
-        "pkg:pypi/typing_extensions@4.16.0"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/idna@3.20",
+      "ref": "charset-normalizer==3.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/sse-starlette@3.4.11",
-      "dependsOn": [
-        "pkg:pypi/anyio@4.15.1",
-        "pkg:pypi/starlette@1.7.0"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/python-multipart@0.0.32",
+      "ref": "click==8.1.6",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/pyjwt@2.15.0",
+      "ref": "click==8.5.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/pydantic@2.13.5",
-      "dependsOn": [
-        "pkg:pypi/annotated-types@0.8.0",
-        "pkg:pypi/pydantic_core@2.46.5",
-        "pkg:pypi/typing_extensions@4.16.0",
-        "pkg:pypi/typing-inspection@0.4.4"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/pydantic_core@2.46.5",
-      "dependsOn": [
-        "pkg:pypi/typing_extensions@4.16.0"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/annotated-types@0.8.0",
+      "ref": "cryptography==41.0.7",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/opentelemetry-api@1.45.0",
-      "dependsOn": [
-        "pkg:pypi/typing_extensions@4.16.0"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/mcp-types@2.3.0",
-      "dependsOn": [
-        "pkg:pypi/pydantic@2.13.5",
-        "pkg:pypi/typing_extensions@4.16.0"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/jsonschema@4.26.0",
-      "dependsOn": [
-        "pkg:pypi/attrs@26.1.0",
-        "pkg:pypi/jsonschema-specifications@2025.9.1",
-        "pkg:pypi/referencing@0.37.0",
-        "pkg:pypi/rpds-py@2026.6.3"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/rpds-py@2026.6.3",
+      "ref": "cryptography==50.0.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/referencing@0.37.0",
-      "dependsOn": [
-        "pkg:pypi/attrs@26.1.0",
-        "pkg:pypi/rpds-py@2026.6.3"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/attrs@26.1.0",
+      "ref": "et_xmlfile==2.0.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/jsonschema-specifications@2025.9.1",
-      "dependsOn": [
-        "pkg:pypi/referencing@0.37.0"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/httpx2@2.13.1",
-      "dependsOn": [
-        "pkg:pypi/anyio@4.15.1",
-        "pkg:pypi/httpcore2@2.13.1",
-        "pkg:pypi/idna@3.20",
-        "pkg:pypi/truststore@0.10.4"
-      ]
-    },
-    {
-      "ref": "pkg:pypi/truststore@0.10.4",
+      "ref": "h11==0.16.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:pypi/httpcore2@2.13.1",
+      "ref": "httpcore2==2.13.1",
       "dependsOn": [
-        "pkg:pypi/h11@0.16.0",
-        "pkg:pypi/truststore@0.10.4"
+        "anyio==4.15.1",
+        "h11==0.16.0",
+        "truststore==0.10.4"
+      ]
+    },
+    {
+      "ref": "httpx2==2.13.1",
+      "dependsOn": [
+        "anyio==4.15.1",
+        "click==8.1.6",
+        "httpcore2==2.13.1",
+        "idna==3.19",
+        "truststore==0.10.4",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "idna==3.19",
+      "dependsOn": []
+    },
+    {
+      "ref": "idna==3.20",
+      "dependsOn": []
+    },
+    {
+      "ref": "jsonschema-specifications==2025.9.1",
+      "dependsOn": [
+        "referencing==0.37.0"
+      ]
+    },
+    {
+      "ref": "jsonschema==4.26.0",
+      "dependsOn": [
+        "attrs==26.1.0",
+        "idna==3.19",
+        "jsonschema-specifications==2025.9.1",
+        "referencing==0.37.0",
+        "rpds-py==2026.6.3"
+      ]
+    },
+    {
+      "ref": "lxml==6.1.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "mcp-types==2.3.0",
+      "dependsOn": [
+        "pydantic==2.13.5",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "mcp==2.3.0",
+      "dependsOn": [
+        "PyJWT==2.7.0",
+        "anyio==4.15.1",
+        "httpx2==2.13.1",
+        "jsonschema==4.26.0",
+        "mcp-types==2.3.0",
+        "opentelemetry-api==1.45.0",
+        "pydantic==2.13.5",
+        "python-multipart==0.0.32",
+        "sse-starlette==3.4.11",
+        "starlette==1.7.0",
+        "typing-inspection==0.4.4",
+        "typing_extensions==4.16.0",
+        "uvicorn==0.54.0"
+      ]
+    },
+    {
+      "ref": "networkx==3.7",
+      "dependsOn": [
+        "lxml==6.1.3",
+        "pillow==12.3.0"
+      ]
+    },
+    {
+      "ref": "openpyxl==3.1.5",
+      "dependsOn": [
+        "et_xmlfile==2.0.0"
+      ]
+    },
+    {
+      "ref": "opentelemetry-api==1.45.0",
+      "dependsOn": [
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "pdfminer.six==20260107",
+      "dependsOn": [
+        "charset-normalizer==3.5.1",
+        "cryptography==41.0.7",
+        "pillow==12.3.0"
+      ]
+    },
+    {
+      "ref": "pdfplumber==0.11.10",
+      "dependsOn": [
+        "pdfminer.six==20260107",
+        "pillow==12.3.0",
+        "pypdfium2==5.14.0"
+      ]
+    },
+    {
+      "ref": "pillow==12.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pycparser==3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pydantic==2.13.5",
+      "dependsOn": [
+        "annotated-types==0.8.0",
+        "pydantic_core==2.46.5",
+        "typing-inspection==0.4.4",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "pydantic_core==2.46.5",
+      "dependsOn": [
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "pypdf==6.17.0",
+      "dependsOn": [
+        "cryptography==41.0.7",
+        "pillow==12.3.0",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "pypdfium2==5.14.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "python-docx==1.2.0",
+      "dependsOn": [
+        "lxml==6.1.3",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "python-multipart==0.0.32",
+      "dependsOn": []
+    },
+    {
+      "ref": "python-pptx==1.0.2",
+      "dependsOn": [
+        "lxml==6.1.3",
+        "pillow==12.3.0",
+        "typing_extensions==4.16.0",
+        "xlsxwriter==3.2.9"
+      ]
+    },
+    {
+      "ref": "referencing==0.37.0",
+      "dependsOn": [
+        "attrs==26.1.0",
+        "rpds-py==2026.6.3",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "rpds-py==2026.6.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "sse-starlette==3.4.11",
+      "dependsOn": [
+        "anyio==4.15.1",
+        "pydantic==2.13.5",
+        "starlette==1.7.0",
+        "uvicorn==0.54.0"
+      ]
+    },
+    {
+      "ref": "starlette==1.7.0",
+      "dependsOn": [
+        "anyio==4.15.1",
+        "httpx2==2.13.1",
+        "opentelemetry-api==1.45.0",
+        "python-multipart==0.0.32",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "truststore==0.10.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "typing-inspection==0.4.4",
+      "dependsOn": [
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "typing_extensions==4.16.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "uvicorn==0.54.0",
+      "dependsOn": [
+        "click==8.1.6",
+        "h11==0.16.0",
+        "typing_extensions==4.16.0"
+      ]
+    },
+    {
+      "ref": "xlsxwriter==3.2.9",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@dagrejs/dagre@3.1.4",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@dagrejs/graphlib@4.0.8"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@dagrejs/graphlib@4.0.8",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@modelcontextprotocol/client@2.4.0",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@modelcontextprotocol/core@2.4.0",
+        "scd-studio-web@0.1.0|cross-spawn@7.0.6",
+        "scd-studio-web@0.1.0|eventsource-parser@3.1.1",
+        "scd-studio-web@0.1.0|eventsource@3.0.7",
+        "scd-studio-web@0.1.0|jose@6.2.18",
+        "scd-studio-web@0.1.0|pkce-challenge@5.0.2",
+        "scd-studio-web@0.1.0|zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@modelcontextprotocol/core@2.4.0",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@modelcontextprotocol/ext-apps@2.0.4",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@modelcontextprotocol/client@2.4.0",
+        "scd-studio-web@0.1.0|@modelcontextprotocol/core@2.4.0",
+        "scd-studio-web@0.1.0|@standard-schema/spec@1.1.0",
+        "scd-studio-web@0.1.0|react-dom@19.3.1",
+        "scd-studio-web@0.1.0|react@19.3.1",
+        "scd-studio-web@0.1.0|zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@standard-schema/spec@1.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@types/d3-color@3.1.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@types/d3-drag@3.0.7",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@types/d3-selection@3.0.13"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@types/d3-interpolate@3.0.4",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@types/d3-color@3.1.3"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@types/d3-selection@3.0.13",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@types/d3-transition@3.0.9",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@types/d3-selection@3.0.13"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@types/d3-zoom@3.0.9",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@types/d3-interpolate@3.0.4",
+        "scd-studio-web@0.1.0|@types/d3-selection@3.0.13"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@xyflow/react@13.0.3",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@xyflow/system@1.0.1",
+        "scd-studio-web@0.1.0|classcat@5.0.5",
+        "scd-studio-web@0.1.0|react-compiler-runtime@1.0.0",
+        "scd-studio-web@0.1.0|react-dom@19.3.1",
+        "scd-studio-web@0.1.0|react@19.3.1",
+        "scd-studio-web@0.1.0|zustand@5.1.0"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|@xyflow/system@1.0.1",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|@types/d3-drag@3.0.7",
+        "scd-studio-web@0.1.0|@types/d3-interpolate@3.0.4",
+        "scd-studio-web@0.1.0|@types/d3-selection@3.0.13",
+        "scd-studio-web@0.1.0|@types/d3-transition@3.0.9",
+        "scd-studio-web@0.1.0|@types/d3-zoom@3.0.9",
+        "scd-studio-web@0.1.0|d3-drag@3.0.1",
+        "scd-studio-web@0.1.0|d3-interpolate@3.0.2",
+        "scd-studio-web@0.1.0|d3-selection@3.0.1",
+        "scd-studio-web@0.1.0|d3-zoom@3.0.1"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|ajv@8.20.0",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|fast-deep-equal@3.1.3",
+        "scd-studio-web@0.1.0|fast-uri@3.1.9",
+        "scd-studio-web@0.1.0|json-schema-traverse@1.0.0",
+        "scd-studio-web@0.1.0|require-from-string@2.0.2"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|classcat@5.0.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|cross-spawn@7.0.6",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|path-key@3.1.1",
+        "scd-studio-web@0.1.0|shebang-command@2.0.0",
+        "scd-studio-web@0.1.0|which@2.0.2"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|cytoscape@3.35.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-color@3.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-dispatch@3.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-drag@3.0.1",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|d3-dispatch@3.0.2",
+        "scd-studio-web@0.1.0|d3-selection@3.0.1"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-ease@3.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-interpolate@3.0.2",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|d3-color@3.1.1"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-selection@3.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-timer@3.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-transition@3.0.2",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|d3-color@3.1.1",
+        "scd-studio-web@0.1.0|d3-dispatch@3.0.2",
+        "scd-studio-web@0.1.0|d3-ease@3.0.2",
+        "scd-studio-web@0.1.0|d3-interpolate@3.0.2",
+        "scd-studio-web@0.1.0|d3-selection@3.0.1",
+        "scd-studio-web@0.1.0|d3-timer@3.0.2"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|d3-zoom@3.0.1",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|d3-dispatch@3.0.2",
+        "scd-studio-web@0.1.0|d3-drag@3.0.1",
+        "scd-studio-web@0.1.0|d3-interpolate@3.0.2",
+        "scd-studio-web@0.1.0|d3-selection@3.0.1",
+        "scd-studio-web@0.1.0|d3-transition@3.0.2"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|eventsource-parser@3.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|eventsource@3.0.7",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|eventsource-parser@3.1.1"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|fast-deep-equal@3.1.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|fast-uri@3.1.9",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|isexe@2.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|jose@6.2.18",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|json-schema-traverse@1.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|path-key@3.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|pkce-challenge@5.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|preact@11.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|react-compiler-runtime@1.0.0",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|react-dom@19.3.1",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|react@19.3.1",
+        "scd-studio-web@0.1.0|scheduler@0.28.0"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|react@19.3.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|require-from-string@2.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|scheduler@0.28.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|shebang-command@2.0.0",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|shebang-regex@3.0.0"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|shebang-regex@3.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|which@2.0.2",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|isexe@2.0.0"
+      ]
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|zod@4.6.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "scd-studio-web@0.1.0|zustand@5.1.0",
+      "dependsOn": [
+        "scd-studio-web@0.1.0|react@19.3.1"
       ]
     }
   ]

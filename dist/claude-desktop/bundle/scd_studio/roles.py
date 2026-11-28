@@ -11,6 +11,9 @@ import hashlib
 import json
 import pathlib
 
+from . import validation as VAL
+from .contracts import RolesDoc
+
 ROLES = ["viewer", "reviewer", "approver", "release_authority", "technical_lead"]
 FILE = "roles.json"
 
@@ -46,6 +49,9 @@ def load(folder: pathlib.Path) -> tuple[dict | None, str | None]:
         people, version = doc["people"], int(doc["version"])
     except (json.JSONDecodeError, KeyError, TypeError, ValueError):
         return None, "roles.json cannot be read."
+    bad = VAL.errors("roles", doc)
+    if bad:
+        return doc, f"roles.json does not match its schema ({bad[0]})."
     d = digest(people, version)
     if d != doc.get("digest"):
         return doc, "roles.json was edited outside the app (its digest does not match its content)."
@@ -86,5 +92,6 @@ def write(folder: pathlib.Path, people: list[dict], version: int, by: str) -> di
               "roles": [r for r in ROLES if r in p.get("roles", [])]} for p in people]
     doc = {"format": "scd-roles/1.0", "version": version, "approvedBy": by, "approvedAt": dt.datetime.now().replace(microsecond=0).isoformat(),
            "people": clean, "digest": digest(clean, version)}
+    doc = RolesDoc.model_validate(doc).model_dump()  # the roles.json contract
     (folder / FILE).write_text(json.dumps(doc, indent=2) + "\n")
     return doc
