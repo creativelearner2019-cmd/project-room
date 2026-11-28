@@ -1,0 +1,142 @@
+// Small DOM helpers and the shared page chrome (header, Ask box, actions panel, drawers).
+
+type Kid = Node | string | number | null | undefined | false | Kid[];
+function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): HTMLElement {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "class") el.className = v; else if (k === "style") el.setAttribute("style", v); else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  add(el, kids); return el;
+}
+function add(el: Node, kids: Kid[]): void { for (const k of kids) { if (k === null || k === undefined || k === false) continue; if (Array.isArray(k)) add(el, k); else el.appendChild(typeof k === "object" ? k : document.createTextNode(String(k))); } }
+const SVGNS = "http://www.w3.org/2000/svg";
+function s(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): SVGElement {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) { if (v === undefined || v === null || v === false) continue; if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else el.setAttribute(k, String(v)); }
+  add(el, kids); return el;
+}
+
+const ROOM_STATUS: Record<string, [string, string]> = {
+  capturing: ["Capturing documents", "teal"], agent_reviewing: ["Agent reviewing", "teal"], needs_review: ["Needs review", "orange"],
+  confirm_interpretation: ["Confirm interpretation", "orange"], agent_planning: ["Agent preparing plan", "teal"], awaiting_approval: ["Awaiting approval", "orange"],
+  executing: ["Executing", "teal"], awaiting_baseline: ["Awaiting baseline approval", "orange"], completed: ["Completed", "green"],
+};
+const ITEM_STATUS: Record<string, [string, string, string]> = {
+  approved: ["Approved", "green", "#8bd17c"], approved_conditions: ["Approved with conditions", "green", "#8bd17c"], proposed: ["Proposed", "teal", "#2b7f9e"],
+  inferred: ["Inferred", "purple", "#9b8fd0"], conflict: ["Conflict", "red", "#d8392a"], incomplete: ["Incomplete", "amber", "#e1a03a"],
+  impacted: ["Impacted", "orange", "#c4690f"], rejected: ["Rejected", "", "#4b5b70"], not_applicable: ["Not applicable", "outline", "#4b5b70"], rework: ["Rework", "orange", "#c4690f"],
+  open: ["Open", "red", "#d8392a"], resolved: ["Resolved", "green", "#8bd17c"], accepted_risk: ["Accepted risk", "amber", "#e1a03a"], deferred: ["Deferred", "outline", "#4b5b70"],
+};
+const TYPE_LABEL: Record<string, string> = {
+  product_spec: "Product Spec", fulfillment_pattern: "Fulfillment pattern", cfs: "CFS", rfs: "RFS", resource_logical: "Logical resource", resource_physical: "Physical resource", network_entity: "Network entity",
+  system: "System", requirement: "Requirement", decision: "Decision", assumption: "Assumption", fulfillment_step: "Fulfillment step", gap: "Gap", domain: "Domain", attribute: "Characteristic",
+};
+// every other ontology class gets its ontology label
+for (const c of Model.ONTOLOGY.classes) if (!(c.id in TYPE_LABEL)) TYPE_LABEL[c.id] = c.label;
+function roomPill(st: string) { const [l, c] = ROOM_STATUS[st] || [st, ""]; return h("span", { class: `pill ${c}` }, l); }
+function pill(st: string) { const [l, c] = ITEM_STATUS[st] || [st.replace(/_/g, " "), ""]; return h("span", { class: `pill ${c}` }, l); }
+function color(st: string) { return (ITEM_STATUS[st] || ["", "", "#4b5b70"])[2]; }
+function fmt(t: string | null | undefined) {
+  if (!t) return "—"; const d = new Date(t.length <= 10 ? t + "T00:00:00" : t);
+  return isNaN(+d) ? t : d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", ...(t.length > 10 ? { hour: "numeric", minute: "2-digit" } : {}) });
+}
+function time(t: string) { const d = new Date(t); return isNaN(+d) ? t : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }); }
+function plural(n: number, w: string, p?: string) { return `${n} ${n === 1 ? w : p || w + "s"}`; }
+
+interface Ctx {
+  room: Room; be: Backend; screen: string; param?: string; dashboard: boolean;
+  go(screen: string, param?: string): void; act(tool: string, args?: any): Promise<boolean>; toast(msg: string, err?: boolean): void;
+  callRaw(tool: string, args?: any): Promise<Result>; setRoom(room: Room, screen?: string, keepOverlay?: boolean): void;
+  drawer(title: string, body: HTMLElement, footer?: HTMLElement): void; sheet(title: string, sub: string, body: HTMLElement, footer?: HTMLElement): void; close(): void;
+}
+
+function header(c: Ctx, opts: { crumb?: string; title?: string; pill?: HTMLElement | null; meta?: string } = {}) {
+  const r = c.room;
+  return h("div", {},
+    h("div", { class: "crumb" }, opts.crumb ?? "Projects"),
+    h("div", { class: "title-row" }, h("h1", {}, opts.title ?? r.room.name), opts.pill === undefined ? roomPill(r.room.status) : opts.pill,
+      c.screen === "room" ? h("button", { class: "btn quiet edit", onclick: () => editProjectDrawer(c), "aria-label": "Edit project" }, "✎ Edit project") : null),
+    h("div", { class: "meta" }, opts.meta ?? `Owner: ${r.room.owner} · Last updated: ${fmt(r.room.updated)}`),
+    rolesBanner(c),
+    askBox(c));
+}
+
+function askBox(c: Ctx, placeholder = "Ask Oracle") {
+  const inp = h("input", { placeholder, "aria-label": "Ask the assistant" }) as HTMLInputElement;
+  const send = async () => {
+    const t = inp.value.trim(); if (!t) return;
+    if (c.be.mode === "host") { await c.be.ask(`[${c.room.room.name} · ${c.screen}] ${t}`); c.toast("Sent to the assistant in your AI host."); }
+    else c.toast("Demo mode: in an AI host this question goes to the host's assistant, with this screen as context.");
+    inp.value = "";
+  };
+  inp.addEventListener("keydown", e => { if ((e as KeyboardEvent).key === "Enter") send(); });
+  return h("div", { class: "ask" }, h("span", { class: "ring" }), inp,
+    h("button", { class: "attachb", onclick: () => uploadDrawer(c), "aria-label": "Attach documents", title: agentBusy(c.room) ? "Wait until the agent finishes" : "Attach documents", disabled: agentBusy(c.room) }, "📎"),
+    micButton(inp, c), h("button", { onclick: send, "aria-label": "Send" }, "↑"));
+}
+
+function headline(title: string, sub?: string) { return h("div", { class: "headline" }, h("h2", {}, title), sub ? h("p", {}, sub) : null); }
+function sec(label: string, title: string, by?: string, ...kids: Kid[]) { return h("section", { class: "sec" }, h("div", { class: "sec-label" }, label), h("h3", {}, title), by ? h("div", { class: "by" }, by) : null, ...kids); }
+function btn(label: string, on: () => void, cls = "", disabled = false, title?: string) { return h("button", { class: `btn ${cls}`, onclick: on, disabled, title }, label); }
+function gated(label: string, why: string[], on: () => void, cls = "solid") {
+  return h("div", {}, btn(label, on, cls, why.length > 0, why.join(" ")), why.length ? h("div", { class: "why" }, "Not available yet: " + why.join(" ")) : null);
+}
+
+// Priority actions derived from room state (wireframe: "Actions and communications").
+function actionsPanel(c: Ctx) {
+  const r = c.room; const acts: HTMLElement[] = []; let hidden = 0;
+  const act = (kind: string, prio: string, title: string, text: string, label: string, on: () => void) => {
+    if (isDismissed(r, title)) { hidden++; return; }
+    acts.push(h("div", { class: "act" }, h("div", { class: "row" }, h("span", {}, kind), h("span", {}, h("span", { class: `pill ${prio === "High" ? "orange" : "teal"}` }, `${prio} Priority`),
+      h("button", { class: "x", "aria-label": `Dismiss: ${title}`, title: "Dismiss", onclick: () => { dismiss(r, title); c.go(c.screen, c.param); } }, "×"))),
+      h("b", {}, title), h("p", { title: text }, text), btn(label, on))); };
+  if (!r.sources.length) act("Documents", "Low", "No documents captured", "Validation has not started because the project has no source records.", "Capture documents", () => uploadDrawer(c));
+  else if (!r.nodes.length) act("Documents", "Low", `${plural(r.sources.length, "document")} awaiting extraction`, "The assistant reads each document and proposes items with evidence.", "Add more documents", () => uploadDrawer(c));
+  const qs = Rules.openFindings(r);
+  if (qs.length) act("Specialist input required", "High", `${plural(qs.length, "question")} remain${qs.length === 1 ? "s" : ""} unanswered`, qs.map(f => f.title).join("; "), "Answer questions", () => openQuestions(c));
+  else if (r.interpretations.length && !Rules.interpsConfirmed(r)) act("Interpretation confirmation required", "High", "Interpretations awaiting confirmation", "All questions are answered; the interpretation awaits confirmation.", "Review interpretations", () => c.go("review"));
+  const queue = r.nodes.filter(n => ["proposed", "inferred", "conflict", "incomplete", "rework"].includes(n.status));
+  if (queue.length) act("Review queue", qs.length ? "Low" : "High", `${plural(queue.length, "item")} to review`, "Proposed, inferred and incomplete items stay out of the spec until reviewed.", "Open review queue", () => c.go("review"));
+  if (r.plan.status !== "approved" && r.plan.tasks.length && Rules.interpsConfirmed(r)) act("Your approval required", "High", `Execution plan v${r.plan.version} awaits approval`, "The cartridge preparation scope is ready. Execution awaits your approval.", "Review resolution plan", () => c.go("plan"));
+  if (r.plan.status === "approved" && r.plan.run?.status !== "running" && r.plan.tasks.some(t => ["needs_package", "ready", "output_review"].includes(Rules.taskState(r, t).state)))
+    act("Execution", "High", "Tasks need your input", "Approve input packages or task outputs to continue.", "Open plan board", () => c.go("plan"));
+  if (!Rules.baselineGate(r).length) act("Your approval required", "High", "Requirement baseline ready", "All gates pass. Approve the baseline to finalise spec.json.", "Open handoff", () => c.go("handoff"));
+  if (r.baseline.status === "approved" && !r.handoff.released) act("Release", "High", "Bundle ready for release", "A release authority other than the baseline approver releases it.", "Open handoff", () => c.go("handoff"));
+  if (r.handoff.released) act("Cartridge preparation complete", "Low", "spec.json handoff released", "Source context, confirmed interpretations and the approved plan are in the bundle.", "View report", () => c.go("handoff"));
+  if (panelCollapsed()) return h("aside", { class: "side collapsed" }, h("button", { class: "card expand", onclick: () => { setPanelCollapsed(false); c.go(c.screen, c.param); }, "aria-label": `Show actions (${acts.length})`, title: "Show actions and communications" },
+    h("span", {}, "⇤"), acts.length ? h("span", { class: "badge" }, String(acts.length)) : null));
+  return h("aside", { class: "side" }, h("div", { class: "card" },
+    h("h4", {}, "Actions and communications", h("button", { class: "linkish", onclick: () => { setPanelCollapsed(true); c.go(c.screen, c.param); }, "aria-label": "Collapse panel", title: "Collapse panel" }, "⇥")),
+    c.screen === "home" ? h("div", { class: "newp", role: "button", tabindex: 0, onclick: () => newProjectDrawer(c) },
+      h("span", {}, "◎"), h("div", { style: "flex:1" }, h("b", {}, "New project"), h("small", {}, "Provide source context for OSM cartridge creation")), h("span", {}, "›")) : null,
+    h("div", { class: "prio" }, `Priority actions (${acts.length})`), acts.length ? acts : h("p", { class: "empty" }, "Nothing needs you right now."),
+    hidden ? h("button", { class: "linkish", style: "margin-top:8px", onclick: () => { undismissAll(r); c.go(c.screen, c.param); } }, `Show ${plural(hidden, "dismissed action")}`) : null,
+    r.handoff.released ? h("div", {}, h("div", { class: "prio", style: "margin-top:16px" }, "Communications"),
+      h("div", { class: "item", style: "border:0" }, h("b", {}, "Email · COM generation inputs ready"), h("p", {}, `${r.room.name}: the handoff bundle and report are available.`), btn("Write email", () => emailEditor(c), "quiet"))) : null));
+}
+
+function openQuestions(c: Ctx, onlyId?: string) {
+  const r = c.room; const qs = Rules.openFindings(r).filter(f => !onlyId || f.id === onlyId);
+  const body = h("div", {});
+  if (!qs.length) body.appendChild(h("p", { class: "empty" }, "No open questions."));
+  let current = qs[0];
+  const ta = h("textarea", { rows: 3, placeholder: "Describe your answer", "aria-label": "Answer" }) as HTMLTextAreaElement;
+  for (const f of qs) {
+    body.appendChild(h("div", { class: "bubble" }, h("div", { class: "meta" }, `${f.id} · ${f.category} · owner ${f.owner}`), h("p", { style: "margin:6px 0 0" }, f.explanation), h("p", { style: "margin:8px 0 0;font-weight:600" }, f.question)));
+    body.appendChild(h("button", { class: "suggest", onclick: () => { current = f; ta.value = f.sample; ta.focus(); } }, h("b", {}, "› Use sample answer"), h("span", {}, f.sample)));
+    body.appendChild(h("button", { class: "suggest", onclick: () => { current = f; ta.placeholder = `Answer ${f.id}`; ta.focus(); } }, h("b", {}, `› Answer ${f.id} myself`)));
+  }
+  const send = async () => { if (current && (await c.act("answer_question", { finding_id: current.id, answer: ta.value }))) { c.close(); if (Rules.openFindings(c.room).length) openQuestions(c); } };
+  const foot = h("div", {}, h("div", { class: "compose" }, ta, btn("Send", send, "solid")), h("div", { class: "note" }, "Answers are saved as human rationale, with your name and the time, in the room's audit log."));
+  c.drawer("Answer Validation Questions", body, foot);
+}
+
+function download(name: string, text: string) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function evidenceBlock(r: Room, refs: string[]) {
+  if (!refs.length) return h("p", { class: "empty" }, "No source evidence. Needs documented human rationale.");
+  return h("div", {}, refs.map(ref => { const { src, sec: e } = Rules.ev(r, ref);
+    return h("div", { class: "item" }, h("div", { class: "meta" }, `${src?.title ?? ref} · ${e?.loc ?? ""} · ${src?.version ?? ""}`), h("p", { style: "color:var(--text)" }, e ? `“${e.text}”` : "Location not found")); }));
+}

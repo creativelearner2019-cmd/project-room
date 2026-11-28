@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "scd-studio": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "${PLUGIN_ROOT}/server",
+        "scd-studio"
+      ],
+      "env": {
+        "SCD_ROOMS_DIR": "${PLUGIN_DATA}/rooms"
+      },
+      "cwd": "${PLUGIN_DATA}"
+    },
+    "scd-docparse": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "${PLUGIN_ROOT}/server",
+        "scd-docparse"
+      ],
+      "cwd": "${PLUGIN_DATA}"
+    },
+    "scd-workspace": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "${PLUGIN_ROOT}/server",
+        "scd-workspace"
+      ],
+      "cwd": "${PLUGIN_DATA}"
+    }
+  }
+}

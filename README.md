@@ -1,0 +1,100 @@
+# Telecom Design Studio — Agent Plugin
+
+A governed, human-in-the-loop telecom design workspace packaged to the
+[Agent Plugins 1.0.0](https://agent-plugins.org/) standard. It analyses project evidence,
+raises gaps, plans delivery as an approved task graph and hands off a validated spec.json for
+Oracle SCD Design Studio cartridge generation. It uses the host's AI and embeds no model.
+
+## Layout
+
+```text
+telecom-design-studio/
+├── plugin/                          ← the Agent Plugin (this folder is what clients install)
+│   ├── plugin.json                  manifest ($schema 1.0.0, name, version, licence, keywords)
+│   ├── mcp.json                     one stdio server: scd-studio
+│   ├── skills/                      six skills in the Agent Skills format
+│   │   ├── scd-project-room-workflow/   lifecycle, gates, view specs
+│   │   ├── scd-source-extraction/       supported inputs incl. PowerPoint, extraction guide
+│   │   ├── scd-gap-analysis/            gap rules
+│   │   ├── scd-service-modelling/       catalog and fulfillment patterns
+│   │   ├── scd-plan-generation/         planning rules
+│   │   └── scd-failure-triage/          triage guide
+│   └── server/                      Python package started by mcp.json
+│       └── scd_studio/              rules, room store, MCP server, catalog, ui/ (8 MCP App screens), seed/
+├── web/                             TypeScript source for the screens (built into plugin/server/scd_studio/ui)
+├── adapters/                        client-specific commands and hooks (outside the portable core)
+├── data/                            demo room (Northstar Systems)
+├── tests/test_server.py             full workflow through the MCP server
+├── tools/validate_plugin.py         Agent Plugins 1.0.0 + Agent Skills conformance check
+└── build.py                         builds the screens into the plugin
+```
+
+## How it maps to the standard
+
+| Standard | This plugin |
+|---|---|
+| `plugin.json` (closed schema) | Only standard fields; no extensions yet |
+| `skills/<name>/SKILL.md` | Six skills; names match folders; descriptions say what and when |
+| `mcp.json` stdio server | `uvx --from ${PLUGIN_ROOT}/server scd-studio`, data in `${PLUGIN_DATA}/rooms` |
+| Client extensions | None in the core. Commands and hooks are in `adapters/` until each client's namespace is confirmed |
+| Commands, hooks, agents, apps | Not v1 component types. MCP App screens travel inside the MCP server as `ui://` resources, so any client with MCP Apps support shows them |
+
+## Apps that don't support Agent Plugins
+
+`plugin/` is the only thing you edit. One command generates every other format from it:
+
+```bash
+python3 tools/export_targets.py      # writes dist/
+```
+
+| App | Use | How to install |
+|---|---|---|
+| Agent Plugins clients (Codex, VS Code, Cursor, GitHub Copilot, …) | `dist/agent-plugin/` | The client's plugin installer |
+| Claude Code, Cowork | `dist/claude/telecom-design-studio-marketplace/` | `claude plugin marketplace add <path or repo>` then `claude plugin install telecom-design-studio@telecom-design-studio-marketplace` |
+| claude.ai (Chat) | `dist/claude/…-claude-upload.zip` | Customize > Plugins > Add > Upload plugin. Chat loads the skills and commands; local MCP servers run only in Cowork (on your computer) and Claude Code |
+| Claude Desktop chat, with the screens | `dist/claude-desktop/….mcpb` | Open the file in Claude Desktop; choose the rooms folder |
+| Any other MCP client | `dist/mcp-only/` | Paste `mcp-servers.json` into the client's MCP config (fill in the two paths); point its skills setting at `skills/`, or keep `AGENTS.md` in the project |
+| Apps without MCP | `dist/no-mcp/` | Attach `instructions.md`; open `dashboard.html` for the screens in demo mode |
+
+The Claude export adds what Claude supports beyond the standard: `.claude-plugin/plugin.json`,
+`.mcp.json` with `${CLAUDE_PLUGIN_ROOT}`/`${CLAUDE_PLUGIN_DATA}`, seven `/` commands, and a
+`PreToolUse` hook that blocks direct edits to room files. It passes `claude plugin validate`.
+
+## Install
+
+Prerequisite: [uv](https://github.com/astral-sh/uv) on the PATH (MIT/Apache-2.0). On first start,
+uv installs the `mcp` Python package into its cache; after that the server runs offline.
+
+Install the `plugin/` folder with your client's Agent Plugins installer. The client starts the
+server; rooms are stored in the client's plugin data folder. To keep a room in a git repository,
+ask the assistant to create the room with that folder.
+
+Identity: the server acts as the OS login the client runs under (or `SCD_USER`). Unknown people
+can view but not decide. Roles are in each room's `people` list (`logins`, `roles`): reviewer,
+approver, technical_lead, release_authority. Add a release authority before the first release.
+
+## Build and check
+
+```bash
+tsc -p web && python3 build.py          # screens → plugin/server/scd_studio/ui
+python3 tools/validate_plugin.py plugin # conformance
+python3 tests/test_server.py            # workflow, gates, proposals, audit chain
+```
+
+Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
+
+## Tools
+
+| Who | Tools |
+|---|---|
+| Assistant (model-visible) | `create_room`, `select_room`, `register_source`, `propose_items`, `propose_plan`, `get_capability_catalog`, `submit_task_output`, `propose_view`, `get_room`, `open_*` (8 screens) |
+| People on a screen (app-only) | `answer_question`, `disposition_finding`, `review_item`, `correct_interpretation`, `confirm_interpretation`, `approve_plan`, `approve_input_package`, `run_task`, `review_output`, `retry_task`, `approve_baseline`, `release_bundle`, `validate_view`, `save_view` |
+
+## Known gaps
+
+- Claude is not yet on the Agent Plugins compatible-clients list; Codex, VS Code, Cursor,
+  GitHub Copilot and others are.
+- `tools/validate_plugin.py` uses a transcribed `mcp.schema.json` and a rebuilt
+  `plugin.schema.json`; also run the official schemas.
+- The screens' host bridge is hand-written; swap in the official MCP Apps SDK.
+- `web/src/rules.ts` (demo mode) and `rules.py` (authoritative) must stay in step.

@@ -1,0 +1,3737 @@
+{
+  "schemaVersion": "0.1.0",
+  "room": {
+    "id": "room-consolidated-fulfillment-orchestration",
+    "name": "Consolidated Fulfillment Orchestration",
+    "owner": "Solution Architect",
+    "status": "needs_review",
+    "updated": "2026-11-28T13:03:00",
+    "scope": [
+      "OSM COM",
+      "OSM SOM",
+      "UIM"
+    ],
+    "purpose": "Consolidated end-to-end fulfillment orchestration: capability cartridges, PS-to-pattern mapping, routing, dependencies and downstream orchestration."
+  },
+  "user": {
+    "id": "u-architect",
+    "name": "architect",
+    "logins": [
+      "architect"
+    ],
+    "roles": [
+      "reviewer",
+      "approver"
+    ],
+    "initials": "A"
+  },
+  "people": [
+    {
+      "id": "u-architect",
+      "name": "Solution Architect",
+      "logins": [
+        "architect"
+      ],
+      "roles": [
+        "reviewer",
+        "approver"
+      ]
+    },
+    {
+      "id": "u-lead",
+      "name": "Technical Lead",
+      "roles": [
+        "technical_lead",
+        "reviewer"
+      ]
+    },
+    {
+      "id": "u-release",
+      "name": "Release Authority",
+      "roles": [
+        "release_authority"
+      ]
+    }
+  ],
+  "portfolio": [
+    {
+      "id": "room-consolidated-fulfillment-orchestration",
+      "name": "Consolidated Fulfillment Orchestration",
+      "status": "needs_review",
+      "updated": "2026-11-28"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Consolidated_Fulfillment_Requirements_Cleaned.pdf",
+      "type": "PDF",
+      "origin": "Registered by architect",
+      "version": "r1",
+      "received": "2026-11-28",
+      "checksum": "sha256:2eb48e25ccbb8f1835350625317c55b1f790c47cdd5bbcb3e2778d2e30ccf4fa",
+      "classification": "Internal",
+      "status": "extracted",
+      "sections": [
+        {
+          "loc": "p4 \u00a72 PS to Fulfillment Pattern Mapping",
+          "text": "Provide visual SCD UI to create, view, edit, and publish PS-to-fulfillment-pattern mappings."
+        },
+        {
+          "loc": "p4 \u00a72 Capability Cartridge Framework",
+          "text": "Create modular reusable cartridges that encapsulate fulfillment functions, systems, patterns, and decomposition granularity."
+        },
+        {
+          "loc": "p4 \u00a72 Downstream System Orchestration",
+          "text": "Coordinate provisioning, billing, FMS/logistics, and digital/cloud partner systems through reusable downstream cartridges."
+        },
+        {
+          "loc": "p4 \u00a72 Dynamic Routing and Topologies",
+          "text": "Allow SCD to define multiple low-code/no-code topologies and select topology at runtime using routing rules."
+        },
+        {
+          "loc": "p5 \u00a72 Dependency and Parallel Execution",
+          "text": "Model dependencies across fulfillment functions and execute independent functions in parallel safely."
+        },
+        {
+          "loc": "p5 \u00a72 Configuration Driven Orchestration Engine",
+          "text": "Allow pattern, dependency, topology, and execution configuration without code changes."
+        },
+        {
+          "loc": "p5 \u00a72 Observability & Monitoring",
+          "text": "Provide logs, dashboards, task status, error tracking, alerts, and replay capability."
+        },
+        {
+          "loc": "p3 Fulfillment patterns diagram",
+          "text": "Draw.io screenshot of 14 fulfillment patterns built from Provisioning, Shipping, WFMS, Digital Partner, Manual Handle and Billing; Manual Handling marked Not recommended in RS."
+        },
+        {
+          "loc": "p10 \u00a74.3 Fulfillment Pattern Sequences",
+          "text": "Simple Service: Provisioning -> Billing; Shipped Service: Shipping -> Provisioning -> Billing; Shipped and Provisioned: Shipping -> Provisioning -> Billing; Composite Service: Shipping -> WFMS -> Provisioning -> Billing."
+        },
+        {
+          "loc": "p9 \u00a74.1 Predefined Orchestration Functions",
+          "text": "Initiate Billing (optional or early), Fulfill Billing, Provisioning, Workforce Management (WFM/WFMS/WOM/FMS), Shipping, Digital Partner Integration."
+        },
+        {
+          "loc": "p10 \u00a75 PS to Fulfillment Pattern Mapping",
+          "text": "Shared product specs such as VoIP PS, Digital TV PS, Internet Media PS, Offer Discount PS, Allowance Sharing PS, and TBO Discount PS require LOB/context disambiguation during implementation."
+        },
+        {
+          "loc": "p10 \u00a75 BroadBand rows",
+          "text": "Broadband Modem PS: Shipped & Provisioned; Broadband Router PS: Shipped Product; High-Speed Internet Installation Class: Installation Service; Internet Media PS: Simple Service."
+        },
+        {
+          "loc": "p11 \u00a75 Mobile rows",
+          "text": "VoIP Phone PS: Simple Product; Internet Media PS: Simple Product; Digital TV PS: Shipped Product; SIM Card PS: Shipped & Provisioned."
+        },
+        {
+          "loc": "p11 \u00a75 Home Phone rows",
+          "text": "VoIP Phone PS: Shipped & Provisioned; VoIP Adaptor PS: Shipped & Provisioned; VoIP Soft Phone PS: Shipped Product."
+        },
+        {
+          "loc": "p11 \u00a75 Digital TV and OTT rows",
+          "text": "Digital TV Installation PS: Simple Service; Digital TV PS: Simple Service; Digital TV Music PS: Shipped Product; Digital TV channels PS?: Shipped Product; OTT Digital TV PS: Subscription Service."
+        },
+        {
+          "loc": "p4 Order decomposition swimlane",
+          "text": "Siebel CRM order capture; COM OSM validate and accept, decompose and orchestrate; Provisioning TMF 641, WOM TMF 697, Shipping TMF 700, Digital Partner TMF 622/REST; Initiate Billing (optional) and Fulfill Billing TMF 637 to BRM."
+        },
+        {
+          "loc": "p12 \u00a76.3 Create Trouble Ticket",
+          "text": "Diagram marks REST API / Product Order Event as a question for ticket creation."
+        },
+        {
+          "loc": "p12 \u00a76.3 ProductOrder Event Service",
+          "text": "Publishes order events/status updates through Kafka topic."
+        },
+        {
+          "loc": "p12 \u00a76.1 Routing Rule Mapping",
+          "text": "Topology selected dynamically based on product type, region, or other order item properties."
+        },
+        {
+          "loc": "p12 \u00a76.1 Topology Validation",
+          "text": "Errors or missing configuration prevent publication and warnings are shown."
+        },
+        {
+          "loc": "p12 \u00a76.2 Circular Dependency Detection",
+          "text": "Source marks this requirement struck through; still recorded as a validation consideration/open scope item."
+        },
+        {
+          "loc": "p12 \u00a76.2 Parallel Execution Enablement",
+          "text": "Functions without direct/indirect dependencies start in parallel; transaction safety avoids contention and locking."
+        },
+        {
+          "loc": "p13 \u00a77 Billing Systems",
+          "text": "Single-phase billing after fulfillment confirmation; two-phase initiate billing then fulfill billing."
+        },
+        {
+          "loc": "p13 \u00a77 Digital & Cloud Partner",
+          "text": "Partner orchestration only after relevant order items are provisioned."
+        },
+        {
+          "loc": "p13 \u00a77 Error Handling & Monitoring",
+          "text": "Exponential backoff; replay failed transactions without full order reprocessing."
+        },
+        {
+          "loc": "p13 \u00a78 CFS Data Model",
+          "text": "CFS data models: Broadband_Internet_Access_CFS, Email_CFS, Internet_Media_CFS, SIM CFS, Voice CFS, Text CFS, Wireless Data CFS, Handset CFS, VoIP_Access_CFS, Web_Conferencing_CFS, IP_Fax_CFS, IPTV_CFS."
+        },
+        {
+          "loc": "p13 \u00a78 Broadband_Internet_Access_CFS",
+          "text": "Technology: Default,DSL,CABLE,FIBRE,VDSL, default Default. UploadSpeed default 2048Kbps. DownloadSpeed 8Mbps..2450Mbps, default 15Mbps."
+        },
+        {
+          "loc": "p14 \u00a79.1 Broadband Bandwidth PS",
+          "text": "Access Technology default FIBER: source default conflicts with CFS default Default; needs confirmation. Download Speed 50,75,150,2450Mbps default 50Mbps; Upload Speed default 50Mbps."
+        },
+        {
+          "loc": "p14 \u00a79.1 Broadband Router PS",
+          "text": "Fulfillment Pattern: Shipped Provisioned Products. Router rows mirror modem CPE fields."
+        },
+        {
+          "loc": "p13 \u00a78 Attribute defaults",
+          "text": "Email_CFS EmailStorage 2gb,5gb,10gb default 2gb; Voice CFS voiceTechnology default 5G LTE; Web_Conferencing_CFS accounts Integer default 1; Wireless Data CFS dataQuota Number Bytes default 0."
+        },
+        {
+          "loc": "p15 \u00a79.2 Mapping defaults",
+          "text": "Voice PS Technology default 5G; Wireless Data Bandwidth PS Monthly Quota String default 1073741824; Text Features PS maps outgoing text to textIncomingText, needs confirmation."
+        },
+        {
+          "loc": "p16 \u00a79.3 Mapping defaults",
+          "text": "Web Conferencing PS Max Number of Accounts String default 5; VoIP Phone PS and VoIP_Adaptor_PS also mapped to IP_Fax_CFS."
+        },
+        {
+          "loc": "p15 \u00a79.2 Specs only in CFS mapping",
+          "text": "Text Roaming PS and Wireless Vola Handset PS are mapped to Text CFS and Handset CFS."
+        },
+        {
+          "loc": "p17 \u00a79.4 IPTV mapping",
+          "text": "IPTV PS, IPTV STB PS, IPTV Music PS, IPTV Local PS and IPTV Sports PS map to IPTV_CFS. Digital TV PS: source mapping leaves it unmapped."
+        },
+        {
+          "loc": "p17 \u00a710.1 Digital TV Bundle PS",
+          "text": "Digital TV Bundle PS: source table has no defined attributes."
+        },
+        {
+          "loc": "p18 \u00a710.2 Supremo TV Offer",
+          "text": "Supremo TV Bundle uses IPTV Bundle PS; Supremo TV Set Top Box uses IPTV STB PS, one time 14.99 USD."
+        },
+        {
+          "loc": "p18 \u00a711 Backlog",
+          "text": "VoIP_Soft_Phone_PS Partial; VoIP_Fax_Service_PS Partial; Digital TV PS Partial/NA; Broadband Charge PS and Broadband Installation PS NA."
+        },
+        {
+          "loc": "p19 \u00a712.1 Performance",
+          "text": "Process large orders such as 1000+ line items within defined SLA."
+        },
+        {
+          "loc": "p19 \u00a712.2 Order acceptance dependency",
+          "text": "Order acceptance, acknowledgement, and event generation: Open. Must be completed before starting this initiative."
+        },
+        {
+          "loc": "p19 \u00a712.2 Launch and SCD Integration",
+          "text": "Launch must sync all products to SCD; SCD must define CFS specs and topology. Open."
+        },
+        {
+          "loc": "p19 \u00a712.3 TMF API contracts",
+          "text": "Confirm TMF API contracts for 637, 641, 697, 700, and 622/REST partner calls."
+        }
+      ],
+      "path": "/home/claude/pilot/req.pdf",
+      "bytes": 2293587
+    },
+    {
+      "id": "S2",
+      "title": "Fulfillment_Patterns.vsdx",
+      "type": "Visio",
+      "origin": "Registered by architect",
+      "version": "r1",
+      "received": "2026-11-28",
+      "checksum": "sha256:22589f36e0a7b527fda0b5cfe6d75d6d060c6d0be737d5df737b7c5f6a392792",
+      "classification": "Internal",
+      "status": "extracted",
+      "sections": [
+        {
+          "loc": "Page 1 \u00b7 Simple Service",
+          "text": "Provisioning -> Billing (connectors 50)"
+        },
+        {
+          "loc": "Page 2 \u00b7 Simple Product",
+          "text": "Provisioning -> Billing (connectors 50)"
+        },
+        {
+          "loc": "Page 3 \u00b7 Shipped Product",
+          "text": "Shipping -> Billing (connectors 50)"
+        },
+        {
+          "loc": "Page 4 \u00b7 Shipped Service",
+          "text": "Shipping -> Provisioning -> Billing (connectors 50, 51)"
+        },
+        {
+          "loc": "Page 5 \u00b7 Shipped and Provisioned",
+          "text": "Shipping -> Provisioning -> Billing (connectors 50, 51)"
+        },
+        {
+          "loc": "Page 6 \u00b7 Installation Service",
+          "text": "WFMS (single task)"
+        },
+        {
+          "loc": "Page 7 \u00b7 Installation Product",
+          "text": "WFMS -> Billing (connectors 50)"
+        },
+        {
+          "loc": "Page 8 \u00b7 Subscription Service",
+          "text": "Digital Partner -> Billing (connectors 50)"
+        },
+        {
+          "loc": "Page 9 \u00b7 Digital Service",
+          "text": "Digital Partner -> Billing (connectors 50)"
+        },
+        {
+          "loc": "Page 10 \u00b7 Hybrid Service",
+          "text": "Provisioning -> Digital Partner -> Billing (connectors 50, 51)"
+        },
+        {
+          "loc": "Page 11 \u00b7 Billing Only",
+          "text": "Billing (single task)"
+        },
+        {
+          "loc": "Page 12 \u00b7 Cloud Service",
+          "text": "Provisioning -> Digital Partner -> Billing (connectors 50, 51)"
+        },
+        {
+          "loc": "Page 13 \u00b7 Composite Service",
+          "text": "Shipping -> WFMS -> Provisioning -> Billing (connectors 50, 51, 52)"
+        },
+        {
+          "loc": "Page 14 \u00b7 Manual Handling",
+          "text": "Manual Handle -> Billing (connectors 50)"
+        }
+      ],
+      "path": "/home/claude/pilot/vsdx_in/patterns.vsdx",
+      "bytes": 27628
+    }
+  ],
+  "nodes": [
+    {
+      "id": "REQ-1",
+      "type": "requirement",
+      "label": "Visual SCD UI to create, edit and publish PS-to-pattern mappings",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 \u00a72 PS to Fulfillment Pattern Mapping"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.97,
+      "props": {}
+    },
+    {
+      "id": "REQ-2",
+      "type": "requirement",
+      "label": "Reusable capability cartridges: functions, systems, patterns, granularity",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 \u00a72 Capability Cartridge Framework"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.96,
+      "props": {}
+    },
+    {
+      "id": "REQ-3",
+      "type": "requirement",
+      "label": "Reusable downstream cartridges for provisioning, billing, FMS and partners",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 \u00a72 Downstream System Orchestration"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "REQ-4",
+      "type": "requirement",
+      "label": "Low-code topologies selected at runtime by routing rules",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 \u00a72 Dynamic Routing and Topologies",
+        "S1#p12 \u00a76.1 Routing Rule Mapping"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "REQ-5",
+      "type": "requirement",
+      "label": "Independent functions run in parallel with transaction safety",
+      "status": "proposed",
+      "ev": [
+        "S1#p5 \u00a72 Dependency and Parallel Execution",
+        "S1#p12 \u00a76.2 Parallel Execution Enablement"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.94,
+      "props": {}
+    },
+    {
+      "id": "REQ-6",
+      "type": "requirement",
+      "label": "Patterns, dependencies and topology changed by configuration only",
+      "status": "proposed",
+      "ev": [
+        "S1#p5 \u00a72 Configuration Driven Orchestration Engine"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "REQ-7",
+      "type": "requirement",
+      "label": "Logs, dashboards, alerts and replay for orchestration",
+      "status": "proposed",
+      "ev": [
+        "S1#p5 \u00a72 Observability & Monitoring"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.92,
+      "props": {}
+    },
+    {
+      "id": "REQ-8",
+      "type": "requirement",
+      "label": "Topology validation blocks publication on errors",
+      "status": "proposed",
+      "ev": [
+        "S1#p12 \u00a76.1 Topology Validation"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "REQ-9",
+      "type": "requirement",
+      "label": "Support single-phase and two-phase billing",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a77 Billing Systems"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "REQ-10",
+      "type": "requirement",
+      "label": "Partner activation only after items are provisioned",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a77 Digital & Cloud Partner"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "REQ-11",
+      "type": "requirement",
+      "label": "Retry with backoff; replay without reprocessing the order",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a77 Error Handling & Monitoring"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "REQ-12",
+      "type": "requirement",
+      "label": "Orders of 1000+ line items within SLA",
+      "status": "proposed",
+      "ev": [
+        "S1#p19 \u00a712.1 Performance"
+      ],
+      "rationale": "Stated in the business requirement baseline.",
+      "confidence": 0.75,
+      "props": {}
+    },
+    {
+      "id": "ASM-1",
+      "type": "assumption",
+      "label": "Circular-dependency detection is out of scope",
+      "status": "proposed",
+      "ev": [
+        "S1#p12 \u00a76.2 Circular Dependency Detection"
+      ],
+      "rationale": "",
+      "confidence": 0.55,
+      "props": {}
+    },
+    {
+      "id": "DEC-1",
+      "type": "decision",
+      "label": "Manual Handling pattern is not recommended",
+      "status": "proposed",
+      "ev": [
+        "S1#p3 Fulfillment patterns diagram"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "FL-CAP",
+      "type": "fulfillment_step",
+      "label": "Order capture (Siebel CRM)",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "intake"
+    },
+    {
+      "id": "FL-VAL",
+      "type": "fulfillment_step",
+      "label": "Validate and accept order",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "validation"
+    },
+    {
+      "id": "FL-DEC",
+      "type": "fulfillment_step",
+      "label": "Decompose and orchestrate",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "decomposition"
+    },
+    {
+      "id": "FN-IB",
+      "type": "fulfillment_step",
+      "label": "Initiate Billing (optional)",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "orchestration"
+    },
+    {
+      "id": "FN-PROV",
+      "type": "fulfillment_step",
+      "label": "Provisioning",
+      "status": "proposed",
+      "ev": [
+        "S1#p9 \u00a74.1 Predefined Orchestration Functions"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "orchestration"
+    },
+    {
+      "id": "FN-SHIP",
+      "type": "fulfillment_step",
+      "label": "Shipping",
+      "status": "proposed",
+      "ev": [
+        "S1#p9 \u00a74.1 Predefined Orchestration Functions"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "orchestration"
+    },
+    {
+      "id": "FN-WFM",
+      "type": "fulfillment_step",
+      "label": "Workforce management (WFMS)",
+      "status": "proposed",
+      "ev": [
+        "S1#p9 \u00a74.1 Predefined Orchestration Functions"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "orchestration"
+    },
+    {
+      "id": "FN-DP",
+      "type": "fulfillment_step",
+      "label": "Digital Partner",
+      "status": "proposed",
+      "ev": [
+        "S1#p9 \u00a74.1 Predefined Orchestration Functions"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "activation"
+    },
+    {
+      "id": "FN-FB",
+      "type": "fulfillment_step",
+      "label": "Fulfill Billing",
+      "status": "proposed",
+      "ev": [
+        "S1#p9 \u00a74.1 Predefined Orchestration Functions"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "completion"
+    },
+    {
+      "id": "FL-FALL",
+      "type": "fulfillment_step",
+      "label": "Manage fallout",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "exception"
+    },
+    {
+      "id": "FN-MAN",
+      "type": "fulfillment_step",
+      "label": "Manual Handle",
+      "status": "proposed",
+      "ev": [
+        "S1#p9 \u00a74.1 Predefined Orchestration Functions"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {},
+      "stage": "exception"
+    },
+    {
+      "id": "SYS-CRM",
+      "type": "system",
+      "label": "Siebel CRM",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.85,
+      "props": {}
+    },
+    {
+      "id": "SYS-COM",
+      "type": "system",
+      "label": "OSM COM",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.85,
+      "props": {}
+    },
+    {
+      "id": "SYS-SOM",
+      "type": "system",
+      "label": "SOM provisioning",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.85,
+      "props": {}
+    },
+    {
+      "id": "SYS-WOM",
+      "type": "system",
+      "label": "WOM / WFMS",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.85,
+      "props": {}
+    },
+    {
+      "id": "SYS-SHIP",
+      "type": "system",
+      "label": "Shipping platform",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.85,
+      "props": {}
+    },
+    {
+      "id": "SYS-BRM",
+      "type": "system",
+      "label": "BRM billing",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.85,
+      "props": {}
+    },
+    {
+      "id": "SYS-DP",
+      "type": "system",
+      "label": "Digital partner (OTT)",
+      "status": "proposed",
+      "ev": [
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "rationale": "",
+      "confidence": 0.85,
+      "props": {}
+    },
+    {
+      "id": "SYS-EVT",
+      "type": "system",
+      "label": "Product order event service (Kafka)",
+      "status": "proposed",
+      "ev": [
+        "S1#p12 \u00a76.3 ProductOrder Event Service"
+      ],
+      "rationale": "",
+      "confidence": 0.85,
+      "props": {}
+    },
+    {
+      "id": "FP-SS",
+      "type": "fulfillment_pattern",
+      "label": "Simple Service",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 1 \u00b7 Simple Service"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-SP",
+      "type": "fulfillment_pattern",
+      "label": "Simple Product",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 2 \u00b7 Simple Product"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-SHP",
+      "type": "fulfillment_pattern",
+      "label": "Shipped Product",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 3 \u00b7 Shipped Product"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-SHS",
+      "type": "fulfillment_pattern",
+      "label": "Shipped Service",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 4 \u00b7 Shipped Service"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-SNP",
+      "type": "fulfillment_pattern",
+      "label": "Shipped & Provisioned",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 5 \u00b7 Shipped and Provisioned"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-IS",
+      "type": "fulfillment_pattern",
+      "label": "Installation Service",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 6 \u00b7 Installation Service"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-IP",
+      "type": "fulfillment_pattern",
+      "label": "Installation Product",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 7 \u00b7 Installation Product"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-SUB",
+      "type": "fulfillment_pattern",
+      "label": "Subscription Service",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 8 \u00b7 Subscription Service"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-DIG",
+      "type": "fulfillment_pattern",
+      "label": "Digital Service",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 9 \u00b7 Digital Service"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-HYB",
+      "type": "fulfillment_pattern",
+      "label": "Hybrid Service",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 10 \u00b7 Hybrid Service"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-BO",
+      "type": "fulfillment_pattern",
+      "label": "Billing Only",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 11 \u00b7 Billing Only"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-CLD",
+      "type": "fulfillment_pattern",
+      "label": "Cloud Service",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 12 \u00b7 Cloud Service"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-CMP",
+      "type": "fulfillment_pattern",
+      "label": "Composite Service",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 13 \u00b7 Composite Service"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "FP-MAN",
+      "type": "fulfillment_pattern",
+      "label": "Manual Handling",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 14 \u00b7 Manual Handling"
+      ],
+      "rationale": "",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "CFS-BROADBAND-INTERNET-ACCESS",
+      "type": "cfs",
+      "label": "Broadband_Internet_Access_CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-EMAIL",
+      "type": "cfs",
+      "label": "Email_CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-INTERNET-MEDIA",
+      "type": "cfs",
+      "label": "Internet_Media_CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-SIM",
+      "type": "cfs",
+      "label": "SIM CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-VOICE",
+      "type": "cfs",
+      "label": "Voice CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-TEXT",
+      "type": "cfs",
+      "label": "Text CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-WIRELESS-DATA",
+      "type": "cfs",
+      "label": "Wireless Data CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-HANDSET",
+      "type": "cfs",
+      "label": "Handset CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-VOIP-ACCESS",
+      "type": "cfs",
+      "label": "VoIP_Access_CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-WEB-CONFERENCING",
+      "type": "cfs",
+      "label": "Web_Conferencing_CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-IP-FAX",
+      "type": "cfs",
+      "label": "IP_Fax_CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "CFS-IPTV",
+      "type": "cfs",
+      "label": "IPTV_CFS",
+      "status": "proposed",
+      "ev": [
+        "S1#p13 \u00a78 CFS Data Model"
+      ],
+      "rationale": "",
+      "confidence": 0.95,
+      "props": {}
+    },
+    {
+      "id": "PS-BROADBAND-PS",
+      "type": "product_spec",
+      "label": "Broadband PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-BROADBAND-BANDWIDTH-PS",
+      "type": "product_spec",
+      "label": "Broadband Bandwidth PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-BROADBAND-MODEM-PS",
+      "type": "product_spec",
+      "label": "Broadband Modem PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-PRICING-EVENT-CLASS",
+      "type": "product_spec",
+      "label": "Pricing Event Class",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows",
+        "S1#p11 \u00a75 Digital TV and OTT rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-BROADBAND-OFFER-CHARGE-CLASS",
+      "type": "product_spec",
+      "label": "Broadband Offer Charge Class",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-BROADBAND-ROUTER-PS",
+      "type": "product_spec",
+      "label": "Broadband Router PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-HIGH-SPEED-INTERNET-INSTALLATI",
+      "type": "product_spec",
+      "label": "High-Speed Internet Installation Class",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-FIREWALL-PS",
+      "type": "product_spec",
+      "label": "Firewall PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-EMAIL-SERVICE-PS",
+      "type": "product_spec",
+      "label": "Email Service PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-INTERNET-MEDIA-PS",
+      "type": "product_spec",
+      "label": "Internet Media PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows",
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOICE-PS",
+      "type": "product_spec",
+      "label": "Voice PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOICE-TALKTIME-PS",
+      "type": "product_spec",
+      "label": "Voice Talktime PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOICE-ROAMING-PS",
+      "type": "product_spec",
+      "label": "Voice Roaming PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-PS",
+      "type": "product_spec",
+      "label": "VoIP PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows",
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-OFFER-CHARGE-CLASS",
+      "type": "product_spec",
+      "label": "VoIP Offer Charge Class",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-PRICING-EVENT-BILLING-VAL",
+      "type": "product_spec",
+      "label": "VoIP Pricing Event Billing Validation Class",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-ADAPTOR-PS",
+      "type": "product_spec",
+      "label": "VoIP Adaptor PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows",
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-PHONE-PS",
+      "type": "product_spec",
+      "label": "VoIP Phone PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows",
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-WIRELESS-DATA-PS",
+      "type": "product_spec",
+      "label": "Wireless Data PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-WIRELESS-DATA-BANDWIDTH-PS",
+      "type": "product_spec",
+      "label": "Wireless Data Bandwidth PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-WIRELESS-MUSTANG-HANDSET-PS",
+      "type": "product_spec",
+      "label": "Wireless Mustang Handset PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-WIRELESS-ACCESSORY-PS",
+      "type": "product_spec",
+      "label": "Wireless Accessory PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-WIRELESS-DATA-CPE-PS",
+      "type": "product_spec",
+      "label": "Wireless Data CPE PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-TEXT-PS",
+      "type": "product_spec",
+      "label": "Text PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-TEXT-FEATURES-PS",
+      "type": "product_spec",
+      "label": "Text Features PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-DATA-ROAMING-PS",
+      "type": "product_spec",
+      "label": "Data Roaming PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-DIGITAL-TV-PS",
+      "type": "product_spec",
+      "label": "Digital TV PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Digital TV and OTT rows",
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-SIM-CARD-PS",
+      "type": "product_spec",
+      "label": "SIM Card PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-OFFER-DISCOUNT-PS",
+      "type": "product_spec",
+      "label": "Offer Discount PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows",
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-BUNDLED-OFFERING-PS",
+      "type": "product_spec",
+      "label": "Bundled Offering PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-TBO-DISCOUNT-PS",
+      "type": "product_spec",
+      "label": "TBO Discount PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows",
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-ALLOWANCE-SHARING-PS",
+      "type": "product_spec",
+      "label": "Allowance Sharing PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows",
+        "S1#p11 \u00a75 Mobile rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VALUE-ADDED-FEATURES-PS",
+      "type": "product_spec",
+      "label": "Value Added Features PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-VOICEMAIL-PS",
+      "type": "product_spec",
+      "label": "VoIP Voicemail PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-VISUAL-VOICEMAIL-PS",
+      "type": "product_spec",
+      "label": "VoIP Visual Voicemail PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-FAX-SERVICE-PS",
+      "type": "product_spec",
+      "label": "VoIP Fax Service PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-SPECIAL-RATING-PS",
+      "type": "product_spec",
+      "label": "Special Rating PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-WEB-CONFERENCING-PS",
+      "type": "product_spec",
+      "label": "Web Conferencing PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-VOIP-SOFT-PHONE-PS",
+      "type": "product_spec",
+      "label": "VoIP Soft Phone PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Home Phone rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-DIGITAL-TV-INSTALLATION-PS",
+      "type": "product_spec",
+      "label": "Digital TV Installation PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Digital TV and OTT rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-DIGITAL-TV-STB-PS",
+      "type": "product_spec",
+      "label": "Digital TV STB PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Digital TV and OTT rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-DIGITAL-TV-SPORTS-PS",
+      "type": "product_spec",
+      "label": "Digital TV Sports PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Digital TV and OTT rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-DIGITAL-TV-MUSIC-PS",
+      "type": "product_spec",
+      "label": "Digital TV Music PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Digital TV and OTT rows"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-DIGITAL-TV-CHANNELS-PS",
+      "type": "product_spec",
+      "label": "Digital TV channels PS?",
+      "status": "proposed",
+      "ev": [
+        "S1#p11 \u00a75 Digital TV and OTT rows"
+      ],
+      "rationale": "",
+      "confidence": 0.6,
+      "props": {}
+    },
+    {
+      "id": "PS-TEXT-ROAMING-PS",
+      "type": "product_spec",
+      "label": "Text Roaming PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p15 \u00a79.2 Specs only in CFS mapping"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-WIRELESS-VOLA-HANDSET-PS",
+      "type": "product_spec",
+      "label": "Wireless Vola Handset PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p15 \u00a79.2 Specs only in CFS mapping"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-IPTV-PS",
+      "type": "product_spec",
+      "label": "IPTV PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p17 \u00a79.4 IPTV mapping"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-IPTV-STB-PS",
+      "type": "product_spec",
+      "label": "IPTV STB PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p17 \u00a79.4 IPTV mapping"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-IPTV-MUSIC-PS",
+      "type": "product_spec",
+      "label": "IPTV Music PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p17 \u00a79.4 IPTV mapping"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-IPTV-LOCAL-PS",
+      "type": "product_spec",
+      "label": "IPTV Local PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p17 \u00a79.4 IPTV mapping"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "PS-IPTV-SPORTS-PS",
+      "type": "product_spec",
+      "label": "IPTV Sports PS",
+      "status": "proposed",
+      "ev": [
+        "S1#p17 \u00a79.4 IPTV mapping"
+      ],
+      "rationale": "",
+      "confidence": 0.9,
+      "props": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "FL-CAP",
+      "to": "FL-VAL",
+      "type": "next",
+      "rel": "next",
+      "status": "proposed"
+    },
+    {
+      "from": "FL-VAL",
+      "to": "FL-DEC",
+      "type": "next",
+      "rel": "next",
+      "status": "proposed"
+    },
+    {
+      "from": "FL-DEC",
+      "to": "FN-IB",
+      "type": "next",
+      "rel": "next",
+      "status": "proposed"
+    },
+    {
+      "from": "FN-DP",
+      "to": "FN-FB",
+      "type": "next",
+      "rel": "next",
+      "status": "proposed"
+    },
+    {
+      "from": "FL-DEC",
+      "to": "FL-FALL",
+      "type": "on failure",
+      "rel": "on_failure",
+      "status": "proposed"
+    },
+    {
+      "from": "FL-CAP",
+      "to": "SYS-CRM",
+      "type": "fulfilled by",
+      "rel": "executes_on",
+      "status": "proposed"
+    },
+    {
+      "from": "FL-VAL",
+      "to": "SYS-COM",
+      "type": "fulfilled by",
+      "rel": "executes_on",
+      "status": "proposed"
+    },
+    {
+      "from": "FL-DEC",
+      "to": "SYS-COM",
+      "type": "fulfilled by",
+      "rel": "executes_on",
+      "status": "proposed"
+    },
+    {
+      "from": "FN-PROV",
+      "to": "SYS-SOM",
+      "type": "fulfilled by (TMF 641)",
+      "rel": "executes_on",
+      "qualifier": "TMF 641",
+      "status": "proposed"
+    },
+    {
+      "from": "FN-WFM",
+      "to": "SYS-WOM",
+      "type": "fulfilled by (TMF 697)",
+      "rel": "executes_on",
+      "qualifier": "TMF 697",
+      "status": "proposed"
+    },
+    {
+      "from": "FN-SHIP",
+      "to": "SYS-SHIP",
+      "type": "fulfilled by (TMF 700)",
+      "rel": "executes_on",
+      "qualifier": "TMF 700",
+      "status": "proposed"
+    },
+    {
+      "from": "FN-DP",
+      "to": "SYS-DP",
+      "type": "fulfilled by (TMF 622/REST)",
+      "rel": "executes_on",
+      "qualifier": "TMF 622/REST",
+      "status": "proposed"
+    },
+    {
+      "from": "FN-IB",
+      "to": "SYS-BRM",
+      "type": "fulfilled by (TMF 637)",
+      "rel": "executes_on",
+      "qualifier": "TMF 637",
+      "status": "proposed"
+    },
+    {
+      "from": "FN-FB",
+      "to": "SYS-BRM",
+      "type": "fulfilled by (TMF 637)",
+      "rel": "executes_on",
+      "qualifier": "TMF 637",
+      "status": "proposed"
+    },
+    {
+      "from": "FL-DEC",
+      "to": "SYS-EVT",
+      "type": "publishes events",
+      "rel": "publishes_to",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SS",
+      "to": "FN-PROV",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SS",
+      "to": "FN-FB",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SP",
+      "to": "FN-PROV",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SP",
+      "to": "FN-FB",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SHP",
+      "to": "FN-SHIP",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SHP",
+      "to": "FN-FB",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SHS",
+      "to": "FN-SHIP",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SHS",
+      "to": "FN-PROV",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SHS",
+      "to": "FN-FB",
+      "type": "step 3",
+      "rel": "has_step",
+      "qualifier": "3",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SNP",
+      "to": "FN-SHIP",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SNP",
+      "to": "FN-PROV",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SNP",
+      "to": "FN-FB",
+      "type": "step 3",
+      "rel": "has_step",
+      "qualifier": "3",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-IS",
+      "to": "FN-WFM",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-IP",
+      "to": "FN-WFM",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-IP",
+      "to": "FN-FB",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SUB",
+      "to": "FN-DP",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-SUB",
+      "to": "FN-FB",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-DIG",
+      "to": "FN-DP",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-DIG",
+      "to": "FN-FB",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-HYB",
+      "to": "FN-PROV",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-HYB",
+      "to": "FN-DP",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-HYB",
+      "to": "FN-FB",
+      "type": "step 3",
+      "rel": "has_step",
+      "qualifier": "3",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-BO",
+      "to": "FN-FB",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-CLD",
+      "to": "FN-PROV",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-CLD",
+      "to": "FN-DP",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-CLD",
+      "to": "FN-FB",
+      "type": "step 3",
+      "rel": "has_step",
+      "qualifier": "3",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-CMP",
+      "to": "FN-SHIP",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-CMP",
+      "to": "FN-WFM",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-CMP",
+      "to": "FN-PROV",
+      "type": "step 3",
+      "rel": "has_step",
+      "qualifier": "3",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-CMP",
+      "to": "FN-FB",
+      "type": "step 4",
+      "rel": "has_step",
+      "qualifier": "4",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-MAN",
+      "to": "FN-MAN",
+      "type": "step 1",
+      "rel": "has_step",
+      "qualifier": "1",
+      "status": "proposed"
+    },
+    {
+      "from": "FP-MAN",
+      "to": "FN-FB",
+      "type": "step 2",
+      "rel": "has_step",
+      "qualifier": "2",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-BANDWIDTH-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-MODEM-PS",
+      "to": "FP-SNP",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-PRICING-EVENT-CLASS",
+      "to": "FP-BO",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-OFFER-CHARGE-CLASS",
+      "to": "FP-BO",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-ROUTER-PS",
+      "to": "FP-SHP",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-HIGH-SPEED-INTERNET-INSTALLATI",
+      "to": "FP-IS",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-FIREWALL-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-EMAIL-SERVICE-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-INTERNET-MEDIA-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (BroadBand)",
+      "rel": "selects_pattern",
+      "qualifier": "BroadBand",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOICE-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOICE-TALKTIME-PS",
+      "to": "FP-SP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOICE-ROAMING-PS",
+      "to": "FP-SP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-OFFER-CHARGE-CLASS",
+      "to": "FP-BO",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-PRICING-EVENT-BILLING-VAL",
+      "to": "FP-BO",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-ADAPTOR-PS",
+      "to": "FP-SNP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-PHONE-PS",
+      "to": "FP-SP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-DATA-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-DATA-BANDWIDTH-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-MUSTANG-HANDSET-PS",
+      "to": "FP-SHP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-ACCESSORY-PS",
+      "to": "FP-SHP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-DATA-CPE-PS",
+      "to": "FP-SP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-TEXT-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-TEXT-FEATURES-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-INTERNET-MEDIA-PS",
+      "to": "FP-SP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DATA-ROAMING-PS",
+      "to": "FP-SP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DIGITAL-TV-PS",
+      "to": "FP-SHP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-SIM-CARD-PS",
+      "to": "FP-SNP",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-OFFER-DISCOUNT-PS",
+      "to": "FP-BO",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BUNDLED-OFFERING-PS",
+      "to": "FP-BO",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-TBO-DISCOUNT-PS",
+      "to": "FP-BO",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-ALLOWANCE-SHARING-PS",
+      "to": "FP-BO",
+      "type": "uses pattern (Mobile)",
+      "rel": "selects_pattern",
+      "qualifier": "Mobile",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VALUE-ADDED-FEATURES-PS",
+      "to": "FP-SP",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-VOICEMAIL-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-VISUAL-VOICEMAIL-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-FAX-SERVICE-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-SPECIAL-RATING-PS",
+      "to": "FP-BO",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WEB-CONFERENCING-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-SOFT-PHONE-PS",
+      "to": "FP-SHP",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-ADAPTOR-PS",
+      "to": "FP-SNP",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-PHONE-PS",
+      "to": "FP-SNP",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-ALLOWANCE-SHARING-PS",
+      "to": "FP-BO",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-OFFER-DISCOUNT-PS",
+      "to": "FP-BO",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-TBO-DISCOUNT-PS",
+      "to": "FP-BO",
+      "type": "uses pattern (Home Phone)",
+      "rel": "selects_pattern",
+      "qualifier": "Home Phone",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DIGITAL-TV-INSTALLATION-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Digital TV)",
+      "rel": "selects_pattern",
+      "qualifier": "Digital TV",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DIGITAL-TV-STB-PS",
+      "to": "FP-SNP",
+      "type": "uses pattern (Digital TV)",
+      "rel": "selects_pattern",
+      "qualifier": "Digital TV",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DIGITAL-TV-SPORTS-PS",
+      "to": "FP-SP",
+      "type": "uses pattern (Digital TV)",
+      "rel": "selects_pattern",
+      "qualifier": "Digital TV",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DIGITAL-TV-PS",
+      "to": "FP-SS",
+      "type": "uses pattern (Digital TV)",
+      "rel": "selects_pattern",
+      "qualifier": "Digital TV",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DIGITAL-TV-MUSIC-PS",
+      "to": "FP-SHP",
+      "type": "uses pattern (Digital TV)",
+      "rel": "selects_pattern",
+      "qualifier": "Digital TV",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DIGITAL-TV-CHANNELS-PS",
+      "to": "FP-SHP",
+      "type": "uses pattern (Digital TV)",
+      "rel": "selects_pattern",
+      "qualifier": "Digital TV",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-PRICING-EVENT-CLASS",
+      "to": "FP-BO",
+      "type": "uses pattern (Digital TV)",
+      "rel": "selects_pattern",
+      "qualifier": "Digital TV",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DIGITAL-TV-PS",
+      "to": "FP-SUB",
+      "type": "uses pattern (OTT)",
+      "rel": "selects_pattern",
+      "qualifier": "OTT",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-PS",
+      "to": "CFS-BROADBAND-INTERNET-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-BANDWIDTH-PS",
+      "to": "CFS-BROADBAND-INTERNET-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-MODEM-PS",
+      "to": "CFS-BROADBAND-INTERNET-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-BROADBAND-ROUTER-PS",
+      "to": "CFS-BROADBAND-INTERNET-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-FIREWALL-PS",
+      "to": "CFS-BROADBAND-INTERNET-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-EMAIL-SERVICE-PS",
+      "to": "CFS-EMAIL",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-INTERNET-MEDIA-PS",
+      "to": "CFS-INTERNET-MEDIA",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOICE-PS",
+      "to": "CFS-VOICE",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOICE-TALKTIME-PS",
+      "to": "CFS-VOICE",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOICE-ROAMING-PS",
+      "to": "CFS-VOICE",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-DATA-PS",
+      "to": "CFS-WIRELESS-DATA",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-DATA-BANDWIDTH-PS",
+      "to": "CFS-WIRELESS-DATA",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-DATA-ROAMING-PS",
+      "to": "CFS-WIRELESS-DATA",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-SIM-CARD-PS",
+      "to": "CFS-SIM",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-TEXT-PS",
+      "to": "CFS-TEXT",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-TEXT-FEATURES-PS",
+      "to": "CFS-TEXT",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-TEXT-ROAMING-PS",
+      "to": "CFS-TEXT",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-MUSTANG-HANDSET-PS",
+      "to": "CFS-HANDSET",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WIRELESS-VOLA-HANDSET-PS",
+      "to": "CFS-HANDSET",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-PS",
+      "to": "CFS-VOIP-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VALUE-ADDED-FEATURES-PS",
+      "to": "CFS-VOIP-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-VOICEMAIL-PS",
+      "to": "CFS-VOIP-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-VISUAL-VOICEMAIL-PS",
+      "to": "CFS-VOIP-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-PHONE-PS",
+      "to": "CFS-VOIP-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-ADAPTOR-PS",
+      "to": "CFS-VOIP-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-SOFT-PHONE-PS",
+      "to": "CFS-VOIP-ACCESS",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-WEB-CONFERENCING-PS",
+      "to": "CFS-WEB-CONFERENCING",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-FAX-SERVICE-PS",
+      "to": "CFS-IP-FAX",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-IPTV-PS",
+      "to": "CFS-IPTV",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-IPTV-STB-PS",
+      "to": "CFS-IPTV",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-IPTV-MUSIC-PS",
+      "to": "CFS-IPTV",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-IPTV-LOCAL-PS",
+      "to": "CFS-IPTV",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-IPTV-SPORTS-PS",
+      "to": "CFS-IPTV",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-PHONE-PS",
+      "to": "CFS-IP-FAX",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "PS-VOIP-ADAPTOR-PS",
+      "to": "CFS-IP-FAX",
+      "type": "maps to",
+      "rel": "realizes",
+      "status": "proposed"
+    },
+    {
+      "from": "REQ-10",
+      "to": "FN-DP",
+      "type": "constrains",
+      "rel": "constrains",
+      "status": "proposed"
+    },
+    {
+      "from": "REQ-9",
+      "to": "FN-IB",
+      "type": "constrains",
+      "rel": "constrains",
+      "status": "proposed"
+    },
+    {
+      "from": "REQ-5",
+      "to": "FL-DEC",
+      "type": "constrains",
+      "rel": "constrains",
+      "status": "proposed"
+    },
+    {
+      "from": "DEC-1",
+      "to": "FP-MAN",
+      "type": "governs",
+      "rel": "governs",
+      "status": "proposed"
+    },
+    {
+      "from": "REQ-1",
+      "to": "FP-SS",
+      "type": "constrains",
+      "rel": "constrains",
+      "status": "proposed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FD-1",
+      "title": "Broadband technology default is not an allowed value",
+      "category": "Conflict",
+      "severity": "high",
+      "explanation": "The Broadband Bandwidth PS defaults Access Technology to FIBER, but the CFS only allows Default, DSL, CABLE, FIBRE or VDSL and defaults to Default. Publishing would fail or silently pick the wrong value.",
+      "owner": "Product catalog owner",
+      "due": "",
+      "blocks": "plan",
+      "status": "open",
+      "ev": [
+        "S1#p14 \u00a79.1 Broadband Bandwidth PS",
+        "S1#p13 \u00a78 Broadband_Internet_Access_CFS"
+      ],
+      "question": "What is the correct default access technology, and is the value spelled FIBRE or FIBER?",
+      "sample": "Use FIBRE (the CFS spelling) and make it the default for new broadband orders.",
+      "affects": [
+        "PS-BROADBAND-BANDWIDTH-PS",
+        "CFS-BROADBAND-INTERNET-ACCESS"
+      ]
+    },
+    {
+      "id": "FD-2",
+      "title": "Broadband speed defaults and values disagree with the CFS",
+      "category": "Conflict",
+      "severity": "high",
+      "explanation": "Upload speed defaults to 50Mbps in the mapping but 2048Kbps in the CFS; download defaults to 50Mbps versus 15Mbps; 150Mbps is offered but is not in the CFS value list.",
+      "owner": "Product catalog owner",
+      "due": "",
+      "blocks": "plan",
+      "status": "open",
+      "ev": [
+        "S1#p14 \u00a79.1 Broadband Bandwidth PS",
+        "S1#p13 \u00a78 Broadband_Internet_Access_CFS"
+      ],
+      "question": "Which defaults and speed values are correct for broadband orders?",
+      "sample": "Use the mapping values (50Mbps up and down) and add 150Mbps to the CFS list.",
+      "affects": [
+        "PS-BROADBAND-BANDWIDTH-PS",
+        "CFS-BROADBAND-INTERNET-ACCESS"
+      ]
+    },
+    {
+      "id": "FD-3",
+      "title": "Shared product specs use different patterns by line of business",
+      "category": "Ambiguity",
+      "severity": "high",
+      "explanation": "VoIP Phone PS is Simple Product in Mobile but Shipped & Provisioned in Home Phone; Internet Media PS is Simple Service or Simple Product; Digital TV PS is Shipped Product, Simple Service or Subscription Service. Routing cannot choose a pattern without a rule.",
+      "owner": "Solution architect",
+      "due": "",
+      "blocks": "plan",
+      "status": "open",
+      "ev": [
+        "S1#p10 \u00a75 PS to Fulfillment Pattern Mapping",
+        "S1#p11 \u00a75 Mobile rows",
+        "S1#p11 \u00a75 Home Phone rows",
+        "S1#p11 \u00a75 Digital TV and OTT rows"
+      ],
+      "question": "Should these be split into separate specs per line of business, or should routing pick the pattern by line of business?",
+      "sample": "Route by line of business: add LOB as a routing key and keep one spec per product.",
+      "affects": [
+        "PS-VOIP-PHONE-PS",
+        "PS-INTERNET-MEDIA-PS",
+        "PS-DIGITAL-TV-PS",
+        "FP-SP",
+        "FP-SNP",
+        "FP-SUB"
+      ]
+    },
+    {
+      "id": "FD-4",
+      "title": "Broadband Router PS has two different patterns",
+      "category": "Conflict",
+      "severity": "medium",
+      "explanation": "The pattern table says Shipped Product (ship, then bill) but the CFS mapping says Shipped & Provisioned (ship, provision, then bill). One skips provisioning.",
+      "owner": "Product catalog owner",
+      "due": "",
+      "blocks": "plan",
+      "status": "open",
+      "ev": [
+        "S1#p10 \u00a75 BroadBand rows",
+        "S1#p14 \u00a79.1 Broadband Router PS"
+      ],
+      "question": "Is the router provisioned after shipping?",
+      "sample": "Yes: use Shipped & Provisioned, like the modem.",
+      "affects": [
+        "PS-BROADBAND-ROUTER-PS",
+        "FP-SHP",
+        "FP-SNP"
+      ]
+    },
+    {
+      "id": "FD-5",
+      "title": "Four pairs of patterns have identical task sequences",
+      "category": "Ambiguity",
+      "severity": "medium",
+      "explanation": "Simple Service and Simple Product, Shipped Service and Shipped & Provisioned, Subscription and Digital Service, Hybrid and Cloud Service run the same steps. The document asks to lock pattern IDs first, so each pair needs a distinguishing rule or a merge.",
+      "owner": "Solution architect",
+      "due": "",
+      "blocks": "plan",
+      "status": "open",
+      "ev": [
+        "S1#p10 \u00a74.3 Fulfillment Pattern Sequences",
+        "S1#p3 Fulfillment patterns diagram",
+        "S2#Page 1 \u00b7 Simple Service",
+        "S2#Page 2 \u00b7 Simple Product",
+        "S2#Page 8 \u00b7 Subscription Service",
+        "S2#Page 9 \u00b7 Digital Service",
+        "S2#Page 10 \u00b7 Hybrid Service",
+        "S2#Page 12 \u00b7 Cloud Service"
+      ],
+      "question": "Do these pairs differ (for example in granularity or billing phase), or should they be merged?",
+      "sample": "Keep them separate; they differ by decomposition granularity, recorded in the capability cartridge.",
+      "affects": [
+        "FP-SS",
+        "FP-SP",
+        "FP-SHS",
+        "FP-SNP",
+        "FP-SUB",
+        "FP-DIG",
+        "FP-HYB",
+        "FP-CLD"
+      ]
+    },
+    {
+      "id": "FD-6",
+      "title": "Installation patterns are used inconsistently",
+      "category": "Ambiguity",
+      "severity": "medium",
+      "explanation": "Installation Service has no billing step, and Digital TV Installation PS uses Simple Service (provisioning) instead of an installation pattern.",
+      "owner": "Solution architect",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p3 Fulfillment patterns diagram",
+        "S1#p11 \u00a75 Digital TV and OTT rows",
+        "S2#Page 6 \u00b7 Installation Service"
+      ],
+      "question": "Should installation always bill, and which pattern should Digital TV installation use?",
+      "sample": "Installation Service bills on completion; Digital TV installation uses Installation Product.",
+      "affects": [
+        "FP-IS",
+        "PS-DIGITAL-TV-INSTALLATION-PS"
+      ]
+    },
+    {
+      "id": "FD-7",
+      "title": "Digital TV content packs are mapped as shipped products",
+      "category": "Conflict",
+      "severity": "medium",
+      "explanation": "Digital TV Music PS and 'Digital TV channels PS?' use Shipped Product, but they are content entitlements, and the second name still carries a question mark.",
+      "owner": "Digital TV product owner",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p11 \u00a75 Digital TV and OTT rows"
+      ],
+      "question": "Which pattern do music and channel packs use, and what is the final name of the channels spec?",
+      "sample": "Simple Service (entitlement provisioning); rename to Digital TV Channels PS.",
+      "affects": [
+        "PS-DIGITAL-TV-MUSIC-PS",
+        "PS-DIGITAL-TV-CHANNELS-PS"
+      ]
+    },
+    {
+      "id": "FD-8",
+      "title": "Digital TV and IPTV spec names don't match",
+      "category": "Ambiguity",
+      "severity": "medium",
+      "explanation": "The pattern table and definitions use Digital TV ... PS, while the CFS mapping and Supremo offer use IPTV ... PS; IPTV Bundle PS has no definition and Digital TV Bundle PS has no attributes.",
+      "owner": "Digital TV product owner",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p17 \u00a79.4 IPTV mapping",
+        "S1#p17 \u00a710.1 Digital TV Bundle PS",
+        "S1#p18 \u00a710.2 Supremo TV Offer"
+      ],
+      "question": "Which names are final, and which bundle spec does the Supremo offer use?",
+      "sample": "Use the IPTV names everywhere; IPTV Bundle PS replaces Digital TV Bundle PS.",
+      "affects": [
+        "PS-IPTV-PS",
+        "PS-IPTV-STB-PS",
+        "PS-DIGITAL-TV-STB-PS",
+        "PS-DIGITAL-TV-PS"
+      ]
+    },
+    {
+      "id": "FD-9",
+      "title": "Specs mapped to a CFS have no fulfillment pattern",
+      "category": "Incomplete mapping",
+      "severity": "medium",
+      "explanation": "Wireless Vola Handset PS, Text Roaming PS and the IPTV ... PS specs appear in the CFS mapping but not in the pattern table, so routing has no pattern for them.",
+      "owner": "Product catalog owner",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p15 \u00a79.2 Specs only in CFS mapping",
+        "S1#p17 \u00a79.4 IPTV mapping"
+      ],
+      "question": "Which pattern does each of these specs use?",
+      "sample": "Vola Handset: Shipped & Provisioned; Text Roaming: Simple Product; IPTV specs: Simple Service.",
+      "affects": [
+        "PS-WIRELESS-VOLA-HANDSET-PS",
+        "PS-TEXT-ROAMING-PS",
+        "PS-IPTV-MUSIC-PS",
+        "PS-IPTV-LOCAL-PS",
+        "PS-IPTV-SPORTS-PS"
+      ]
+    },
+    {
+      "id": "FD-10",
+      "title": "Partial and NA mappings need confirming",
+      "category": "Incomplete mapping",
+      "severity": "medium",
+      "explanation": "VoIP Soft Phone and VoIP Fax Service have a pattern but no attributes; Digital TV PS has no CFS mapping. The document asks to confirm whether they are intentionally non-CFS.",
+      "owner": "Product catalog owner",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p18 \u00a711 Backlog"
+      ],
+      "question": "Are these intentionally non-CFS, or are attributes missing?",
+      "sample": "Soft Phone and Fax need attributes; Digital TV PS is intentionally non-CFS (IPTV specs carry it).",
+      "affects": [
+        "PS-VOIP-SOFT-PHONE-PS",
+        "PS-VOIP-FAX-SERVICE-PS",
+        "PS-DIGITAL-TV-PS"
+      ]
+    },
+    {
+      "id": "FD-11",
+      "title": "VoIP phone and adaptor also mapped to the fax CFS",
+      "category": "Conflict",
+      "severity": "medium",
+      "explanation": "VoIP Phone PS and VoIP Adaptor PS map to both VoIP_Access_CFS and IP_Fax_CFS, which would create fax service instances for every VoIP phone.",
+      "owner": "Product catalog owner",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p16 \u00a79.3 Mapping defaults"
+      ],
+      "question": "Should VoIP phones and adaptors create IP fax services?",
+      "sample": "No: remove the IP_Fax_CFS rows; only VoIP Fax Service PS maps to IP_Fax_CFS.",
+      "affects": [
+        "PS-VOIP-PHONE-PS",
+        "PS-VOIP-ADAPTOR-PS",
+        "CFS-IP-FAX"
+      ]
+    },
+    {
+      "id": "FD-12",
+      "title": "Five attribute defaults or types disagree with the CFS",
+      "category": "Conflict",
+      "severity": "medium",
+      "explanation": "Email storage case (2gb vs 2Gb); voice technology default (5G vs 5G LTE); web-conferencing accounts (default 5 vs 1, String vs Integer); wireless data quota (String vs Number, default 1 GB vs 0); Text Features maps outgoing texts to the incoming attribute.",
+      "owner": "Product catalog owner",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p13 \u00a78 Attribute defaults",
+        "S1#p15 \u00a79.2 Mapping defaults",
+        "S1#p16 \u00a79.3 Mapping defaults"
+      ],
+      "question": "Which side is correct for each of the five?",
+      "sample": "The CFS model is the master for types and value lists; the product mapping sets defaults; fix the Text Features target.",
+      "affects": [
+        "CFS-EMAIL",
+        "CFS-VOICE",
+        "CFS-WEB-CONFERENCING",
+        "CFS-WIRELESS-DATA",
+        "PS-TEXT-FEATURES-PS"
+      ]
+    },
+    {
+      "id": "FD-13",
+      "title": "Order acceptance and event generation not delivered",
+      "category": "Unverified dependency",
+      "severity": "high",
+      "explanation": "The document says order acceptance, acknowledgement and event generation must be completed before this initiative starts, and marks it open.",
+      "owner": "Integration lead",
+      "due": "",
+      "blocks": "plan",
+      "status": "open",
+      "ev": [
+        "S1#p19 \u00a712.2 Order acceptance dependency"
+      ],
+      "question": "When will order acceptance and event generation be available?",
+      "sample": "Delivered in the previous release; confirm in the target environment.",
+      "affects": [
+        "FL-VAL",
+        "SYS-EVT"
+      ]
+    },
+    {
+      "id": "FD-14",
+      "title": "TMF interface contracts not confirmed",
+      "category": "Unverified dependency",
+      "severity": "medium",
+      "explanation": "Provisioning (TMF 641), WOM (697), shipping (700), partners (622/REST) and billing (637) are named in the swimlane, but the contracts are not confirmed.",
+      "owner": "Integration lead",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p19 \u00a712.3 TMF API contracts",
+        "S1#p4 Order decomposition swimlane"
+      ],
+      "question": "Are the TMF 637, 641, 697, 700 and 622 contracts agreed with each system owner?",
+      "sample": "Use the standard TMF specifications; partner calls use REST adapters.",
+      "affects": [
+        "FN-PROV",
+        "FN-WFM",
+        "FN-SHIP",
+        "FN-DP",
+        "FN-FB"
+      ]
+    },
+    {
+      "id": "FD-15",
+      "title": "Trouble-ticket creation path undecided",
+      "category": "Ambiguity",
+      "severity": "medium",
+      "explanation": "Fallout can create a trouble ticket, but the diagram leaves open whether that uses a REST API or the product order event.",
+      "owner": "Solution architect",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p12 \u00a76.3 Create Trouble Ticket"
+      ],
+      "question": "How does fallout create a trouble ticket?",
+      "sample": "Through the product order event on Kafka; Siebel creates the ticket.",
+      "affects": [
+        "FL-FALL"
+      ]
+    },
+    {
+      "id": "FD-16",
+      "title": "Performance SLA is not defined",
+      "category": "Missing mandatory information",
+      "severity": "medium",
+      "explanation": "Large orders of 1000+ line items must complete 'within defined SLA', but no SLA value is given, so the requirement cannot be tested.",
+      "owner": "Solution architect",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p19 \u00a712.1 Performance"
+      ],
+      "question": "What is the decomposition and dispatch SLA for a 1000-line order?",
+      "sample": "Decomposed and dispatched within 60 seconds.",
+      "affects": [
+        "REQ-12"
+      ]
+    },
+    {
+      "id": "FD-17",
+      "title": "Circular-dependency detection in or out of scope?",
+      "category": "Ambiguity",
+      "severity": "low",
+      "explanation": "The requirement is struck through in the source but still listed as an open consideration.",
+      "owner": "Solution architect",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p12 \u00a76.2 Circular Dependency Detection"
+      ],
+      "question": "Is circular-dependency detection in scope?",
+      "sample": "In scope as a publish-time validation in Solution Designer.",
+      "affects": [
+        "ASM-1"
+      ]
+    },
+    {
+      "id": "FD-18",
+      "title": "Launch-to-SCD product sync not in place",
+      "category": "Unverified dependency",
+      "severity": "medium",
+      "explanation": "Launch must sync all products to SCD and SCD must define CFS specs and topology; this dependency is open.",
+      "owner": "Integration lead",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#p19 \u00a712.2 Launch and SCD Integration"
+      ],
+      "question": "When does the Launch-to-SCD sync go live?",
+      "sample": "Before the first pattern mapping is published.",
+      "affects": [
+        "REQ-1"
+      ]
+    },
+    {
+      "id": "FD-19",
+      "title": "Pattern names differ between the Visio file and the PDF",
+      "category": "Ambiguity",
+      "severity": "low",
+      "explanation": "The Visio page is named 'Shipped and Provisioned'; the PDF pattern table uses 'Shipped & Provisioned' and the CFS mapping 'Shipped & Provisioned Products'. Pattern IDs must be locked before mapping is published.",
+      "owner": "Solution architect",
+      "due": "",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S2#Page 5 \u00b7 Shipped and Provisioned",
+        "S1#p10 \u00a75 BroadBand rows"
+      ],
+      "question": "What is the locked name and ID of this pattern?",
+      "sample": "SHIPPED_AND_PROVISIONED, display name 'Shipped and Provisioned'.",
+      "affects": [
+        "FP-SNP"
+      ]
+    }
+  ],
+  "interpretations": [
+    {
+      "id": "INT-1",
+      "status": "awaiting_confirmation",
+      "agent": "Interpretation agent",
+      "version": 1,
+      "corrections": [],
+      "history": [],
+      "source": "S1",
+      "headline": "Orders decompose into parallel provisioning, shipping, field work and partner tasks before billing.",
+      "subline": "Billing mode, fallout handling and the interface contracts still need decisions.",
+      "steps": [
+        {
+          "id": "s1",
+          "label": "Order capture",
+          "sub": "Siebel CRM",
+          "state": "ok",
+          "deps": []
+        },
+        {
+          "id": "s2",
+          "label": "Validate and accept",
+          "sub": "OSM COM",
+          "state": "ok",
+          "deps": [
+            "s1"
+          ]
+        },
+        {
+          "id": "s3",
+          "label": "Decompose and route",
+          "sub": "Pattern + granularity",
+          "state": "ok",
+          "deps": [
+            "s2"
+          ]
+        },
+        {
+          "id": "s4",
+          "label": "Parallel tasks",
+          "sub": "Prov \u00b7 WOM \u00b7 Ship \u00b7 Partner",
+          "state": "warn",
+          "deps": [
+            "s3"
+          ]
+        },
+        {
+          "id": "s5",
+          "label": "Fulfill billing",
+          "sub": "BRM, TMF 637",
+          "state": "accent",
+          "deps": [
+            "s4"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "Work sequence",
+          "value": "Validate and accept, decompose, run independent tasks in parallel, then fulfill billing.",
+          "state": "ok"
+        },
+        {
+          "key": "Billing mode",
+          "value": "Single-phase by default; Initiate Billing (optional) for two-phase \u2014 which products need it is not stated.",
+          "state": "warn"
+        },
+        {
+          "key": "Fallout handling",
+          "value": "Manage Fallout may raise a trouble ticket; REST API or product order event is undecided.",
+          "state": "warn"
+        },
+        {
+          "key": "Interfaces",
+          "value": "TMF 641, 697, 700, 622/REST and 637 named; contracts not confirmed.",
+          "state": "warn"
+        }
+      ],
+      "context": "Swimlane on page 4: Siebel CRM, COM OSM, emulator and BRM lanes; order events published through Kafka."
+    }
+  ],
+  "plan": {
+    "version": 1,
+    "status": "draft",
+    "approvedBy": null,
+    "approvedAt": null,
+    "goal": "Prepare the OSM COM cartridge handoff for the consolidated fulfillment orchestration solution.",
+    "tasks": [
+      {
+        "id": "T1",
+        "title": "Apply answered findings to the mappings",
+        "agent": "scd-service-modelling",
+        "capability": "scd-preparation",
+        "deps": [],
+        "blockers": [
+          "FD-1",
+          "FD-2",
+          "FD-3",
+          "FD-4",
+          "FD-5",
+          "FD-13"
+        ],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Apply confirmed defaults, LOB routing and pattern IDs."
+      },
+      {
+        "id": "T2",
+        "title": "Check mapping inputs against the CFS model",
+        "agent": "scd-gap-analysis",
+        "capability": "scd-validate-inputs",
+        "deps": [
+          "T1"
+        ],
+        "blockers": [
+          "FD-12"
+        ],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Value lists, defaults, types and units."
+      },
+      {
+        "id": "T3",
+        "title": "Map product specs, patterns and CFS",
+        "agent": "scd-service-modelling",
+        "capability": "scd-service-modelling",
+        "deps": [
+          "T1"
+        ],
+        "blockers": [
+          "FD-8",
+          "FD-9",
+          "FD-10",
+          "FD-11"
+        ],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "One pattern per spec and LOB; CFS per spec."
+      },
+      {
+        "id": "T4",
+        "title": "Assemble the capability cartridge package",
+        "agent": "scd-project-room-workflow",
+        "capability": "scd-package",
+        "deps": [
+          "T2",
+          "T3"
+        ],
+        "blockers": [],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Functions, systems, 14 patterns, granularity levels."
+      },
+      {
+        "id": "T5",
+        "title": "Build and validate spec.json",
+        "agent": "scd-project-room-workflow",
+        "capability": "scd-spec-handoff",
+        "deps": [
+          "T4"
+        ],
+        "blockers": [
+          "FD-14",
+          "FD-16"
+        ],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Validate against the cartridge generator schema."
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_approved",
+    "version": null,
+    "approvedBy": null,
+    "approvedAt": null
+  },
+  "handoff": {
+    "status": "draft",
+    "bundleId": null,
+    "checksum": null,
+    "validation": "not_run",
+    "released": false
+  },
+  "artifacts": [
+    {
+      "name": "Approved specification (spec.json)",
+      "status": "Draft",
+      "summary": "Built from approved items only."
+    },
+    {
+      "name": "Evidence manifest",
+      "status": "Draft",
+      "summary": "Page and section references for every included element."
+    },
+    {
+      "name": "Validation report",
+      "status": "Not run",
+      "summary": "Schema, cross-reference and mandatory-field checks."
+    },
+    {
+      "name": "Generation summary",
+      "status": "Draft",
+      "summary": "Scope, included and excluded items, assumptions, warnings."
+    },
+    {
+      "name": "COM workspace",
+      "status": "Not generated",
+      "summary": "Produced by the cartridge generator from the released bundle."
+    }
+  ],
+  "activity": [
+    {
+      "t": "2026-11-28T13:03:00",
+      "text": "Agent proposed 1 item(s); they wait for review."
+    },
+    {
+      "t": "2026-11-28T13:03:00",
+      "text": "Registered Fulfillment_Patterns.vsdx (r1)."
+    },
+    {
+      "t": "2026-11-28T13:03:00",
+      "text": "Planning agent proposed plan v1 with 5 tasks. It needs approval before any run."
+    },
+    {
+      "t": "2026-11-28T13:03:00",
+      "text": "Interpretation agent proposed a service-flow interpretation. It needs confirmation."
+    },
+    {
+      "t": "2026-11-28T13:03:00",
+      "text": "Agent proposed 18 item(s); they wait for review."
+    },
+    {
+      "t": "2026-11-28T13:03:00",
+      "text": "Agent proposed 251 item(s); they wait for review."
+    },
+    {
+      "t": "2026-11-28T13:03:00",
+      "text": "Registered Consolidated_Fulfillment_Requirements_Cleaned.pdf (r1)."
+    }
+  ],
+  "audit": [
+    {
+      "id": "AU-1",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "register",
+      "target": "S1",
+      "from": "none",
+      "to": "registered",
+      "rationale": "Consolidated_Fulfillment_Requirements_Cleaned.pdf r1",
+      "prev": "genesis",
+      "hash": "ab139e0a72a817fb"
+    },
+    {
+      "id": "AU-2",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "propose",
+      "target": "graph",
+      "from": "none",
+      "to": "proposed",
+      "rationale": "251 added, 0 refused",
+      "prev": "ab139e0a72a817fb",
+      "hash": "0113bd90debf342f"
+    },
+    {
+      "id": "AU-3",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "propose",
+      "target": "graph",
+      "from": "none",
+      "to": "proposed",
+      "rationale": "18 added, 0 refused",
+      "prev": "0113bd90debf342f",
+      "hash": "b9743fdac9254ccb"
+    },
+    {
+      "id": "AU-4",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "propose",
+      "target": "INT-1",
+      "from": "none",
+      "to": "awaiting_confirmation",
+      "rationale": null,
+      "prev": "b9743fdac9254ccb",
+      "hash": "eb8069943563ef7f"
+    },
+    {
+      "id": "AU-5",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "propose",
+      "target": "plan v1",
+      "from": "none",
+      "to": "draft",
+      "rationale": null,
+      "prev": "eb8069943563ef7f",
+      "hash": "22ac631663e4376b"
+    },
+    {
+      "id": "AU-6",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "register",
+      "target": "S2",
+      "from": "none",
+      "to": "registered",
+      "rationale": "Fulfillment_Patterns.vsdx r1",
+      "prev": "22ac631663e4376b",
+      "hash": "e6e3c652253ab272"
+    },
+    {
+      "id": "AU-7",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-SS",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 1 \u00b7 Simple Service",
+      "prev": "e6e3c652253ab272",
+      "hash": "c30b5dbb97402eec"
+    },
+    {
+      "id": "AU-8",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-SP",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 2 \u00b7 Simple Product",
+      "prev": "c30b5dbb97402eec",
+      "hash": "bfe0f93f3cc54a13"
+    },
+    {
+      "id": "AU-9",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-SHP",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 3 \u00b7 Shipped Product",
+      "prev": "bfe0f93f3cc54a13",
+      "hash": "39b5dc4090dac56d"
+    },
+    {
+      "id": "AU-10",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-SHS",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 4 \u00b7 Shipped Service",
+      "prev": "39b5dc4090dac56d",
+      "hash": "25447bf84aa27e40"
+    },
+    {
+      "id": "AU-11",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-SNP",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 5 \u00b7 Shipped and Provisioned",
+      "prev": "25447bf84aa27e40",
+      "hash": "f6eeb62edf29bef4"
+    },
+    {
+      "id": "AU-12",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-IS",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 6 \u00b7 Installation Service",
+      "prev": "f6eeb62edf29bef4",
+      "hash": "e23cb792cdf7fd0c"
+    },
+    {
+      "id": "AU-13",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-IP",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 7 \u00b7 Installation Product",
+      "prev": "e23cb792cdf7fd0c",
+      "hash": "8b668c46832c2ca0"
+    },
+    {
+      "id": "AU-14",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-SUB",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 8 \u00b7 Subscription Service",
+      "prev": "8b668c46832c2ca0",
+      "hash": "9849d1d617572d71"
+    },
+    {
+      "id": "AU-15",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-DIG",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 9 \u00b7 Digital Service",
+      "prev": "9849d1d617572d71",
+      "hash": "a1fc9a6f707c17ba"
+    },
+    {
+      "id": "AU-16",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-HYB",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 10 \u00b7 Hybrid Service",
+      "prev": "a1fc9a6f707c17ba",
+      "hash": "1455bad36f0b9961"
+    },
+    {
+      "id": "AU-17",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-BO",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 11 \u00b7 Billing Only",
+      "prev": "1455bad36f0b9961",
+      "hash": "8b56b7869572ffa7"
+    },
+    {
+      "id": "AU-18",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-CLD",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 12 \u00b7 Cloud Service",
+      "prev": "8b56b7869572ffa7",
+      "hash": "dad53f1a16b9f8b1"
+    },
+    {
+      "id": "AU-19",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-CMP",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 13 \u00b7 Composite Service",
+      "prev": "dad53f1a16b9f8b1",
+      "hash": "6d3d1aea343c7325"
+    },
+    {
+      "id": "AU-20",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FP-MAN",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 14 \u00b7 Manual Handling",
+      "prev": "6d3d1aea343c7325",
+      "hash": "c8669456bfd353fb"
+    },
+    {
+      "id": "AU-21",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FD-5",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 1 \u00b7 Simple Service, S2#Page 2 \u00b7 Simple Product, S2#Page 8 \u00b7 Subscription Service, S2#Page 9 \u00b7 Digital Service, S2#Page 10 \u00b7 Hybrid Service, S2#Page 12 \u00b7 Cloud Service",
+      "prev": "c8669456bfd353fb",
+      "hash": "839802b542316d2e"
+    },
+    {
+      "id": "AU-22",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "evidence",
+      "target": "FD-6",
+      "from": "none",
+      "to": "attached",
+      "rationale": "S2#Page 6 \u00b7 Installation Service",
+      "prev": "839802b542316d2e",
+      "hash": "8441746b3a3a26e4"
+    },
+    {
+      "id": "AU-23",
+      "t": "2026-11-28T13:03:00",
+      "actor": "architect",
+      "role": "reviewer+approver",
+      "action": "propose",
+      "target": "graph",
+      "from": "none",
+      "to": "proposed",
+      "rationale": "1 added, 0 refused",
+      "prev": "8441746b3a3a26e4",
+      "hash": "1580da4a14333716"
+    }
+  ],
+  "views": [],
+  "specHistory": [],
+  "reworks": []
+}

@@ -1,0 +1,148 @@
+"""Host mode: a screen inside a mocked MCP Apps host.
+
+The parent page plays the host. It answers ui/initialize with a host context (light theme), sends the
+tool result that opened the screen, relays every tools/call to the real scd-studio server (in this
+process, on a temporary room), and records ui/message and ui/notifications/size-changed. The test then
+checks that an approval made on the screen changes the server's room, that the screen polls while the
+assistant reports progress, that approval tools stay app-only, and that no console errors occur.
+"""
+import asyncio
+import concurrent.futures
+import json
+import os
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from harness import Errors, ROOT, expect, run, serve, HEADLESS  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "plugin" / "server"))
+
+HOST = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mock MCP Apps host</title></head>
+<body style="margin:0"><iframe id="app" src="room.html" style="width:1400px;height:900px;border:0"></iframe>
+<script>
+const log = []; window.hostLog = log;
+const f = document.getElementById("app");
+window.addEventListener("message", async (e) => {
+  if (e.source !== f.contentWindow) return;
+  const m = e.data; if (!m || m.jsonrpc !== "2.0") return;
+  log.push({ method: m.method, id: m.id, params: m.params });
+  const reply = (result) => f.contentWindow.postMessage({ jsonrpc: "2.0", id: m.id, result }, "*");
+  if (m.method === "ui/initialize") {
+    reply({ protocolVersion: m.params.protocolVersion, hostInfo: { name: "mock-host", version: "1.0.0" },
+            hostCapabilities: { serverTools: {}, openLinks: {}, logging: {} },
+            hostContext: { theme: "light", displayMode: "inline", availableDisplayModes: ["inline"] } });
+  } else if (m.method === "ui/notifications/initialized") {
+    const res = await window.callTool("open_project_room", {});
+    f.contentWindow.postMessage({ jsonrpc: "2.0", method: "ui/notifications/tool-input", params: { arguments: {} } }, "*");
+    f.contentWindow.postMessage({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: res }, "*");
+  } else if (m.method === "tools/call") {
+    reply(await window.callTool(m.params.name, m.params.arguments || {}));
+  } else if (m.id !== undefined) {
+    reply({});  // ui/message, ping and anything else a host acknowledges
+  }
+});
+</script></body></html>"""
+
+
+def walk():
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    room = tmp / "rooms" / "northstar"
+    os.environ.update(SCD_ROOM=str(room), SCD_USER="u-maya", SCD_ROOMS_DIR=str(tmp / "rooms"))
+    from scd_studio import server as S  # noqa: E402
+
+    pool = concurrent.futures.ThreadPoolExecutor(1)
+
+    def call(name: str, args: dict) -> dict:
+        res = pool.submit(asyncio.run, S.server.call_tool(name, args)).result()
+        if isinstance(res, tuple):  # (content, structured)
+            return {"content": [c.model_dump(mode="json", by_alias=True, exclude_none=True) for c in res[0]], "structuredContent": res[1]}
+        return res.model_dump(mode="json", by_alias=True, exclude_none=True)
+
+    # approvals are app-only; open_* and proposals are model-visible
+    tools = {t.name: t for t in pool.submit(asyncio.run, S.server.list_tools()).result()}
+    vis = lambda n: ((tools[n].meta or {}).get("ui") or {}).get("visibility")  # noqa: E731
+    for n in ["answer_question", "review_item", "approve_plan", "start_plan", "approve_baseline", "release_bundle", "update_roles", "delete_room"]:
+        assert vis(n) == ["app"], (n, vis(n))
+    assert vis("open_project_room") == ["model", "app"] and (tools["open_project_room"].meta["ui"]["resourceUri"] == "ui://scd-studio/room")
+
+    site = tmp / "site"; site.mkdir()
+    shutil.copy(ROOT / "plugin" / "server" / "scd_studio" / "ui" / "room.html", site / "room.html")
+    (site / "host.html").write_text(HOST)
+    errors = Errors()
+    with serve(site) as base, sync_playwright() as p:
+        b = p.chromium.launch(headless=HEADLESS)
+        page = b.new_page(viewport={"width": 1440, "height": 1000})
+        errors.watch(page)
+        page.expose_function("callTool", call)
+        page.goto(f"{base}/host.html")
+        app = page.frame_locator("#app")
+
+        # loaded from the host's tool result, themed by the host context, no demo banner
+        expect(app.get_by_role("heading", name="Northstar Systems")).to_be_visible()
+        expect(app.locator("html")).to_have_attribute("data-theme", "light")
+        expect(app.locator(".mode")).to_have_count(0)
+        methods = lambda: [x["method"] for x in page.evaluate("hostLog")]  # noqa: E731
+        assert methods()[:2] == ["ui/initialize", "ui/notifications/initialized"], methods()
+
+        # an approval on the screen reaches the server and is stored with the person's identity
+        app.get_by_role("button", name="Answer", exact=True).first.click()
+        d = app.get_by_role("dialog", name="Answer Validation Questions")
+        d.locator("button.suggest", has_text="Use sample answer").first.click()
+        d.get_by_role("button", name="Send", exact=True).click()
+        expect(app.locator(".toast").filter(has_text="Answer recorded.")).to_be_visible()
+        saved = json.loads((room / "room.json").read_text())
+        assert next(f for f in saved["findings"] if f["id"] == "FD-2")["status"] == "resolved"
+        assert saved["audit"][-1]["actor"] == "Maya Devlin" and saved["audit"][-1]["action"] == "answer"
+        calls = [x for x in page.evaluate("hostLog") if x["method"] == "tools/call"]
+        assert any(c["params"]["name"] == "answer_question" for c in calls), calls
+        if app.get_by_role("dialog", name="Answer Validation Questions").count():
+            app.get_by_role("dialog", name="Answer Validation Questions").get_by_role("button", name="Close").click()
+
+        # a refusal from the server is shown and nothing changes
+        app.get_by_role("button", name="Other decision…").first.click()
+        app.get_by_role("dialog").get_by_role("button", name="Record decision").click()
+        expect(app.locator(".toast.err").filter(has_text="A rationale is required for this decision.")).to_be_visible()
+        app.get_by_role("dialog").get_by_role("button", name="Close").click()
+
+        # Ask box → ui/message with the screen as context
+        ask = app.get_by_label("Ask the assistant")
+        ask.fill("What blocks the plan?")
+        ask.press("Enter")
+        expect(app.locator(".toast").filter(has_text="Sent to the assistant in your AI host.")).to_be_visible()
+        msg = [x for x in page.evaluate("hostLog") if x["method"] == "ui/message"]
+        assert msg and msg[-1]["params"]["role"] == "user", msg
+        assert msg[-1]["params"]["content"][0]["text"] == "[Northstar Systems · room] What blocks the plan?", msg[-1]
+
+        # host polling while the assistant works: progress reported over MCP appears without any click
+        call("report_progress", {"kind": "extracting", "label": "Extracting sources", "done": 0, "total": 3,
+                                 "steps": [{"label": "Read S1", "state": "active"}, {"label": "Read S2", "state": "pending"}, {"label": "Propose items", "state": "pending"}]})
+        page.evaluate("document.getElementById('app').src = 'room.html?reopened=1'")  # the assistant reopens the screen while it works
+        expect(app.locator(".progress").filter(has_text="Extracting sources")).to_be_visible()
+        n_before = len([c for c in page.evaluate("hostLog") if c["method"] == "tools/call" and c["params"]["name"] == "get_room"])
+        call("report_progress", {"kind": "extracting", "label": "Extracting sources", "done": 2, "total": 3,
+                                 "steps": [{"label": "Read S1", "state": "done"}, {"label": "Read S2", "state": "done"}, {"label": "Propose items", "state": "active"}]})
+        expect(app.locator(".progress").filter(has_text="2 of 3 steps")).to_be_visible(timeout=10000)
+        call("finish_progress", {"summary": "Extraction finished"})
+        expect(app.locator(".progress").filter(has_text="Completed · 3 steps")).to_be_visible(timeout=10000)
+        n_after = len([c for c in page.evaluate("hostLog") if c["method"] == "tools/call" and c["params"]["name"] == "get_room"])
+        assert n_after > n_before, "the screen did not poll get_room while the agent worked"
+        page.wait_for_timeout(6000)  # idle again: polling stops
+        assert len([c for c in page.evaluate("hostLog") if c["method"] == "tools/call" and c["params"]["name"] == "get_room"]) == n_after
+
+        # size-changed is reported to the host
+        sizes = [x for x in page.evaluate("hostLog") if x["method"] == "ui/notifications/size-changed"]
+        assert sizes and sizes[-1]["params"]["height"] > 400, sizes
+
+        page.wait_for_timeout(300)
+        errors.check()
+        b.close()
+    pool.shutdown()
+
+
+if __name__ == "__main__":
+    run(walk)

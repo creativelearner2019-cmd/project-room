@@ -1,0 +1,58 @@
+▦
+‹›
+◎
+☾
+MD
+Demo mode — opened outside an AI host. Actions run against a local copy of the room with the same rules; nothing is saved. Acting as
+Maya Devlin (reviewer, approver)
+Lena Fischer (technical lead, reviewer)
+Arjun Rao (release authority)
+Projects
+Project room
+Review
+Graph
+Service fulfillment
+Network & resources
+Plan
+Handoff
+Explore
+Projects
+Northstar Systems
+Needs review
+Owner: Maya Devlin · Last updated: Nov 10, 2026, 10:30 AM
+📎
+🎙
+↑
+Order journey from intake to completion, traced to the catalog.
+Each step shows its review state. Inferred steps come from the standard OSM pattern, not from your sources, and need confirmation.
+Business view
+Implementation view
+Net-new workspace · no existing baseline to compare
+Approved
+Proposed
+Inferred
+Incomplete
+Conflict
+Dashed line = not yet approved
+Catalog mapping
+Product Specification → CFS → RFS → fulfillment → systems and resources
+Coloured bar = review state. Gaps show as Missing.
+Product Spec CFS RFS Fulfillment steps Systems Resources
+Business Connectivity
+Connectivity Service
+Access RFS
+Provision access
+UIM inventory
+Access line (VLAN + IP block)
+Access port
+Business Connectivity
+Connectivity Service
+Router Configuration RFS
+Configure router
+Router activation (ASAP)
+CPE router
+Views are read-only. Any change goes through the review queue.
+Existing vs proposed
+Net-new workspace: there is no baseline to compare with.
+Import an existing Design Studio workspace to treat this design as an incremental update; spec.json then records new, changed and untouched entities.
+Use the sample OSM COM workspace

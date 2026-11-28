@@ -1,0 +1,43 @@
+# Secret-scanning rules: used by gitleaks in CI and by tools/governance/secret_scan.py offline.
+title = "telecom-design-studio"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "private-key"
+description = "Private key block"
+regex = '''-----BEGIN ((EC|RSA|DSA|OPENSSH|PGP) )?PRIVATE KEY( BLOCK)?-----'''
+
+[[rules]]
+id = "aws-access-key"
+description = "AWS access key id"
+regex = '''\b(AKIA|ASIA)[0-9A-Z]{16}\b'''
+
+[[rules]]
+id = "github-token"
+description = "GitHub token"
+regex = '''\bgh[pousr]_[A-Za-z0-9]{36,}\b'''
+
+[[rules]]
+id = "slack-token"
+description = "Slack token"
+regex = '''\bxox[abprs]-[A-Za-z0-9-]{10,}\b'''
+
+[[rules]]
+id = "anthropic-or-openai-key"
+description = "AI provider API key (the plugin must never carry model keys)"
+regex = '''\bsk-(ant-)?[A-Za-z0-9_-]{32,}\b'''
+
+[[rules]]
+id = "jwt"
+description = "JSON Web Token"
+regex = '''\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b'''
+
+[[rules]]
+id = "generic-credential"
+description = "Credential assigned in code or config"
+regex = '''(?i)\b(password|passwd|secret|api[_-]?key|access[_-]?token|client[_-]?secret)\b\s*[:=]\s*["'][^"'\s]{8,}["']'''
+
+[allowlist]
+paths = ['''dist/''', '''web/build/''', '''\.trash/''']

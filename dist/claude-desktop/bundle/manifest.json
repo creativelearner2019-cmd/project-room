@@ -1,0 +1,58 @@
+{
+  "manifest_version": "0.4",
+  "name": "telecom-design-studio",
+  "display_name": "Telecom Design Studio",
+  "version": "0.1.0",
+  "description": "Governed telecom design project rooms with review, planning and spec.json handoff screens.",
+  "author": {
+    "name": "Telecom Design Studio maintainers"
+  },
+  "icon": "icon.png",
+  "license": "Apache-2.0",
+  "keywords": [
+    "telecom",
+    "oracle-scd",
+    "osm",
+    "uim",
+    "design-studio",
+    "cartridge",
+    "requirements",
+    "human-in-the-loop",
+    "mcp-apps"
+  ],
+  "server": {
+    "type": "uv",
+    "entry_point": "main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "main.py"
+      ],
+      "env": {
+        "SCD_ROOMS_DIR": "${user_config.rooms_dir}"
+      }
+    }
+  },
+  "user_config": {
+    "rooms_dir": {
+      "type": "directory",
+      "title": "Project rooms folder",
+      "description": "Where project rooms are stored. Use a git repository to share rooms with your team.",
+      "required": false,
+      "default": "${DOCUMENTS}/scd-rooms"
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  }
+}

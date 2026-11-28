@@ -1,0 +1,22 @@
+[project]
+name = "scd-studio"
+version = "0.1.0"
+description = "Project-room MCP server and MCP App screens for governed telecom design (local-only)."
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.3"]
+license = { text = "Apache-2.0" }
+
+[project.optional-dependencies]
+pdf = ["pypdf>=4"]
+
+[project.scripts]
+scd-studio = "scd_studio.server:main"
+scd-docparse = "scd_studio.server_docparse:main"
+scd-workspace = "scd_studio.server_workspace:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+scd_studio = ["ui/*.html", "seed/*.json", "catalog.json", "ontology/*.json", "schemas/*.json"]

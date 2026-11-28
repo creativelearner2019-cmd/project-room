@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "scd-studio": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "<ABSOLUTE PATH TO THIS FOLDER>/server",
+        "scd-studio"
+      ],
+      "env": {
+        "SCD_ROOMS_DIR": "<ABSOLUTE PATH FOR PROJECT ROOMS>"
+      }
+    },
+    "scd-docparse": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "<ABSOLUTE PATH TO THIS FOLDER>/server",
+        "scd-docparse"
+      ]
+    },
+    "scd-workspace": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "<ABSOLUTE PATH TO THIS FOLDER>/server",
+        "scd-workspace"
+      ]
+    }
+  }
+}

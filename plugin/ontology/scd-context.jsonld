@@ -1,0 +1,304 @@
+{
+  "@context": {
+    "scd": "https://telecom-design-studio.dev/ontology/scd#",
+    "sid": "https://tmforum.org/sid#",
+    "id": "@id",
+    "type": "@type",
+    "label": "http://www.w3.org/2000/01/rdf-schema#label",
+    "requirement": "scd:Requirement",
+    "decision": "scd:Decision",
+    "assumption": "scd:Assumption",
+    "domain": "scd:Domain",
+    "product_spec": "scd:ProductSpec",
+    "cfs": "scd:Cfs",
+    "attribute": "scd:Attribute",
+    "fulfillment_pattern": "scd:FulfillmentPattern",
+    "fulfillment_step": "scd:FulfillmentStep",
+    "system": "scd:System",
+    "rfs": "scd:Rfs",
+    "resource_logical": "scd:ResourceLogical",
+    "resource_physical": "scd:ResourcePhysical",
+    "network_entity": "scd:NetworkEntity",
+    "functional_area": "scd:FunctionalArea",
+    "provider_function": "scd:ProviderFunction",
+    "action_type": "scd:ActionType",
+    "relationship_type": "scd:RelationshipType",
+    "routing_rule": "scd:RoutingRule",
+    "granularity": "scd:Granularity",
+    "order_type": "scd:OrderType",
+    "order_item_spec": "scd:OrderItemSpec",
+    "orchestration_process": "scd:OrchestrationProcess",
+    "orchestration_sequence": "scd:OrchestrationSequence",
+    "orchestration_stage": "scd:OrchestrationStage",
+    "subprocess": "scd:Subprocess",
+    "manual_task": "scd:ManualTask",
+    "automation_task": "scd:AutomationTask",
+    "decomposition_rule": "scd:DecompositionRule",
+    "mapping_rule": "scd:MappingRule",
+    "parameter_binding": "scd:ParameterBinding",
+    "transformation_sequence": "scd:TransformationSequence",
+    "hosted_specification": "scd:HostedSpecification",
+    "fulfillment_mode": "scd:FulfillmentMode",
+    "composite_view": "scd:CompositeView",
+    "recognition_rule": "scd:RecognitionRule",
+    "xquery": "scd:Xquery",
+    "event_handler": "scd:EventHandler",
+    "data_structure": "scd:DataStructure",
+    "integration_contract": "scd:IntegrationContract",
+    "concurrency_model": "scd:ConcurrencyModel",
+    "fulfillment_state_map": "scd:FulfillmentStateMap",
+    "state_rule": "scd:StateRule",
+    "lifecycle_policy": "scd:LifecyclePolicy",
+    "ponr_policy": "scd:PonrPolicy",
+    "role": "scd:Role",
+    "workgroup": "scd:Workgroup",
+    "contains": {
+      "@id": "scd:contains",
+      "@type": "@id"
+    },
+    "realizes": {
+      "@id": "scd:realizes",
+      "@type": "@id"
+    },
+    "realized_as_resource": {
+      "@id": "scd:realizedAsResource",
+      "@type": "@id"
+    },
+    "selects_pattern": {
+      "@id": "scd:selectsPattern",
+      "@type": "@id"
+    },
+    "uses_pattern": {
+      "@id": "scd:usesPattern",
+      "@type": "@id"
+    },
+    "has_step": {
+      "@id": "scd:hasStep",
+      "@type": "@id"
+    },
+    "next": {
+      "@id": "scd:next",
+      "@type": "@id"
+    },
+    "on_failure": {
+      "@id": "scd:onFailure",
+      "@type": "@id"
+    },
+    "executes_on": {
+      "@id": "scd:executesOn",
+      "@type": "@id"
+    },
+    "publishes_to": {
+      "@id": "scd:publishesTo",
+      "@type": "@id"
+    },
+    "fulfils": {
+      "@id": "scd:fulfils",
+      "@type": "@id"
+    },
+    "realized_by": {
+      "@id": "scd:realizedBy",
+      "@type": "@id"
+    },
+    "fulfilled_by": {
+      "@id": "scd:fulfilledBy",
+      "@type": "@id"
+    },
+    "assigns": {
+      "@id": "scd:assigns",
+      "@type": "@id"
+    },
+    "configures": {
+      "@id": "scd:configures",
+      "@type": "@id"
+    },
+    "located_on": {
+      "@id": "scd:locatedOn",
+      "@type": "@id"
+    },
+    "managed_by": {
+      "@id": "scd:managedBy",
+      "@type": "@id"
+    },
+    "has_attribute": {
+      "@id": "scd:hasAttribute",
+      "@type": "@id"
+    },
+    "maps_attribute": {
+      "@id": "scd:mapsAttribute",
+      "@type": "@id"
+    },
+    "constrains": {
+      "@id": "scd:constrains",
+      "@type": "@id"
+    },
+    "governs": {
+      "@id": "scd:governs",
+      "@type": "@id"
+    },
+    "resolves": {
+      "@id": "scd:resolves",
+      "@type": "@id"
+    },
+    "depends_on": {
+      "@id": "scd:dependsOn",
+      "@type": "@id"
+    },
+    "has_order_item": {
+      "@id": "scd:hasOrderItem",
+      "@type": "@id"
+    },
+    "represents": {
+      "@id": "scd:represents",
+      "@type": "@id"
+    },
+    "orchestrated_by": {
+      "@id": "scd:orchestratedBy",
+      "@type": "@id"
+    },
+    "decomposes": {
+      "@id": "scd:decomposes",
+      "@type": "@id"
+    },
+    "decomposes_into": {
+      "@id": "scd:decomposesInto",
+      "@type": "@id"
+    },
+    "transforms": {
+      "@id": "scd:transforms",
+      "@type": "@id"
+    },
+    "binds": {
+      "@id": "scd:binds",
+      "@type": "@id"
+    },
+    "has_sequence": {
+      "@id": "scd:hasSequence",
+      "@type": "@id"
+    },
+    "has_stage": {
+      "@id": "scd:hasStage",
+      "@type": "@id"
+    },
+    "runs_function": {
+      "@id": "scd:runsFunction",
+      "@type": "@id"
+    },
+    "executed_by_process": {
+      "@id": "scd:executedByProcess",
+      "@type": "@id"
+    },
+    "has_task": {
+      "@id": "scd:hasTask",
+      "@type": "@id"
+    },
+    "invokes": {
+      "@id": "scd:invokes",
+      "@type": "@id"
+    },
+    "uses_xquery": {
+      "@id": "scd:usesXquery",
+      "@type": "@id"
+    },
+    "updates_state": {
+      "@id": "scd:updatesState",
+      "@type": "@id"
+    },
+    "permits": {
+      "@id": "scd:permits",
+      "@type": "@id"
+    },
+    "member_of": {
+      "@id": "scd:memberOf",
+      "@type": "@id"
+    },
+    "recognizes": {
+      "@id": "scd:recognizes",
+      "@type": "@id"
+    },
+    "exposes": {
+      "@id": "scd:exposes",
+      "@type": "@id"
+    },
+    "handles_events_from": {
+      "@id": "scd:handlesEventsFrom",
+      "@type": "@id"
+    },
+    "implements_contract": {
+      "@id": "scd:implementsContract",
+      "@type": "@id"
+    },
+    "contract_with": {
+      "@id": "scd:contractWith",
+      "@type": "@id"
+    },
+    "constrains_concurrency": {
+      "@id": "scd:constrainsConcurrency",
+      "@type": "@id"
+    },
+    "has_state_rule": {
+      "@id": "scd:hasStateRule",
+      "@type": "@id"
+    },
+    "governs_order": {
+      "@id": "scd:governsOrder",
+      "@type": "@id"
+    },
+    "limits": {
+      "@id": "scd:limits",
+      "@type": "@id"
+    },
+    "after_function": {
+      "@id": "scd:afterFunction",
+      "@type": "@id"
+    },
+    "classifies": {
+      "@id": "scd:classifies",
+      "@type": "@id"
+    },
+    "realizes_function": {
+      "@id": "scd:realizesFunction",
+      "@type": "@id"
+    },
+    "qualified_by": {
+      "@id": "scd:qualifiedBy",
+      "@type": "@id"
+    },
+    "realized_through": {
+      "@id": "scd:realizedThrough",
+      "@type": "@id"
+    },
+    "maps_entity": {
+      "@id": "scd:mapsEntity",
+      "@type": "@id"
+    },
+    "uses_relationship": {
+      "@id": "scd:usesRelationship",
+      "@type": "@id"
+    },
+    "selects_route": {
+      "@id": "scd:selectsRoute",
+      "@type": "@id"
+    },
+    "applies_to": {
+      "@id": "scd:appliesTo",
+      "@type": "@id"
+    },
+    "scopes": {
+      "@id": "scd:scopes",
+      "@type": "@id"
+    },
+    "carried_by": {
+      "@id": "scd:carriedBy",
+      "@type": "@id"
+    },
+    "supports_mode": {
+      "@id": "scd:supportsMode",
+      "@type": "@id"
+    },
+    "groups": {
+      "@id": "scd:groups",
+      "@type": "@id"
+    }
+  }
+}

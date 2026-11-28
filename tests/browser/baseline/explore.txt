@@ -1,0 +1,42 @@
+▦
+‹›
+◎
+☾
+MD
+Demo mode — opened outside an AI host. Actions run against a local copy of the room with the same rules; nothing is saved. Acting as
+Maya Devlin (reviewer, approver)
+Lena Fischer (technical lead, reviewer)
+Arjun Rao (release authority)
+Projects
+Project room
+Review
+Graph
+Service fulfillment
+Network & resources
+Plan
+Handoff
+Explore
+Projects
+Northstar Systems
+Needs review
+Owner: Maya Devlin · Last updated: Nov 10, 2026, 10:30 AM
+📎
+🎙
+↑
+Ask for a custom view. The AI proposes it; this screen draws it from the room's own data.
+Views are read-only. The AI sends only a small JSON view spec — never HTML or code — and the server checks it against the view schema.
+Ask
+Example requests
+Demo mode: each example shows the view spec the assistant would propose.
+› Show conflicts and incomplete items as a table
+› Chart items by review status
+› Matrix of item types by status
+› Graph of the service model still under review
+› Graph of the OSM orchestration layer
+› Fulfillment patterns as flows
+› What changed since the last approved spec?
+› (Unsafe) Build me a custom HTML page
+View spec
+No view yet
+Allowed: type (table, chart, graph, matrix, flow, compare), title, filter (types, statuses), groupBy, columns, pattern (flow), compare {kind, a, b}.
+Validate and draw

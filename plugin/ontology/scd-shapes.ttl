@@ -1,0 +1,191 @@
+@prefix scd: <https://telecom-design-studio.dev/ontology/scd#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+scd:SH_PS_CFS a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Violation ;
+  sh:message "Every product specification is realized by at least one CFS (intangible goods) or resource specification (tangible goods)."
+  ; sh:property [ sh:path [ sh:alternativePath ( scd:realizes scd:realizedAsResource ) ] ; sh:minCount 1 ]
+  ; rdfs:comment "Applies when the project scope includes OSM COM or OSM SOM." .
+
+scd:SH_PS_REALIZATION_EXCLUSIVE a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Violation ;
+  sh:message "A product specification is realized either as CFSs or as resource specifications, not both (SID: the two realizations are mutually exclusive)."
+  ; rdfs:comment "Checked by the scd-studio server (exclusive)." .
+
+scd:SH_PS_PATTERN a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Violation ;
+  sh:message "Every product specification selects a fulfillment pattern, directly or through its CFS."
+  ; rdfs:comment "Path selects_pattern|realizes/uses_pattern (composition) is checked by the scd-studio server."
+  ; rdfs:comment "Applies when the project scope includes OSM COM or OSM SOM." .
+
+scd:SH_PS_DOMAIN a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Violation ;
+  sh:message "Every product specification belongs to a domain (a domain item, the domain property, or the qualifier on its pattern link)."
+  ; sh:property [ sh:path scd:productSpecDomain ; sh:minCount 1 ]
+  ; rdfs:comment "Applies when the project scope includes OSM COM or OSM SOM." .
+
+scd:SH_PATTERN_STEP a sh:NodeShape ; sh:targetClass scd:FulfillmentPattern ; sh:severity sh:Violation ;
+  sh:message "Every fulfillment pattern orders at least one fulfillment function."
+  ; sh:property [ sh:path scd:hasStep ; sh:minCount 1 ] .
+
+scd:SH_PATTERN_ORDER a sh:NodeShape ; sh:targetClass scd:FulfillmentPattern ; sh:severity sh:Violation ;
+  sh:message "Function positions in a pattern are unique."
+  ; rdfs:comment "Checked by the scd-studio server (uniqueQualifier)." .
+
+scd:SH_CFS_RFS a sh:NodeShape ; sh:targetClass scd:Cfs ; sh:severity sh:Violation ;
+  sh:message "Every CFS is realized by at least one RFS when UIM is in scope."
+  ; sh:property [ sh:path scd:realizedBy ; sh:minCount 1 ]
+  ; rdfs:comment "Applies when the project scope includes UIM." .
+
+scd:SH_RFS_RES a sh:NodeShape ; sh:targetClass scd:Rfs ; sh:severity sh:Warning ;
+  sh:message "Every RFS assigns or configures at least one resource."
+  ; sh:property [ sh:path [ sh:alternativePath ( scd:assigns scd:configures ) ] ; sh:minCount 1 ]
+  ; rdfs:comment "Applies when the project scope includes UIM or Network Inventory." .
+
+scd:SH_STEP_SYSTEM a sh:NodeShape ; sh:targetClass scd:FulfillmentStep ; sh:severity sh:Warning ;
+  sh:message "Every fulfillment function says which system executes it."
+  ; sh:property [ sh:path [ sh:alternativePath ( scd:executesOn scd:publishesTo scd:fulfils ) ] ; sh:minCount 1 ] .
+
+scd:SH_ATTR_TYPE a sh:NodeShape ; sh:targetClass scd:Attribute ; sh:severity sh:Violation ;
+  sh:message "Every characteristic has a data type from the allowed list."
+  ; sh:property [ sh:path scd:attributeDataType ; sh:minCount 1 ] .
+
+scd:SH_ATTR_OWNER a sh:NodeShape ; sh:targetClass scd:Attribute ; sh:severity sh:Violation ;
+  sh:message "Every characteristic belongs to a product, CFS or RFS."
+  ; sh:property [ sh:path [ sh:inversePath scd:hasAttribute ] ; sh:minCount 1 ] .
+
+scd:SH_NEXT_ACYCLIC a sh:NodeShape ; sh:targetClass scd:FulfillmentStep ; sh:severity sh:Violation ;
+  sh:message "The sequence of fulfillment functions has no cycles."
+  ; rdfs:comment "Checked by the scd-studio server (acyclic)." .
+
+scd:SH_ITEM_SPEC a sh:NodeShape ; sh:targetClass scd:OrderItemSpec ; sh:severity sh:Violation ;
+  sh:message "Every order item represents a product specification or service."
+  ; sh:property [ sh:path scd:represents ; sh:minCount 1 ]
+  ; rdfs:comment "Applies when the project scope includes OSM COM or OSM SOM." .
+
+scd:SH_ITEM_ORDER a sh:NodeShape ; sh:targetClass scd:OrderItemSpec ; sh:severity sh:Warning ;
+  sh:message "Every order item belongs to an order."
+  ; sh:property [ sh:path [ sh:inversePath scd:hasOrderItem ] ; sh:minCount 1 ] .
+
+scd:SH_ORDER_ITEMS a sh:NodeShape ; sh:targetClass scd:OrderType ; sh:severity sh:Violation ;
+  sh:message "Every order has at least one order item."
+  ; sh:property [ sh:path scd:hasOrderItem ; sh:minCount 1 ] .
+
+scd:SH_SEQ_PROCESS a sh:NodeShape ; sh:targetClass scd:OrchestrationSequence ; sh:severity sh:Violation ;
+  sh:message "Every orchestration sequence belongs to a process."
+  ; sh:property [ sh:path [ sh:inversePath scd:hasSequence ] ; sh:minCount 1 ] .
+
+scd:SH_SEQ_STAGES a sh:NodeShape ; sh:targetClass scd:OrchestrationSequence ; sh:severity sh:Violation ;
+  sh:message "Every orchestration sequence has stages in unique positions."
+  ; sh:property [ sh:path scd:hasStage ; sh:minCount 1 ]
+  ; rdfs:comment "Checked by the scd-studio server (uniqueQualifier)." .
+
+scd:SH_PROCESS_SEQ a sh:NodeShape ; sh:targetClass scd:OrchestrationProcess ; sh:severity sh:Violation ;
+  sh:message "Every orchestration process has sequences in unique positions."
+  ; sh:property [ sh:path scd:hasSequence ; sh:minCount 1 ]
+  ; rdfs:comment "Checked by the scd-studio server (uniqueQualifier)." .
+
+scd:SH_STAGE_SEQ a sh:NodeShape ; sh:targetClass scd:OrchestrationStage ; sh:severity sh:Violation ;
+  sh:message "Every orchestration stage belongs to a sequence."
+  ; sh:property [ sh:path [ sh:inversePath scd:hasStage ] ; sh:minCount 1 ] .
+
+scd:SH_STAGE_FUNC a sh:NodeShape ; sh:targetClass scd:OrchestrationStage ; sh:severity sh:Warning ;
+  sh:message "Every orchestration stage runs at least one fulfillment function."
+  ; sh:property [ sh:path scd:runsFunction ; sh:minCount 1 ] .
+
+scd:SH_SUBPROC_TASKS a sh:NodeShape ; sh:targetClass scd:Subprocess ; sh:severity sh:Violation ;
+  sh:message "Every subprocess has tasks in unique positions."
+  ; sh:property [ sh:path scd:hasTask ; sh:minCount 1 ]
+  ; rdfs:comment "Checked by the scd-studio server (uniqueQualifier)." .
+
+scd:SH_MTASK_SUBPROC a sh:NodeShape ; sh:targetClass scd:ManualTask ; sh:severity sh:Violation ;
+  sh:message "Every manual task belongs to a subprocess."
+  ; sh:property [ sh:path [ sh:inversePath scd:hasTask ] ; sh:minCount 1 ] .
+
+scd:SH_ATASK_SUBPROC a sh:NodeShape ; sh:targetClass scd:AutomationTask ; sh:severity sh:Violation ;
+  sh:message "Every automation task belongs to a subprocess."
+  ; sh:property [ sh:path [ sh:inversePath scd:hasTask ] ; sh:minCount 1 ] .
+
+scd:SH_ATASK_SYSTEM a sh:NodeShape ; sh:targetClass scd:AutomationTask ; sh:severity sh:Violation ;
+  sh:message "Every automation task invokes a downstream system."
+  ; sh:property [ sh:path scd:invokes ; sh:minCount 1 ] .
+
+scd:SH_ATASK_XQUERY a sh:NodeShape ; sh:targetClass scd:AutomationTask ; sh:severity sh:Warning ;
+  sh:message "Every automation task uses an XQuery to build its request."
+  ; sh:property [ sh:path scd:usesXquery ; sh:minCount 1 ] .
+
+scd:SH_MTASK_ROLE a sh:NodeShape ; sh:targetClass scd:ManualTask ; sh:severity sh:Warning ;
+  sh:message "Every manual task is permitted to at least one role."
+  ; sh:property [ sh:path [ sh:inversePath scd:permits ] ; sh:minCount 1 ] .
+
+scd:SH_DECOMP_SOURCE a sh:NodeShape ; sh:targetClass scd:DecompositionRule ; sh:severity sh:Violation ;
+  sh:message "Every decomposition rule names the order item it decomposes."
+  ; sh:property [ sh:path scd:decomposes ; sh:minCount 1 ] .
+
+scd:SH_DECOMP_TARGET a sh:NodeShape ; sh:targetClass scd:DecompositionRule ; sh:severity sh:Violation ;
+  sh:message "Every decomposition rule produces at least one function, system or granularity."
+  ; sh:property [ sh:path scd:decomposesInto ; sh:minCount 1 ] .
+
+scd:SH_RECOG_ORDER a sh:NodeShape ; sh:targetClass scd:RecognitionRule ; sh:severity sh:Violation ;
+  sh:message "Every recognition rule selects an order."
+  ; sh:property [ sh:path scd:recognizes ; sh:minCount 1 ] .
+
+scd:SH_HOSTED_ORDER a sh:NodeShape ; sh:targetClass scd:HostedSpecification ; sh:severity sh:Violation ;
+  sh:message "Every hosted specification exposes an order."
+  ; sh:property [ sh:path scd:exposes ; sh:minCount 1 ] .
+
+scd:SH_EVENT_SYSTEM a sh:NodeShape ; sh:targetClass scd:EventHandler ; sh:severity sh:Violation ;
+  sh:message "Every event handler names the system it listens to."
+  ; sh:property [ sh:path scd:handlesEventsFrom ; sh:minCount 1 ] .
+
+scd:SH_PROVFUNC_FUNC a sh:NodeShape ; sh:targetClass scd:ProviderFunction ; sh:severity sh:Violation ;
+  sh:message "Every provider function resolves to a fulfillment function."
+  ; sh:property [ sh:path scd:realizesFunction ; sh:minCount 1 ] .
+
+scd:SH_PROVFUNC_AREA a sh:NodeShape ; sh:targetClass scd:ProviderFunction ; sh:severity sh:Warning ;
+  sh:message "Every provider function belongs to a functional area."
+  ; sh:property [ sh:path [ sh:inversePath scd:classifies ] ; sh:minCount 1 ] .
+
+scd:SH_MAPRULE_REL a sh:NodeShape ; sh:targetClass scd:MappingRule ; sh:severity sh:Warning ;
+  sh:message "Every mapping rule names its relationship type."
+  ; sh:property [ sh:path scd:usesRelationship ; sh:minCount 1 ] .
+
+scd:SH_MAPRULE_ENT a sh:NodeShape ; sh:targetClass scd:MappingRule ; sh:severity sh:Violation ;
+  sh:message "Every mapping rule maps at least one product or service."
+  ; sh:property [ sh:path scd:mapsEntity ; sh:minCount 1 ] .
+
+scd:SH_ROUTING_TARGET a sh:NodeShape ; sh:targetClass scd:RoutingRule ; sh:severity sh:Violation ;
+  sh:message "Every routing rule selects a pattern, system, function or granularity."
+  ; sh:property [ sh:path scd:selectsRoute ; sh:minCount 1 ] .
+
+scd:SH_BINDING_ITEM a sh:NodeShape ; sh:targetClass scd:ParameterBinding ; sh:severity sh:Violation ;
+  sh:message "Every parameter binding names its order item."
+  ; sh:property [ sh:path scd:binds ; sh:minCount 1 ] .
+
+scd:SH_TRANSFORM_ITEM a sh:NodeShape ; sh:targetClass scd:TransformationSequence ; sh:severity sh:Violation ;
+  sh:message "Every transformation sequence names its order item."
+  ; sh:property [ sh:path scd:transforms ; sh:minCount 1 ] .
+
+scd:SH_STATEMAP_RULE a sh:NodeShape ; sh:targetClass scd:FulfillmentStateMap ; sh:severity sh:Warning ;
+  sh:message "Every fulfillment state map uses at least one composition rule."
+  ; sh:property [ sh:path scd:hasStateRule ; sh:minCount 1 ] .
+
+scd:SH_POLICY_ORDER a sh:NodeShape ; sh:targetClass scd:LifecyclePolicy ; sh:severity sh:Violation ;
+  sh:message "Every lifecycle policy governs an order."
+  ; sh:property [ sh:path scd:governsOrder ; sh:minCount 1 ] .
+
+scd:SH_PONR_TARGET a sh:NodeShape ; sh:targetClass scd:PonrPolicy ; sh:severity sh:Violation ;
+  sh:message "Every point of no return limits an order or order item."
+  ; sh:property [ sh:path scd:limits ; sh:minCount 1 ] .
+
+scd:SH_PONR_AFTER a sh:NodeShape ; sh:targetClass scd:PonrPolicy ; sh:severity sh:Violation ;
+  sh:message "Every point of no return says after which fulfillment function it applies."
+  ; sh:property [ sh:path scd:afterFunction ; sh:minCount 1 ] .
+
+scd:SH_CONTRACT_SYSTEM a sh:NodeShape ; sh:targetClass scd:IntegrationContract ; sh:severity sh:Violation ;
+  sh:message "Every integration contract names its system."
+  ; sh:property [ sh:path scd:contractWith ; sh:minCount 1 ] .
+
+scd:SH_XQUERY_USED a sh:NodeShape ; sh:targetClass scd:Xquery ; sh:severity sh:Warning ;
+  sh:message "Every XQuery is used by a task, rule or handler."
+  ; sh:property [ sh:path [ sh:inversePath scd:usesXquery ] ; sh:minCount 1 ] .
+
+scd:SH_FUNC_PROCESS a sh:NodeShape ; sh:targetClass scd:FulfillmentStep ; sh:severity sh:Warning ;
+  sh:message "Every fulfillment function that an orchestration stage runs is executed by a subprocess."
+  ; sh:property [ sh:path scd:executedByProcess ; sh:minCount 1 ] .

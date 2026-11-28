@@ -1,0 +1,208 @@
+▦
+‹›
+◎
+☾
+MD
+Demo mode — opened outside an AI host. Actions run against a local copy of the room with the same rules; nothing is saved. Acting as
+Maya Devlin (reviewer, approver)
+Lena Fischer (technical lead, reviewer)
+Arjun Rao (release authority)
+Projects
+Project room
+Review
+Graph
+Service fulfillment
+Network & resources
+Plan
+Handoff
+Explore
+Projects
+Northstar Systems
+Needs review
+Owner: Maya Devlin · Last updated: Nov 10, 2026, 10:30 AM
+📎
+🎙
+↑
+Search
+▤ connectivity-architecture.md
+‹
+1 of 2
+›
+Interpretation agent · Awaiting confirmation
+The diagram suggests a sequence; its dependencies need clarification.
+Activation readiness and failure behaviour are still unresolved.
+Work sequence
+Provision access, then configure the router.
+Activation prerequisite
+"Access ready" needs a precise completion condition.
+Router ownership
+Router configuration applies to every order.
+Exception handling
+Failure behaviour is not yet specified.
+Source context
+The service activates when access is ready. Router ownership may be provider-managed or customer-managed.
+connectivity-architecture.md · §2 Service fulfillment flow, §3 Router ownership
+Correct interpretation
+Confirm interpretation →
+2 questions about the flow still open (FD-2, FD-4).
+31 items wait for review before they can enter spec.json.
+AI-extracted content stays Proposed until an authorised person decides. Rejections, conditions and exceptions need a rationale.
+Review queue
+Items from the knowledge graph
+Select an item to see its evidence, rationale and downstream impact.
+To review (31)
+Conflict
+Incomplete
+Inferred
+Approved
+All
+Item Type Confidence Status
+Router Configuration RFS
+RFS2
+RFS 78% Proposed
+Access line (VLAN + IP block)
+RL1
+Logical resource 88% Proposed
+Access port
+RP2
+Physical resource 86% Proposed
+CPE router
+RP1
+Physical resource 55% Incomplete
+Aggregation PE router
+NE1
+Network entity 70% Inferred
+UIM inventory
+SYS1
+System 60% Inferred
+Router activation (ASAP)
+SYS2
+System 72% Proposed
+Activate only when access is ready
+REQ2
+Requirement 90% Proposed
+Router configuration applies to every order
+REQ3
+Requirement 65% Conflict
+Customer-managed routers skip configuration
+ASM1
+Assumption 74% Proposed
+Order validation
+F2
+Fulfillment step — Inferred
+Configure router
+F5
+Fulfillment step — Proposed
+Activation prerequisite check
+F6
+Fulfillment step — Incomplete
+Activate service
+F7
+Fulfillment step — Proposed
+Complete order
+F8
+Fulfillment step — Inferred
+Activation failure handling
+FX
+Fulfillment step — Incomplete
+Access bandwidth
+AT1
+Characteristic 70% Proposed
+Service bandwidth
+AT2
+Characteristic 65% Proposed
+Business connectivity order
+ORD1
+Order 70% Proposed
+Business connectivity order item
+OI1
+Order item specification 70% Proposed
+Business connectivity orchestration
+OP1
+Orchestration process 70% Proposed
+Fulfillment sequence
+OS1
+Orchestration sequence 70% Proposed
+Provision stage
+ST1
+Orchestration stage 70% Proposed
+Activate stage
+ST2
+Orchestration stage 70% Proposed
+Provision access subprocess
+SP1
+Subprocess 70% Proposed
+Send access request
+TK1
+Automation task 70% Proposed
+Confirm access readiness
+TK2
+Manual task 70% Proposed
+Access request
+XQ1
+XQuery 70% Proposed
+Provisioning operator
+RO1
+Role 70% Proposed
+Decompose to provisioning
+DR1
+Decomposition rule 70% Proposed
+No cancellation after activation
+PN1
+Point of no return 70% Proposed
+Item under review
+Router Configuration RFS
+RFS · RFS2
+Proposed
+AI confidence 78%
+Agent rationale: Router configuration is a distinct step, but ownership is unresolved.
+Source evidence
+connectivity-architecture.md · §2 Service fulfillment flow · r1
+“Orders flow through access provisioning, router configuration and service activation. The service activates when access is ready.”
+connectivity-architecture.md · §3 Router ownership · r1
+“Router configuration applies to every order. Router ownership may be provider-managed or customer-managed.”
+Ontology
+Resource-facing service · SID exactMatch ResourceFacingServiceSpec · generator name RouterConfigurationRFS
+← realized by Connectivity Service · configures CPE router · fulfilled by Router activation (ASAP) · ← constrains Router configuration applies to every order · ← fulfils Configure router
+Open findings: FD-3 Router ownership conflict; FD-5 CPE router resource mapping incomplete. Resolve them before approving.
+Downstream impact
+CPE router
+Router activation (ASAP)
+Decision
+Approve
+Approve with conditions
+Reject
+Return for rework
+Not applicable
+Add note only
+Rationale
+Record decision
+Show in graph
+Evidence summary
+41 items trace to 2 source documents.
+1 item(s) are corroborated by more than one document; 4 rely on human rationale only.
+Document Sections Items cited Reviewed Pending Status
+connectivity-architecture.md
+S1 · r1
+2 21 6 15 reviewed
+connectivity-service-specification.md
+S2 · r1
+3 17 5 12 reviewed
+No source evidence
+UIM inventory, Order validation, Complete order, Activation failure handling
+— 4 0 4
+Actions and communications
+⇥
+Priority actions (2)
+Specialist input required
+High Priority
+×
+4 questions remain unanswered
+"Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete
+Answer questions
+Review queue
+Low Priority
+×
+31 items to review
+Proposed, inferred and incomplete items stay out of the spec until reviewed.
+Open review queue

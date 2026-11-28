@@ -1,0 +1,515 @@
+@prefix scd: <https://telecom-design-studio.dev/ontology/scd#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sid: <https://tmforum.org/sid#> .
+
+<https://telecom-design-studio.dev/ontology/scd> a owl:Ontology ; owl:versionInfo "1.2.0" ; rdfs:label "SCD design ontology" ;
+  rdfs:comment "Classes, link types and completeness rules for telecom service and cartridge design. Covers the full Design Studio cartridge ontology — catalog, PSR, OSM orchestration, runtime, lifecycle and security — and is aligned with the Design Studio cartridge ontology (OSM, UIM, Network Inventory, ASAP) and the oracle-communications-studio-model-spec/v2 handoff format. Machine-readable source of truth; Turtle/OWL, SHACL and JSON-LD files are generated from it." .
+
+scd:Requirement a owl:Class ; rdfs:label "Requirement" ; rdfs:comment "A normalized functional, integration, lifecycle, non-functional or delivery expectation." ;
+  scd:layer "governance" ; skos:altLabel "Requirement", "Business Rule" .
+scd:Decision a owl:Class ; rdfs:label "Decision" ; rdfs:comment "A design decision accepted by an authorised person." ;
+  scd:layer "governance" ; skos:altLabel "Decision" .
+scd:Assumption a owl:Class ; rdfs:label "Assumption" ; rdfs:comment "A declared unresolved condition; qualifies items but never becomes an invented entity." ;
+  scd:layer "governance" ; skos:altLabel "Assumption", "Open Issue" .
+scd:Domain a owl:Class ; rdfs:label "Business domain" ; rdfs:comment "A line-of-business classification that contains product specifications and services." ;
+  scd:layer "domain" ; skos:altLabel "Domain", "Business Domain" ;
+  skos:closeMatch sid:Category ;
+  scd:openApi "TMF620 Category / TMF633 ServiceCategory" ;
+  scd:nativeType ".cmnDomain" .
+scd:domainName a owl:DatatypeProperty ; rdfs:domain scd:Domain ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:domainDisplayName a owl:DatatypeProperty ; rdfs:domain scd:Domain ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:ProductSpec a owl:Class ; rdfs:label "Product specification" ; rdfs:comment "Commercial product definition." ;
+  scd:layer "catalog" ; skos:altLabel "Product", "Product Spec", "Product Specification", "PS" ;
+  skos:exactMatch sid:ProductSpecification ;
+  scd:openApi "TMF620 ProductSpecification" ;
+  scd:nativeType ".cmnProduct" .
+scd:productSpecName a owl:DatatypeProperty ; rdfs:domain scd:ProductSpec ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:productSpecDomain a owl:DatatypeProperty ; rdfs:domain scd:ProductSpec ; rdfs:range xsd:string ; rdfs:label "domain" .
+scd:productSpecDisplayName a owl:DatatypeProperty ; rdfs:domain scd:ProductSpec ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:Cfs a owl:Class ; rdfs:label "Customer-facing service" ; rdfs:comment "Customer-visible service realization of a product." ;
+  scd:layer "catalog" ; skos:altLabel "CFS", "Customer Facing Service", "Customer-Facing Service" ;
+  skos:exactMatch sid:CustomerFacingServiceSpec ;
+  scd:openApi "TMF633 ServiceSpecification (@type CustomerFacingServiceSpecification)" ;
+  scd:nativeType ".custSrvc" .
+scd:cfsName a owl:DatatypeProperty ; rdfs:domain scd:Cfs ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:cfsDomain a owl:DatatypeProperty ; rdfs:domain scd:Cfs ; rdfs:range xsd:string ; rdfs:label "domain" .
+scd:cfsDisplayName a owl:DatatypeProperty ; rdfs:domain scd:Cfs ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:Attribute a owl:Class ; rdfs:label "Characteristic" ; rdfs:comment "A typed product, service or technical data element." ;
+  scd:layer "catalog" ; skos:altLabel "Attribute", "Characteristic", "Product Attribute", "Service Attribute" ;
+  skos:closeMatch sid:ProductSpecCharacteristic ;
+  scd:openApi "TMF620 productSpecCharacteristic / TMF633 specCharacteristic / TMF634 resourceSpecCharacteristic" .
+scd:attributeName a owl:DatatypeProperty ; rdfs:domain scd:Attribute ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:attributeDataType a owl:DatatypeProperty ; rdfs:domain scd:Attribute ; rdfs:range xsd:string ; rdfs:label "dataType" .
+scd:attributeEnumValues a owl:DatatypeProperty ; rdfs:domain scd:Attribute ; rdfs:range xsd:string ; rdfs:label "enumValues" .
+scd:attributeDefault a owl:DatatypeProperty ; rdfs:domain scd:Attribute ; rdfs:range xsd:string ; rdfs:label "default" .
+scd:FulfillmentPattern a owl:Class ; rdfs:label "Fulfillment pattern" ; rdfs:comment "A named, reusable execution route that orders fulfillment functions." ;
+  scd:layer "fulfillment" ; skos:altLabel "Fulfillment Pattern", "Pattern" ;
+  skos:relatedMatch sid:ProcessFlowSpecification ;
+  scd:openApi "TMF701 ProcessFlowSpecification" ;
+  scd:nativeType ".productSpec", ".procPtrnType" .
+scd:fulfillmentPatternName a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentPattern ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:fulfillmentPatternDisplayName a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentPattern ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:fulfillmentPatternDescription a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentPattern ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:FulfillmentStep a owl:Class ; rdfs:label "Fulfillment function" ; rdfs:comment "A capability or stage such as provisioning, billing, inventory, shipping or activation." ;
+  scd:layer "fulfillment" ; skos:altLabel "Fulfillment Function", "Function", "Fulfillment Step", "Stage" ;
+  skos:relatedMatch sid:TaskFlowSpecification ;
+  scd:openApi "TMF701 TaskFlowSpecification" ;
+  scd:nativeType ".orderComponentSpec@FUNCTION" .
+scd:fulfillmentStepName a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentStep ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:fulfillmentStepStage a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentStep ; rdfs:range xsd:string ; rdfs:label "stage" .
+scd:System a owl:Class ; rdfs:label "Downstream system" ; rdfs:comment "A named external executor or integration endpoint." ;
+  scd:layer "fulfillment" ; skos:altLabel "System", "Downstream System", "Target System" ;
+  scd:openApi "ODA Component (related)" ;
+  scd:nativeType ".orderComponentSpec@SYSTEM" .
+scd:systemName a owl:DatatypeProperty ; rdfs:domain scd:System ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:Rfs a owl:Class ; rdfs:label "Resource-facing service" ; rdfs:comment "Technical service that supports a CFS (UIM service specification)." ;
+  scd:layer "service" ; skos:altLabel "RFS", "Resource Facing Service", "Resource-Facing Service" ;
+  skos:exactMatch sid:ResourceFacingServiceSpec ;
+  scd:openApi "TMF633 ServiceSpecification (@type ResourceFacingServiceSpecification)" ;
+  scd:nativeType ".srvcSpec", ".serviceSpec" .
+scd:rfsName a owl:DatatypeProperty ; rdfs:domain scd:Rfs ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:ResourceLogical a owl:Class ; rdfs:label "Logical resource" ; rdfs:comment "Logical resource assigned to a service, such as a VLAN, IP block or number." ;
+  scd:layer "resource" ; skos:altLabel "Logical Resource" ;
+  skos:exactMatch sid:LogicalResourceSpec ;
+  scd:openApi "TMF634 ResourceSpecification (@type LogicalResourceSpecification)" ;
+  scd:nativeType ".resourceSpec" .
+scd:resourceLogicalName a owl:DatatypeProperty ; rdfs:domain scd:ResourceLogical ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:ResourcePhysical a owl:Class ; rdfs:label "Physical resource" ; rdfs:comment "Physical resource such as a port, device or CPE." ;
+  scd:layer "resource" ; skos:altLabel "Physical Resource", "Device", "Equipment" ;
+  skos:exactMatch sid:PhysicalResourceSpec ;
+  scd:openApi "TMF634 ResourceSpecification (@type PhysicalResourceSpecification)" ;
+  scd:nativeType ".deviceSpec", ".equipmentSpec" .
+scd:resourcePhysicalName a owl:DatatypeProperty ; rdfs:domain scd:ResourcePhysical ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:NetworkEntity a owl:Class ; rdfs:label "Network entity" ; rdfs:comment "Network element or location that hosts resources." ;
+  scd:layer "resource" ; skos:altLabel "Network Entity", "Network Element", "Location" ;
+  skos:relatedMatch sid:ResourceSpecification ;
+  scd:openApi "TMF634 ResourceSpecification / TMF674 GeographicSite" ;
+  scd:nativeType ".networkSpec", ".placeSpec" .
+scd:networkEntityName a owl:DatatypeProperty ; rdfs:domain scd:NetworkEntity ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:FunctionalArea a owl:Class ; rdfs:label "Functional area" ; rdfs:comment "Logical grouping of fulfillment behaviour in the PSR model." ;
+  scd:layer "psr" ; skos:altLabel "Functional Area" ;
+  scd:nativeType ".funcArea" .
+scd:functionalAreaName a owl:DatatypeProperty ; rdfs:domain scd:FunctionalArea ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:functionalAreaDisplayName a owl:DatatypeProperty ; rdfs:domain scd:FunctionalArea ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:functionalAreaDescription a owl:DatatypeProperty ; rdfs:domain scd:FunctionalArea ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:ProviderFunction a owl:Class ; rdfs:label "Provider function" ; rdfs:comment "PSR realization of a fulfillment capability; resolves to an OSM function." ;
+  scd:layer "psr" ; skos:altLabel "Provider Function" ;
+  scd:nativeType ".provFunc" .
+scd:providerFunctionName a owl:DatatypeProperty ; rdfs:domain scd:ProviderFunction ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:providerFunctionDisplayName a owl:DatatypeProperty ; rdfs:domain scd:ProviderFunction ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:providerFunctionDescription a owl:DatatypeProperty ; rdfs:domain scd:ProviderFunction ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:ActionType a owl:Class ; rdfs:label "Action type" ; rdfs:comment "Requested operation such as add, modify, cancel or query." ;
+  scd:layer "psr" ; skos:altLabel "Action Type", "Action Code" ;
+  skos:closeMatch sid:ItemActionType ;
+  scd:openApi "TMF622 ProductOrderItem.action / TMF641 ServiceOrderItem.action" ;
+  scd:nativeType ".actionType" .
+scd:actionTypeName a owl:DatatypeProperty ; rdfs:domain scd:ActionType ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:actionTypeDisplayName a owl:DatatypeProperty ; rdfs:domain scd:ActionType ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:actionTypeDescription a owl:DatatypeProperty ; rdfs:domain scd:ActionType ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:RelationshipType a owl:Class ; rdfs:label "Relationship type" ; rdfs:comment "Named semantic connection, including product-to-CFS relationships." ;
+  scd:layer "psr" ; skos:altLabel "Relationship Type" ;
+  skos:closeMatch sid:ProductSpecificationRelationship ;
+  scd:openApi "TMF620 productSpecificationRelationship.relationshipType" ;
+  scd:nativeType ".relType" .
+scd:relationshipTypeName a owl:DatatypeProperty ; rdfs:domain scd:RelationshipType ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:relationshipTypeDisplayName a owl:DatatypeProperty ; rdfs:domain scd:RelationshipType ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:relationshipTypeDescription a owl:DatatypeProperty ; rdfs:domain scd:RelationshipType ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:RoutingRule a owl:Class ; rdfs:label "Routing rule" ; rdfs:comment "Rule that selects a pattern, provider, system or execution branch." ;
+  scd:layer "fulfillment" ; skos:altLabel "Routing Rule", "Routing" .
+scd:routingRuleName a owl:DatatypeProperty ; rdfs:domain scd:RoutingRule ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:routingRuleDisplayName a owl:DatatypeProperty ; rdfs:domain scd:RoutingRule ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:routingRuleDescription a owl:DatatypeProperty ; rdfs:domain scd:RoutingRule ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:Granularity a owl:Class ; rdfs:label "Granularity" ; rdfs:comment "Operational unit of decomposition or execution." ;
+  scd:layer "fulfillment" ; skos:altLabel "Granularity", "Granularity Level" ;
+  scd:nativeType ".orderComponentSpec@GRANULARITY" .
+scd:granularityName a owl:DatatypeProperty ; rdfs:domain scd:Granularity ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:granularityDisplayName a owl:DatatypeProperty ; rdfs:domain scd:Granularity ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:granularityDescription a owl:DatatypeProperty ; rdfs:domain scd:Granularity ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:granularityType a owl:DatatypeProperty ; rdfs:domain scd:Granularity ; rdfs:range xsd:string ; rdfs:label "type" .
+scd:OrderType a owl:Class ; rdfs:label "Order" ; rdfs:comment "Native business order root (COM product order or SOM service order)." ;
+  scd:layer "orchestration" ; skos:altLabel "Order", "Order Type", "Product Order", "Service Order" ;
+  skos:closeMatch sid:ProductOrder ;
+  scd:openApi "TMF622 ProductOrder / TMF641 ServiceOrder" ;
+  scd:nativeType ".order" .
+scd:orderTypeName a owl:DatatypeProperty ; rdfs:domain scd:OrderType ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:orderTypeDisplayName a owl:DatatypeProperty ; rdfs:domain scd:OrderType ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:orderTypeDescription a owl:DatatypeProperty ; rdfs:domain scd:OrderType ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:orderTypeScope a owl:DatatypeProperty ; rdfs:domain scd:OrderType ; rdfs:range xsd:string ; rdfs:label "scope" .
+scd:OrderItemSpec a owl:Class ; rdfs:label "Order item specification" ; rdfs:comment "Unit of commercial or service fulfillment inside an order." ;
+  scd:layer "orchestration" ; skos:altLabel "Order Item", "Order Item Specification", "Order Line" ;
+  skos:closeMatch sid:ProductOrderItem ;
+  scd:openApi "TMF622 productOrderItem / TMF641 serviceOrderItem" ;
+  scd:nativeType ".orderItemSpec" .
+scd:orderItemSpecName a owl:DatatypeProperty ; rdfs:domain scd:OrderItemSpec ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:orderItemSpecDisplayName a owl:DatatypeProperty ; rdfs:domain scd:OrderItemSpec ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:orderItemSpecDescription a owl:DatatypeProperty ; rdfs:domain scd:OrderItemSpec ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:OrchestrationProcess a owl:Class ; rdfs:label "Orchestration process" ; rdfs:comment "Top-level flow controlling the order lifecycle." ;
+  scd:layer "orchestration" ; skos:altLabel "Orchestration Process" ;
+  skos:relatedMatch sid:ProcessFlowSpecification ;
+  scd:openApi "TMF701 ProcessFlowSpecification" ;
+  scd:nativeType ".orchestrationProcess" .
+scd:orchestrationProcessName a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationProcess ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:orchestrationProcessDisplayName a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationProcess ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:orchestrationProcessDescription a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationProcess ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:OrchestrationSequence a owl:Class ; rdfs:label "Orchestration sequence" ; rdfs:comment "Ordered part of an orchestration process." ;
+  scd:layer "orchestration" ; skos:altLabel "Orchestration Sequence", "Sequence" ;
+  skos:relatedMatch sid:ProcessFlowSpecification ;
+  scd:openApi "TMF701 ProcessFlowSpecification" ;
+  scd:nativeType ".orchestrationSequence" .
+scd:orchestrationSequenceName a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationSequence ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:orchestrationSequenceDisplayName a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationSequence ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:orchestrationSequenceDescription a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationSequence ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:OrchestrationStage a owl:Class ; rdfs:label "Orchestration stage" ; rdfs:comment "Execution checkpoint that runs fulfillment functions." ;
+  scd:layer "orchestration" ; skos:altLabel "Orchestration Stage", "Stage" ;
+  skos:relatedMatch sid:TaskFlowSpecification ;
+  scd:openApi "TMF701 TaskFlowSpecification" ;
+  scd:nativeType ".orchestrationStage" .
+scd:orchestrationStageName a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationStage ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:orchestrationStageDisplayName a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationStage ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:orchestrationStageDescription a owl:DatatypeProperty ; rdfs:domain scd:OrchestrationStage ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:Subprocess a owl:Class ; rdfs:label "Subprocess" ; rdfs:comment "Downstream or reusable local execution flow used by a fulfillment function." ;
+  scd:layer "orchestration" ; skos:altLabel "Subprocess", "Process" ;
+  skos:relatedMatch sid:ProcessFlowSpecification ;
+  scd:openApi "TMF701 ProcessFlowSpecification" ;
+  scd:nativeType ".process" .
+scd:subprocessName a owl:DatatypeProperty ; rdfs:domain scd:Subprocess ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:subprocessDisplayName a owl:DatatypeProperty ; rdfs:domain scd:Subprocess ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:subprocessDescription a owl:DatatypeProperty ; rdfs:domain scd:Subprocess ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:ManualTask a owl:Class ; rdfs:label "Manual task" ; rdfs:comment "Human or manual operational work." ;
+  scd:layer "orchestration" ; skos:altLabel "Manual Task", "Human Task" ;
+  skos:relatedMatch sid:TaskFlowSpecification ;
+  scd:openApi "TMF701 TaskFlowSpecification" ;
+  scd:nativeType ".manualTask" .
+scd:manualTaskName a owl:DatatypeProperty ; rdfs:domain scd:ManualTask ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:manualTaskDisplayName a owl:DatatypeProperty ; rdfs:domain scd:ManualTask ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:manualTaskDescription a owl:DatatypeProperty ; rdfs:domain scd:ManualTask ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:AutomationTask a owl:Class ; rdfs:label "Automation task" ; rdfs:comment "System-driven work that calls a downstream system." ;
+  scd:layer "orchestration" ; skos:altLabel "Automation Task", "Automated Task" ;
+  skos:relatedMatch sid:TaskFlowSpecification ;
+  scd:openApi "TMF701 TaskFlowSpecification" ;
+  scd:nativeType ".automationTask" .
+scd:automationTaskName a owl:DatatypeProperty ; rdfs:domain scd:AutomationTask ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:automationTaskDisplayName a owl:DatatypeProperty ; rdfs:domain scd:AutomationTask ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:automationTaskDescription a owl:DatatypeProperty ; rdfs:domain scd:AutomationTask ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:DecompositionRule a owl:Class ; rdfs:label "Decomposition rule" ; rdfs:comment "Rule that derives lower-level order items or components." ;
+  scd:layer "orchestration" ; skos:altLabel "Decomposition Rule" ;
+  scd:nativeType ".decompositionRule" .
+scd:decompositionRuleName a owl:DatatypeProperty ; rdfs:domain scd:DecompositionRule ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:decompositionRuleDisplayName a owl:DatatypeProperty ; rdfs:domain scd:DecompositionRule ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:decompositionRuleDescription a owl:DatatypeProperty ; rdfs:domain scd:DecompositionRule ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:MappingRule a owl:Class ; rdfs:label "Mapping rule" ; rdfs:comment "Rule that links and maps logical entities, including Product-to-CFS realization." ;
+  scd:layer "psr" ; skos:altLabel "Mapping Rule" ;
+  scd:nativeType ".mappingRule" .
+scd:mappingRuleName a owl:DatatypeProperty ; rdfs:domain scd:MappingRule ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:mappingRuleDisplayName a owl:DatatypeProperty ; rdfs:domain scd:MappingRule ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:mappingRuleDescription a owl:DatatypeProperty ; rdfs:domain scd:MappingRule ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:ParameterBinding a owl:Class ; rdfs:label "Parameter binding" ; rdfs:comment "Binds order-item data into a transformation or downstream request." ;
+  scd:layer "psr" ; skos:altLabel "Order Item Parameter Binding", "Parameter Binding" ;
+  scd:nativeType ".orderItemParameterBinding" .
+scd:parameterBindingName a owl:DatatypeProperty ; rdfs:domain scd:ParameterBinding ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:parameterBindingDisplayName a owl:DatatypeProperty ; rdfs:domain scd:ParameterBinding ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:parameterBindingDescription a owl:DatatypeProperty ; rdfs:domain scd:ParameterBinding ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:TransformationSequence a owl:Class ; rdfs:label "Transformation sequence" ; rdfs:comment "Ordered conversion of data between conceptual and runtime forms." ;
+  scd:layer "psr" ; skos:altLabel "Transformation Sequence", "Transformation Rule" ;
+  scd:nativeType ".transformationSequence" .
+scd:transformationSequenceName a owl:DatatypeProperty ; rdfs:domain scd:TransformationSequence ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:transformationSequenceDisplayName a owl:DatatypeProperty ; rdfs:domain scd:TransformationSequence ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:transformationSequenceDescription a owl:DatatypeProperty ; rdfs:domain scd:TransformationSequence ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:HostedSpecification a owl:Class ; rdfs:label "Hosted specification" ; rdfs:comment "TMF or other hosted API specification that exposes an order contract." ;
+  scd:layer "orchestration" ; skos:altLabel "Hosted Specification", "Hosted API" ;
+  skos:relatedMatch sid:TMF ;
+  scd:openApi "TMF622 / TMF641 API" ;
+  scd:nativeType ".hostedSpecification" .
+scd:hostedSpecificationName a owl:DatatypeProperty ; rdfs:domain scd:HostedSpecification ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:hostedSpecificationDisplayName a owl:DatatypeProperty ; rdfs:domain scd:HostedSpecification ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:hostedSpecificationDescription a owl:DatatypeProperty ; rdfs:domain scd:HostedSpecification ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:hostedSpecificationApi a owl:DatatypeProperty ; rdfs:domain scd:HostedSpecification ; rdfs:range xsd:string ; rdfs:label "api" .
+scd:FulfillmentMode a owl:Class ; rdfs:label "Fulfillment mode" ; rdfs:comment "Mode a pattern supports, such as deliver, modify, cancel, suspend or resume." ;
+  scd:layer "orchestration" ; skos:altLabel "Fulfillment Mode" ;
+  scd:nativeType ".fulfillmentMode" .
+scd:fulfillmentModeName a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentMode ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:fulfillmentModeDisplayName a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentMode ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:fulfillmentModeDescription a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentMode ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:CompositeView a owl:Class ; rdfs:label "Composite cartridge view" ; rdfs:comment "Groups execution entities of a downstream cartridge for the composite solution." ;
+  scd:layer "orchestration" ; skos:altLabel "Composite View", "Composite Cartridge View" ;
+  scd:nativeType ".compositeCartridgeView" .
+scd:compositeViewName a owl:DatatypeProperty ; rdfs:domain scd:CompositeView ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:compositeViewDisplayName a owl:DatatypeProperty ; rdfs:domain scd:CompositeView ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:compositeViewDescription a owl:DatatypeProperty ; rdfs:domain scd:CompositeView ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:RecognitionRule a owl:Class ; rdfs:label "Recognition rule" ; rdfs:comment "Determines how an incoming message becomes an OSM order." ;
+  scd:layer "runtime" ; skos:altLabel "Recognition Rule", "Order Recognition Rule" ;
+  scd:nativeType ".orderRecognitionRule" .
+scd:recognitionRuleName a owl:DatatypeProperty ; rdfs:domain scd:RecognitionRule ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:recognitionRuleDisplayName a owl:DatatypeProperty ; rdfs:domain scd:RecognitionRule ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:recognitionRuleDescription a owl:DatatypeProperty ; rdfs:domain scd:RecognitionRule ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:Xquery a owl:Class ; rdfs:label "XQuery" ; rdfs:comment "Transformation or handler resource that builds requests and processes responses or events." ;
+  scd:layer "runtime" ; skos:altLabel "XQuery", "XQuery Resource" ;
+  scd:nativeType ".xquery" .
+scd:xqueryName a owl:DatatypeProperty ; rdfs:domain scd:Xquery ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:xqueryDisplayName a owl:DatatypeProperty ; rdfs:domain scd:Xquery ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:xqueryDescription a owl:DatatypeProperty ; rdfs:domain scd:Xquery ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:EventHandler a owl:Class ; rdfs:label "Event handler" ; rdfs:comment "Receives state or attribute updates from a downstream system." ;
+  scd:layer "runtime" ; skos:altLabel "Event Handler", "Response Handler" .
+scd:eventHandlerName a owl:DatatypeProperty ; rdfs:domain scd:EventHandler ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:eventHandlerDisplayName a owl:DatatypeProperty ; rdfs:domain scd:EventHandler ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:eventHandlerDescription a owl:DatatypeProperty ; rdfs:domain scd:EventHandler ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:DataStructure a owl:Class ; rdfs:label "Control data structure" ; rdfs:comment "Shared runtime control and mapping schema (ControlData, data structure definitions)." ;
+  scd:layer "runtime" ; skos:altLabel "ControlData", "Control Data", "Data Structure Definition" ;
+  scd:nativeType ".dataStructDef" .
+scd:dataStructureName a owl:DatatypeProperty ; rdfs:domain scd:DataStructure ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:dataStructureDisplayName a owl:DatatypeProperty ; rdfs:domain scd:DataStructure ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:dataStructureDescription a owl:DatatypeProperty ; rdfs:domain scd:DataStructure ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:IntegrationContract a owl:Class ; rdfs:label "Integration contract" ; rdfs:comment "Payload, endpoint, message, event or API contract with a downstream system." ;
+  scd:layer "runtime" ; skos:altLabel "Integration Contract", "Interface", "API Contract" ;
+  skos:relatedMatch sid:ODA .
+scd:integrationContractName a owl:DatatypeProperty ; rdfs:domain scd:IntegrationContract ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:integrationContractDisplayName a owl:DatatypeProperty ; rdfs:domain scd:IntegrationContract ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:integrationContractDescription a owl:DatatypeProperty ; rdfs:domain scd:IntegrationContract ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:ConcurrencyModel a owl:Class ; rdfs:label "Concurrency model" ; rdfs:comment "Runtime coordination of parallel automation." ;
+  scd:layer "runtime" ; skos:altLabel "Concurrency Model" .
+scd:concurrencyModelName a owl:DatatypeProperty ; rdfs:domain scd:ConcurrencyModel ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:concurrencyModelDisplayName a owl:DatatypeProperty ; rdfs:domain scd:ConcurrencyModel ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:concurrencyModelDescription a owl:DatatypeProperty ; rdfs:domain scd:ConcurrencyModel ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:FulfillmentStateMap a owl:Class ; rdfs:label "Fulfillment state map" ; rdfs:comment "Maps technical execution state to business order state." ;
+  scd:layer "lifecycle" ; skos:altLabel "Fulfillment State Map", "State Map" ;
+  skos:relatedMatch sid:ProductOrder ;
+  scd:openApi "TMF622 ProductOrder.state / productOrderItem.state" ;
+  scd:nativeType ".fulfillmentStateMap" .
+scd:fulfillmentStateMapName a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentStateMap ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:fulfillmentStateMapDisplayName a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentStateMap ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:fulfillmentStateMapDescription a owl:DatatypeProperty ; rdfs:domain scd:FulfillmentStateMap ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:StateRule a owl:Class ; rdfs:label "State composition rule" ; rdfs:comment "Order, order-item or transformed-item composition rule used by a state map." ;
+  scd:layer "lifecycle" ; skos:altLabel "Composition Rule Set", "Fulfillment State Rule" ;
+  scd:nativeType ".orderCompositionRuleSet", ".orderItemCompositionRuleSet", ".transformedCompositionRuleSet" .
+scd:stateRuleName a owl:DatatypeProperty ; rdfs:domain scd:StateRule ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:stateRuleDisplayName a owl:DatatypeProperty ; rdfs:domain scd:StateRule ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:stateRuleDescription a owl:DatatypeProperty ; rdfs:domain scd:StateRule ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:LifecyclePolicy a owl:Class ; rdfs:label "Lifecycle policy" ; rdfs:comment "Valid order-state transitions." ;
+  scd:layer "lifecycle" ; skos:altLabel "Lifecycle Policy", "Order Policy", "Order Lifecycle Policy" ;
+  skos:relatedMatch sid:ProductOrder ;
+  scd:openApi "TMF622 ProductOrder.state" ;
+  scd:nativeType ".orderPolicy" .
+scd:lifecyclePolicyName a owl:DatatypeProperty ; rdfs:domain scd:LifecyclePolicy ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:lifecyclePolicyDisplayName a owl:DatatypeProperty ; rdfs:domain scd:LifecyclePolicy ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:lifecyclePolicyDescription a owl:DatatypeProperty ; rdfs:domain scd:LifecyclePolicy ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:PonrPolicy a owl:Class ; rdfs:label "Point of no return" ; rdfs:comment "Boundary after which cancellation or amendment is limited." ;
+  scd:layer "lifecycle" ; skos:altLabel "Point of No Return", "PoNR" .
+scd:ponrPolicyName a owl:DatatypeProperty ; rdfs:domain scd:PonrPolicy ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:ponrPolicyDisplayName a owl:DatatypeProperty ; rdfs:domain scd:PonrPolicy ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:ponrPolicyDescription a owl:DatatypeProperty ; rdfs:domain scd:PonrPolicy ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:Role a owl:Class ; rdfs:label "Role" ; rdfs:comment "Operational role whose permissions authorise tasks and actions." ;
+  scd:layer "security" ; skos:altLabel "Role", "Role Permissions" ;
+  skos:relatedMatch sid:PartyRole ;
+  scd:openApi "TMF669 PartyRole" ;
+  scd:nativeType ".rolePermissions" .
+scd:roleName a owl:DatatypeProperty ; rdfs:domain scd:Role ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:roleDisplayName a owl:DatatypeProperty ; rdfs:domain scd:Role ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:roleDescription a owl:DatatypeProperty ; rdfs:domain scd:Role ; rdfs:range xsd:string ; rdfs:label "description" .
+scd:Workgroup a owl:Class ; rdfs:label "Workgroup" ; rdfs:comment "Group of users that receives roles." ;
+  scd:layer "security" ; skos:altLabel "Workgroup", "Work Group" ;
+  skos:relatedMatch sid:PartyRole ;
+  scd:openApi "TMF669 PartyRole" .
+scd:workgroupName a owl:DatatypeProperty ; rdfs:domain scd:Workgroup ; rdfs:range xsd:string ; rdfs:label "name" .
+scd:workgroupDisplayName a owl:DatatypeProperty ; rdfs:domain scd:Workgroup ; rdfs:range xsd:string ; rdfs:label "displayName" .
+scd:workgroupDescription a owl:DatatypeProperty ; rdfs:domain scd:Workgroup ; rdfs:range xsd:string ; rdfs:label "description" .
+
+scd:contains a owl:ObjectProperty ; rdfs:label "contains" ; rdfs:comment "A domain contains catalog entities." ;
+  rdfs:domain scd:Domain ; rdfs:range [ owl:unionOf ( scd:ProductSpec scd:Cfs ) ] ;
+  skos:altLabel "contains", "owns", "in domain" ;
+  skos:closeMatch sid:Category .
+scd:realizes a owl:ObjectProperty ; rdfs:label "realizes" ; rdfs:comment "A product specification is realized by a customer-facing service (Product-to-CFS mapping)." ;
+  rdfs:domain scd:ProductSpec ; rdfs:range scd:Cfs ;
+  skos:altLabel "realizes", "realises", "maps to", "decomposes to", "maps to cfs" ;
+  skos:exactMatch sid:ProductSpecRealizedAsCFSSpec .
+scd:realizedAsResource a owl:ObjectProperty ; rdfs:label "realized as resource" ; rdfs:comment "A product specification for tangible goods is realized as a resource specification." ;
+  rdfs:domain scd:ProductSpec ; rdfs:range [ owl:unionOf ( scd:ResourceLogical scd:ResourcePhysical ) ] ;
+  skos:altLabel "realized as resource", "ships as", "realised as resource" ;
+  skos:exactMatch sid:ProductSpecRealizedAs .
+scd:selectsPattern a owl:ObjectProperty ; rdfs:label "selects pattern" ; rdfs:comment "A product specification selects a fulfillment pattern; the qualifier carries the domain." ;
+  rdfs:domain scd:ProductSpec ; rdfs:range scd:FulfillmentPattern ;
+  skos:altLabel "selects pattern", "uses pattern", "uses" .
+scd:usesPattern a owl:ObjectProperty ; rdfs:label "uses pattern" ; rdfs:comment "A CFS is fulfilled through a fulfillment pattern." ;
+  rdfs:domain scd:Cfs ; rdfs:range scd:FulfillmentPattern ;
+  skos:altLabel "uses pattern", "fulfilled through", "uses" .
+scd:hasStep a owl:ObjectProperty ; rdfs:label "has function" ; rdfs:comment "A pattern orders fulfillment functions; the qualifier is the position (1..n)." ;
+  rdfs:domain scd:FulfillmentPattern ; rdfs:range scd:FulfillmentStep ;
+  skos:altLabel "step", "has step", "orders", "has function" ;
+  skos:relatedMatch sid:TaskFlowSpecification .
+scd:next a owl:ObjectProperty ; rdfs:label "then" ; rdfs:comment "Sequencing between fulfillment functions." ;
+  rdfs:domain scd:FulfillmentStep ; rdfs:range scd:FulfillmentStep ;
+  skos:altLabel "next", "then", "followed by", "precedes" .
+scd:onFailure a owl:ObjectProperty ; rdfs:label "on failure" ; rdfs:comment "Fallout or compensation route when a function fails." ;
+  rdfs:domain scd:FulfillmentStep ; rdfs:range scd:FulfillmentStep ;
+  skos:altLabel "on failure", "on error", "fallout" .
+scd:executesOn a owl:ObjectProperty ; rdfs:label "executes on" ; rdfs:comment "A fulfillment function executes on a downstream system; the qualifier may name the API (for example TMF 641)." ;
+  rdfs:domain scd:FulfillmentStep ; rdfs:range scd:System ;
+  skos:altLabel "executes on", "fulfilled by", "calls", "invokes", "integrates with" .
+scd:publishesTo a owl:ObjectProperty ; rdfs:label "publishes events to" ; rdfs:comment "A function publishes events to a system." ;
+  rdfs:domain scd:FulfillmentStep ; rdfs:range scd:System ;
+  skos:altLabel "publishes events", "publishes to", "notifies" .
+scd:fulfils a owl:ObjectProperty ; rdfs:label "fulfils" ; rdfs:comment "A fulfillment function fulfils a service." ;
+  rdfs:domain scd:FulfillmentStep ; rdfs:range [ owl:unionOf ( scd:Cfs scd:Rfs ) ] ;
+  skos:altLabel "fulfils", "fulfills" .
+scd:realizedBy a owl:ObjectProperty ; rdfs:label "realized by" ; rdfs:comment "A CFS is realized by resource-facing services." ;
+  rdfs:domain scd:Cfs ; rdfs:range scd:Rfs ;
+  skos:altLabel "realised by", "realized by", "decomposes to", "supported by" ;
+  skos:exactMatch sid:RequiresResourceFacingServiceSpec .
+scd:fulfilledBy a owl:ObjectProperty ; rdfs:label "fulfilled by" ; rdfs:comment "An RFS is fulfilled by a system such as UIM or ASAP." ;
+  rdfs:domain scd:Rfs ; rdfs:range scd:System ;
+  skos:altLabel "fulfilled by", "managed by", "activated by" .
+scd:assigns a owl:ObjectProperty ; rdfs:label "assigns" ; rdfs:comment "An RFS assigns a resource." ;
+  rdfs:domain scd:Rfs ; rdfs:range [ owl:unionOf ( scd:ResourceLogical scd:ResourcePhysical ) ] ;
+  skos:altLabel "assigns", "uses resource", "consumes" ;
+  skos:closeMatch sid:RFServiceConfiguredUsing .
+scd:configures a owl:ObjectProperty ; rdfs:label "configures" ; rdfs:comment "An RFS configures a resource." ;
+  rdfs:domain scd:Rfs ; rdfs:range [ owl:unionOf ( scd:ResourceLogical scd:ResourcePhysical ) ] ;
+  skos:altLabel "configures" ;
+  skos:closeMatch sid:RFServiceConfiguredUsing .
+scd:locatedOn a owl:ObjectProperty ; rdfs:label "located on" ; rdfs:comment "A resource sits on a network entity." ;
+  rdfs:domain [ owl:unionOf ( scd:ResourceLogical scd:ResourcePhysical ) ] ; rdfs:range scd:NetworkEntity ;
+  skos:altLabel "located on", "hosted on", "terminates on" .
+scd:managedBy a owl:ObjectProperty ; rdfs:label "managed by" ; rdfs:comment "A system manages a resource or network entity." ;
+  rdfs:domain [ owl:unionOf ( scd:ResourceLogical scd:ResourcePhysical scd:NetworkEntity ) ] ; rdfs:range scd:System ;
+  skos:altLabel "managed by", "inventoried in" .
+scd:hasAttribute a owl:ObjectProperty ; rdfs:label "has characteristic" ; rdfs:comment "An entity has a typed characteristic." ;
+  rdfs:domain [ owl:unionOf ( scd:ProductSpec scd:Cfs scd:Rfs ) ] ; rdfs:range scd:Attribute ;
+  skos:altLabel "has attribute", "has characteristic", "has" ;
+  skos:closeMatch sid:ProductSpecCharacteristic .
+scd:mapsAttribute a owl:ObjectProperty ; rdfs:label "maps to" ; rdfs:comment "A product characteristic maps to a service or technical characteristic." ;
+  rdfs:domain scd:Attribute ; rdfs:range scd:Attribute ;
+  skos:altLabel "maps to", "maps attribute" .
+scd:constrains a owl:ObjectProperty ; rdfs:label "constrains" ; rdfs:comment "A requirement constrains an item." ;
+  rdfs:domain scd:Requirement ; rdfs:range [ owl:unionOf ( scd:Requirement scd:Decision scd:Assumption scd:Domain scd:ProductSpec scd:Cfs scd:Attribute scd:FulfillmentPattern scd:FulfillmentStep scd:System scd:Rfs scd:ResourceLogical scd:ResourcePhysical scd:NetworkEntity scd:FunctionalArea scd:ProviderFunction scd:ActionType scd:RelationshipType scd:RoutingRule scd:Granularity scd:OrderType scd:OrderItemSpec scd:OrchestrationProcess scd:OrchestrationSequence scd:OrchestrationStage scd:Subprocess scd:ManualTask scd:AutomationTask scd:DecompositionRule scd:MappingRule scd:ParameterBinding scd:TransformationSequence scd:HostedSpecification scd:FulfillmentMode scd:CompositeView scd:RecognitionRule scd:Xquery scd:EventHandler scd:DataStructure scd:IntegrationContract scd:ConcurrencyModel scd:FulfillmentStateMap scd:StateRule scd:LifecyclePolicy scd:PonrPolicy scd:Role scd:Workgroup ) ] ;
+  skos:altLabel "constrains", "applies to", "requires" .
+scd:governs a owl:ObjectProperty ; rdfs:label "governs" ; rdfs:comment "A decision governs an item." ;
+  rdfs:domain scd:Decision ; rdfs:range [ owl:unionOf ( scd:Requirement scd:Decision scd:Assumption scd:Domain scd:ProductSpec scd:Cfs scd:Attribute scd:FulfillmentPattern scd:FulfillmentStep scd:System scd:Rfs scd:ResourceLogical scd:ResourcePhysical scd:NetworkEntity scd:FunctionalArea scd:ProviderFunction scd:ActionType scd:RelationshipType scd:RoutingRule scd:Granularity scd:OrderType scd:OrderItemSpec scd:OrchestrationProcess scd:OrchestrationSequence scd:OrchestrationStage scd:Subprocess scd:ManualTask scd:AutomationTask scd:DecompositionRule scd:MappingRule scd:ParameterBinding scd:TransformationSequence scd:HostedSpecification scd:FulfillmentMode scd:CompositeView scd:RecognitionRule scd:Xquery scd:EventHandler scd:DataStructure scd:IntegrationContract scd:ConcurrencyModel scd:FulfillmentStateMap scd:StateRule scd:LifecyclePolicy scd:PonrPolicy scd:Role scd:Workgroup ) ] ;
+  skos:altLabel "governs", "decides", "settles" .
+scd:resolves a owl:ObjectProperty ; rdfs:label "resolves" ; rdfs:comment "An assumption qualifies or resolves an item." ;
+  rdfs:domain scd:Assumption ; rdfs:range [ owl:unionOf ( scd:Requirement scd:Decision scd:Assumption scd:Domain scd:ProductSpec scd:Cfs scd:Attribute scd:FulfillmentPattern scd:FulfillmentStep scd:System scd:Rfs scd:ResourceLogical scd:ResourcePhysical scd:NetworkEntity scd:FunctionalArea scd:ProviderFunction scd:ActionType scd:RelationshipType scd:RoutingRule scd:Granularity scd:OrderType scd:OrderItemSpec scd:OrchestrationProcess scd:OrchestrationSequence scd:OrchestrationStage scd:Subprocess scd:ManualTask scd:AutomationTask scd:DecompositionRule scd:MappingRule scd:ParameterBinding scd:TransformationSequence scd:HostedSpecification scd:FulfillmentMode scd:CompositeView scd:RecognitionRule scd:Xquery scd:EventHandler scd:DataStructure scd:IntegrationContract scd:ConcurrencyModel scd:FulfillmentStateMap scd:StateRule scd:LifecyclePolicy scd:PonrPolicy scd:Role scd:Workgroup ) ] ;
+  skos:altLabel "resolves", "qualifies", "assumes" .
+scd:dependsOn a owl:ObjectProperty ; rdfs:label "depends on" ; rdfs:comment "Dependency between requirements, decisions and assumptions." ;
+  rdfs:domain [ owl:unionOf ( scd:Requirement scd:Decision scd:Assumption ) ] ; rdfs:range [ owl:unionOf ( scd:Requirement scd:Decision scd:Assumption ) ] ;
+  skos:altLabel "depends on", "refines" .
+scd:hasOrderItem a owl:ObjectProperty ; rdfs:label "has order item" ; rdfs:comment "An order contains order items." ;
+  rdfs:domain scd:OrderType ; rdfs:range scd:OrderItemSpec ;
+  skos:altLabel "contains", "has item", "has order item" ;
+  skos:closeMatch sid:ProductOrder .
+scd:represents a owl:ObjectProperty ; rdfs:label "represents" ; rdfs:comment "An order item represents a product specification (COM) or a service realization (SOM)." ;
+  rdfs:domain scd:OrderItemSpec ; rdfs:range [ owl:unionOf ( scd:ProductSpec scd:Cfs ) ] ;
+  skos:altLabel "represents", "is for", "specifies" ;
+  skos:closeMatch sid:ProductOrderItem .
+scd:orchestratedBy a owl:ObjectProperty ; rdfs:label "orchestrated by" ; rdfs:comment "Order items are executed through an orchestration process." ;
+  rdfs:domain [ owl:unionOf ( scd:OrderItemSpec scd:OrderType ) ] ; rdfs:range scd:OrchestrationProcess ;
+  skos:altLabel "orchestrated by", "executed through" .
+scd:decomposes a owl:ObjectProperty ; rdfs:label "decomposes" ; rdfs:comment "A decomposition rule decomposes an order item." ;
+  rdfs:domain scd:DecompositionRule ; rdfs:range scd:OrderItemSpec ;
+  skos:altLabel "decomposes", "applies to item" .
+scd:decomposesInto a owl:ObjectProperty ; rdfs:label "decomposes into" ; rdfs:comment "A decomposition rule produces components (function, system, granularity)." ;
+  rdfs:domain scd:DecompositionRule ; rdfs:range [ owl:unionOf ( scd:FulfillmentStep scd:System scd:Granularity ) ] ;
+  skos:altLabel "decomposes into", "produces", "targets" .
+scd:transforms a owl:ObjectProperty ; rdfs:label "transforms" ; rdfs:comment "A transformation sequence transforms order-item data." ;
+  rdfs:domain scd:TransformationSequence ; rdfs:range scd:OrderItemSpec ;
+  skos:altLabel "transforms" .
+scd:binds a owl:ObjectProperty ; rdfs:label "binds" ; rdfs:comment "A parameter binding binds order-item properties." ;
+  rdfs:domain scd:ParameterBinding ; rdfs:range scd:OrderItemSpec ;
+  skos:altLabel "binds" .
+scd:hasSequence a owl:ObjectProperty ; rdfs:label "has sequence" ; rdfs:comment "A process contains ordered sequences; qualifier is the position." ;
+  rdfs:domain scd:OrchestrationProcess ; rdfs:range scd:OrchestrationSequence ;
+  skos:altLabel "has sequence", "sequence" .
+scd:hasStage a owl:ObjectProperty ; rdfs:label "has stage" ; rdfs:comment "A sequence contains ordered stages; qualifier is the position." ;
+  rdfs:domain scd:OrchestrationSequence ; rdfs:range scd:OrchestrationStage ;
+  skos:altLabel "has stage", "stage" .
+scd:runsFunction a owl:ObjectProperty ; rdfs:label "runs" ; rdfs:comment "A stage runs fulfillment functions." ;
+  rdfs:domain scd:OrchestrationStage ; rdfs:range scd:FulfillmentStep ;
+  skos:altLabel "runs", "runs function", "invokes function" .
+scd:executedByProcess a owl:ObjectProperty ; rdfs:label "executed by" ; rdfs:comment "A fulfillment function is realized by a subprocess." ;
+  rdfs:domain scd:FulfillmentStep ; rdfs:range scd:Subprocess ;
+  skos:altLabel "executed by", "realized by process", "implemented by" .
+scd:hasTask a owl:ObjectProperty ; rdfs:label "has task" ; rdfs:comment "A subprocess contains ordered tasks; qualifier is the position." ;
+  rdfs:domain scd:Subprocess ; rdfs:range [ owl:unionOf ( scd:ManualTask scd:AutomationTask ) ] ;
+  skos:altLabel "has task", "task" .
+scd:invokes a owl:ObjectProperty ; rdfs:label "invokes" ; rdfs:comment "A task invokes a downstream system." ;
+  rdfs:domain [ owl:unionOf ( scd:ManualTask scd:AutomationTask ) ] ; rdfs:range scd:System ;
+  skos:altLabel "invokes", "calls", "sends to" .
+scd:usesXquery a owl:ObjectProperty ; rdfs:label "uses" ; rdfs:comment "An entity uses an XQuery resource." ;
+  rdfs:domain [ owl:unionOf ( scd:ManualTask scd:AutomationTask scd:RecognitionRule scd:EventHandler ) ] ; rdfs:range scd:Xquery ;
+  skos:altLabel "uses xquery", "uses" .
+scd:updatesState a owl:ObjectProperty ; rdfs:label "updates" ; rdfs:comment "A task or handler updates a fulfillment state map." ;
+  rdfs:domain [ owl:unionOf ( scd:ManualTask scd:AutomationTask scd:EventHandler ) ] ; rdfs:range scd:FulfillmentStateMap ;
+  skos:altLabel "updates state", "updates" .
+scd:permits a owl:ObjectProperty ; rdfs:label "permits" ; rdfs:comment "A role is permitted to work a task (role permission)." ;
+  rdfs:domain scd:Role ; rdfs:range [ owl:unionOf ( scd:ManualTask scd:AutomationTask ) ] ;
+  skos:altLabel "permits", "can work", "authorises" ;
+  skos:relatedMatch sid:PartyRole .
+scd:memberOf a owl:ObjectProperty ; rdfs:label "member of" ; rdfs:comment "A role is granted to a workgroup." ;
+  rdfs:domain scd:Role ; rdfs:range scd:Workgroup ;
+  skos:altLabel "member of", "granted to" .
+scd:recognizes a owl:ObjectProperty ; rdfs:label "recognizes" ; rdfs:comment "A recognition rule selects the order type for an incoming message." ;
+  rdfs:domain scd:RecognitionRule ; rdfs:range scd:OrderType ;
+  skos:altLabel "recognizes", "creates order" .
+scd:exposes a owl:ObjectProperty ; rdfs:label "exposes" ; rdfs:comment "A hosted specification exposes an order through an API." ;
+  rdfs:domain scd:HostedSpecification ; rdfs:range scd:OrderType ;
+  skos:altLabel "exposes", "hosts" .
+scd:handlesEventsFrom a owl:ObjectProperty ; rdfs:label "handles events from" ; rdfs:comment "An event handler receives updates from a system." ;
+  rdfs:domain scd:EventHandler ; rdfs:range scd:System ;
+  skos:altLabel "handles events from", "listens to" .
+scd:implementsContract a owl:ObjectProperty ; rdfs:label "implements" ; rdfs:comment "An XQuery implements part of an integration contract." ;
+  rdfs:domain scd:Xquery ; rdfs:range scd:IntegrationContract ;
+  skos:altLabel "implements" .
+scd:contractWith a owl:ObjectProperty ; rdfs:label "contract with" ; rdfs:comment "An integration contract governs the interaction with a system." ;
+  rdfs:domain scd:IntegrationContract ; rdfs:range scd:System ;
+  skos:altLabel "contract with", "interface to" .
+scd:constrainsConcurrency a owl:ObjectProperty ; rdfs:label "constrains" ; rdfs:comment "A concurrency model constrains parallel automation." ;
+  rdfs:domain scd:ConcurrencyModel ; rdfs:range scd:AutomationTask ;
+  skos:altLabel "constrains concurrency of" .
+scd:hasStateRule a owl:ObjectProperty ; rdfs:label "has rule" ; rdfs:comment "A state map uses composition rules." ;
+  rdfs:domain scd:FulfillmentStateMap ; rdfs:range scd:StateRule ;
+  skos:altLabel "has rule", "uses rule" .
+scd:governsOrder a owl:ObjectProperty ; rdfs:label "governs" ; rdfs:comment "A lifecycle policy governs an order's state transitions." ;
+  rdfs:domain scd:LifecyclePolicy ; rdfs:range scd:OrderType ;
+  skos:altLabel "governs order", "governs" .
+scd:limits a owl:ObjectProperty ; rdfs:label "limits" ; rdfs:comment "A point of no return limits amendment and cancellation." ;
+  rdfs:domain scd:PonrPolicy ; rdfs:range [ owl:unionOf ( scd:OrderType scd:OrderItemSpec ) ] ;
+  skos:altLabel "limits", "applies to" .
+scd:afterFunction a owl:ObjectProperty ; rdfs:label "after" ; rdfs:comment "The point of no return is reached after this function." ;
+  rdfs:domain scd:PonrPolicy ; rdfs:range scd:FulfillmentStep ;
+  skos:altLabel "after", "reached after" .
+scd:classifies a owl:ObjectProperty ; rdfs:label "classifies" ; rdfs:comment "A functional area groups provider functions." ;
+  rdfs:domain scd:FunctionalArea ; rdfs:range scd:ProviderFunction ;
+  skos:altLabel "classifies", "contains" .
+scd:realizesFunction a owl:ObjectProperty ; rdfs:label "realizes" ; rdfs:comment "A provider function resolves to an OSM fulfillment function." ;
+  rdfs:domain scd:ProviderFunction ; rdfs:range scd:FulfillmentStep ;
+  skos:altLabel "realizes function", "resolves to" .
+scd:qualifiedBy a owl:ObjectProperty ; rdfs:label "qualified by" ; rdfs:comment "A provider function is qualified by action types." ;
+  rdfs:domain scd:ProviderFunction ; rdfs:range scd:ActionType ;
+  skos:altLabel "qualified by", "for action" .
+scd:realizedThrough a owl:ObjectProperty ; rdfs:label "realized through" ; rdfs:comment "A CFS (or product) is realized through a provider function." ;
+  rdfs:domain [ owl:unionOf ( scd:Cfs scd:ProductSpec ) ] ; rdfs:range scd:ProviderFunction ;
+  skos:altLabel "realized through", "realised through" .
+scd:mapsEntity a owl:ObjectProperty ; rdfs:label "maps" ; rdfs:comment "A mapping rule maps product and service entities." ;
+  rdfs:domain scd:MappingRule ; rdfs:range [ owl:unionOf ( scd:ProductSpec scd:Cfs ) ] ;
+  skos:altLabel "maps", "maps entity" .
+scd:usesRelationship a owl:ObjectProperty ; rdfs:label "uses" ; rdfs:comment "A mapping rule names its relationship type." ;
+  rdfs:domain scd:MappingRule ; rdfs:range scd:RelationshipType ;
+  skos:altLabel "uses relationship", "relationship" .
+scd:selectsRoute a owl:ObjectProperty ; rdfs:label "selects" ; rdfs:comment "A routing rule selects a pattern, system, function or granularity." ;
+  rdfs:domain scd:RoutingRule ; rdfs:range [ owl:unionOf ( scd:FulfillmentPattern scd:System scd:FulfillmentStep scd:Granularity ) ] ;
+  skos:altLabel "selects", "routes to" .
+scd:appliesTo a owl:ObjectProperty ; rdfs:label "applies to" ; rdfs:comment "What a routing rule applies to." ;
+  rdfs:domain scd:RoutingRule ; rdfs:range [ owl:unionOf ( scd:ProductSpec scd:Cfs scd:OrderItemSpec ) ] ;
+  skos:altLabel "applies to", "for" .
+scd:scopes a owl:ObjectProperty ; rdfs:label "scopes" ; rdfs:comment "A granularity scopes a function or order item." ;
+  rdfs:domain scd:Granularity ; rdfs:range [ owl:unionOf ( scd:FulfillmentStep scd:OrderItemSpec ) ] ;
+  skos:altLabel "scopes" .
+scd:carriedBy a owl:ObjectProperty ; rdfs:label "carried by" ; rdfs:comment "Control data carried by an order or order item." ;
+  rdfs:domain scd:DataStructure ; rdfs:range [ owl:unionOf ( scd:OrderType scd:OrderItemSpec ) ] ;
+  skos:altLabel "carried by", "used by" .
+scd:supportsMode a owl:ObjectProperty ; rdfs:label "supports" ; rdfs:comment "A fulfillment pattern supports a fulfillment mode." ;
+  rdfs:domain scd:FulfillmentPattern ; rdfs:range scd:FulfillmentMode ;
+  skos:altLabel "supports", "supports mode", "supported fulfillment mode" .
+scd:groups a owl:ObjectProperty ; rdfs:label "groups" ; rdfs:comment "A composite view groups a cartridge's execution entities." ;
+  rdfs:domain scd:CompositeView ; rdfs:range [ owl:unionOf ( scd:FulfillmentStep scd:System scd:Subprocess scd:ManualTask scd:AutomationTask ) ] ;
+  skos:altLabel "groups", "includes" .

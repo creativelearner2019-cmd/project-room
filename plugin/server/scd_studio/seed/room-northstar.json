@@ -1,0 +1,1407 @@
+{
+  "schemaVersion": "0.1.0",
+  "room": {
+    "id": "room-northstar",
+    "name": "Northstar Systems",
+    "owner": "Maya Devlin",
+    "status": "needs_review",
+    "updated": "2026-11-10T10:30:00",
+    "scope": [
+      "OSM COM",
+      "UIM"
+    ],
+    "purpose": "Prepare the OSM cartridge engineering handoff for Northstar Systems from the source context and confirmed interpretations.",
+    "description": "Prepare the OSM cartridge engineering handoff for Northstar Systems.",
+    "lifecycle": "Active",
+    "participants": [
+      "Maya Devlin",
+      "Lena Fischer",
+      "Arjun Rao"
+    ],
+    "jiraRefs": [
+      "SCD-104",
+      "SCD-108"
+    ],
+    "release": "2026.12",
+    "workspaceBaseline": ""
+  },
+  "user": {
+    "id": "u-maya",
+    "name": "Maya Devlin",
+    "initials": "MD",
+    "roles": [
+      "reviewer",
+      "approver"
+    ]
+  },
+  "people": [
+    {
+      "id": "u-maya",
+      "name": "Maya Devlin",
+      "roles": [
+        "reviewer",
+        "approver"
+      ]
+    },
+    {
+      "id": "u-lena",
+      "name": "Lena Fischer",
+      "roles": [
+        "technical_lead",
+        "reviewer"
+      ]
+    },
+    {
+      "id": "u-arjun",
+      "name": "Arjun Rao",
+      "roles": [
+        "release_authority"
+      ]
+    }
+  ],
+  "portfolio": [
+    {
+      "id": "room-northstar",
+      "name": "Northstar Systems",
+      "status": "needs_review",
+      "updated": "2026-11-10"
+    },
+    {
+      "id": "room-untitled",
+      "name": "Untitled project",
+      "status": "capturing",
+      "updated": "2026-11-10"
+    },
+    {
+      "id": "room-harbor",
+      "name": "Harbor Fibre",
+      "status": "agent_reviewing",
+      "updated": "2026-11-10"
+    },
+    {
+      "id": "room-eastgate",
+      "name": "Eastgate Mobile",
+      "status": "confirm_interpretation",
+      "updated": "2026-11-09"
+    },
+    {
+      "id": "room-lumen",
+      "name": "Lumen Enterprise VPN",
+      "status": "agent_planning",
+      "updated": "2026-11-09"
+    },
+    {
+      "id": "room-cobalt",
+      "name": "Cobalt SD-WAN",
+      "status": "awaiting_approval",
+      "updated": "2026-11-08"
+    },
+    {
+      "id": "room-delta",
+      "name": "Delta Broadband",
+      "status": "executing",
+      "updated": "2026-11-08"
+    },
+    {
+      "id": "room-summit",
+      "name": "Summit Voice",
+      "status": "completed",
+      "updated": "2026-11-07"
+    },
+    {
+      "id": "room-pioneer",
+      "name": "Pioneer IoT",
+      "status": "needs_review",
+      "updated": "2026-11-06"
+    },
+    {
+      "id": "room-vista",
+      "name": "Vista Ethernet",
+      "status": "needs_review",
+      "updated": "2026-11-05"
+    },
+    {
+      "id": "room-orion",
+      "name": "Orion Wholesale",
+      "status": "confirm_interpretation",
+      "updated": "2026-11-04"
+    },
+    {
+      "id": "room-meridian",
+      "name": "Meridian Cloud Connect",
+      "status": "capturing",
+      "updated": "2026-11-03"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "connectivity-architecture.md",
+      "type": "Markdown",
+      "origin": "Uploaded by Maya Devlin",
+      "version": "r1",
+      "received": "2026-11-10",
+      "checksum": "sha256:3f9c\u2026a41e",
+      "classification": "Internal",
+      "status": "reviewed",
+      "sections": [
+        {
+          "loc": "\u00a72 Service fulfillment flow",
+          "text": "Orders flow through access provisioning, router configuration and service activation. The service activates when access is ready."
+        },
+        {
+          "loc": "\u00a73 Router ownership",
+          "text": "Router configuration applies to every order. Router ownership may be provider-managed or customer-managed."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "connectivity-service-specification.md",
+      "type": "Markdown",
+      "origin": "Uploaded by Maya Devlin",
+      "version": "r1",
+      "received": "2026-11-10",
+      "checksum": "sha256:b72d\u202609c3",
+      "classification": "Internal",
+      "status": "reviewed",
+      "sections": [
+        {
+          "loc": "\u00a71 Product",
+          "text": "Business Connectivity is offered as a single product realised by one customer-facing connectivity service."
+        },
+        {
+          "loc": "\u00a73 Resources",
+          "text": "Each order is assigned an access line with a VLAN and an IP block, and terminates on an access port of the aggregation PE router."
+        },
+        {
+          "loc": "\u00a74 Activation requirements",
+          "text": "Activation must not start until access provisioning has completed and the access is ready."
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "PS1",
+      "type": "product_spec",
+      "label": "Business Connectivity",
+      "status": "approved",
+      "ev": [
+        "S2#\u00a71 Product"
+      ],
+      "rationale": "Named as the single product in the specification.",
+      "confidence": 0.97,
+      "props": {
+        "name": "BusinessConnectivityPS"
+      }
+    },
+    {
+      "id": "DOM1",
+      "type": "domain",
+      "label": "Business Connectivity",
+      "status": "approved",
+      "ev": [
+        "S2#\u00a71 Product"
+      ],
+      "rationale": "Product family named in the service specification.",
+      "confidence": 0.9,
+      "props": {
+        "name": "BusinessConnectivity"
+      }
+    },
+    {
+      "id": "FP1",
+      "type": "fulfillment_pattern",
+      "label": "Business connectivity provisioning",
+      "status": "approved",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Executable pattern for the order flow in the architecture.",
+      "confidence": 0.85,
+      "props": {
+        "name": "BusinessConnectivityProvisioning"
+      }
+    },
+    {
+      "id": "CFS1",
+      "type": "cfs",
+      "label": "Connectivity Service",
+      "status": "approved",
+      "ev": [
+        "S2#\u00a71 Product"
+      ],
+      "rationale": "One customer-facing service realises the product.",
+      "confidence": 0.95,
+      "props": {
+        "name": "ConnectivityCFS"
+      }
+    },
+    {
+      "id": "RFS1",
+      "type": "rfs",
+      "label": "Access RFS",
+      "status": "approved",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Access provisioning is a distinct technical step.",
+      "confidence": 0.92,
+      "props": {}
+    },
+    {
+      "id": "RFS2",
+      "type": "rfs",
+      "label": "Router Configuration RFS",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow",
+        "S1#\u00a73 Router ownership"
+      ],
+      "rationale": "Router configuration is a distinct step, but ownership is unresolved.",
+      "confidence": 0.78,
+      "props": {}
+    },
+    {
+      "id": "RL1",
+      "type": "resource_logical",
+      "label": "Access line (VLAN + IP block)",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a73 Resources"
+      ],
+      "rationale": "Specification assigns a VLAN and IP block per order.",
+      "confidence": 0.88,
+      "props": {}
+    },
+    {
+      "id": "RP2",
+      "type": "resource_physical",
+      "label": "Access port",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a73 Resources"
+      ],
+      "rationale": "Orders terminate on an access port.",
+      "confidence": 0.86,
+      "props": {}
+    },
+    {
+      "id": "RP1",
+      "type": "resource_physical",
+      "label": "CPE router",
+      "status": "incomplete",
+      "ev": [
+        "S1#\u00a73 Router ownership"
+      ],
+      "rationale": "Router is referenced but model, ownership and inventory source are not specified.",
+      "confidence": 0.55,
+      "props": {}
+    },
+    {
+      "id": "NE1",
+      "type": "network_entity",
+      "label": "Aggregation PE router",
+      "status": "inferred",
+      "ev": [
+        "S2#\u00a73 Resources"
+      ],
+      "rationale": "Inferred from 'aggregation PE router'; no inventory reference given.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "SYS1",
+      "type": "system",
+      "label": "UIM inventory",
+      "status": "inferred",
+      "ev": [],
+      "rationale": "Resource assignment implies an inventory system; not named in sources.",
+      "confidence": 0.6,
+      "props": {}
+    },
+    {
+      "id": "SYS2",
+      "type": "system",
+      "label": "Router activation (ASAP)",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Router configuration requires an activation system.",
+      "confidence": 0.72,
+      "props": {}
+    },
+    {
+      "id": "REQ1",
+      "type": "requirement",
+      "label": "Provision access before router configuration",
+      "status": "approved",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Stated order of the flow.",
+      "confidence": 0.93,
+      "props": {}
+    },
+    {
+      "id": "REQ2",
+      "type": "requirement",
+      "label": "Activate only when access is ready",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a74 Activation requirements"
+      ],
+      "rationale": "Activation prerequisite in the specification.",
+      "confidence": 0.9,
+      "props": {}
+    },
+    {
+      "id": "REQ3",
+      "type": "requirement",
+      "label": "Router configuration applies to every order",
+      "status": "conflict",
+      "ev": [
+        "S1#\u00a73 Router ownership"
+      ],
+      "rationale": "Conflicts with customer-managed routers mentioned in the same section.",
+      "confidence": 0.65,
+      "props": {}
+    },
+    {
+      "id": "DEC1",
+      "type": "decision",
+      "label": "Architecture governs flow; specification governs activation",
+      "status": "approved",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow",
+        "S2#\u00a74 Activation requirements"
+      ],
+      "rationale": "Answer recorded by Maya Devlin to the orchestration question.",
+      "confidence": 1,
+      "props": {}
+    },
+    {
+      "id": "ASM1",
+      "type": "assumption",
+      "label": "Customer-managed routers skip configuration",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a73 Router ownership"
+      ],
+      "rationale": "Proposed resolution of the router ownership conflict.",
+      "confidence": 0.74,
+      "props": {}
+    },
+    {
+      "id": "F1",
+      "type": "fulfillment_step",
+      "label": "Order intake",
+      "status": "approved",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "stage": "intake",
+      "props": {}
+    },
+    {
+      "id": "F2",
+      "type": "fulfillment_step",
+      "label": "Order validation",
+      "status": "inferred",
+      "ev": [],
+      "stage": "validation",
+      "rationale": "Standard OSM COM stage; not described in sources.",
+      "props": {}
+    },
+    {
+      "id": "F3",
+      "type": "fulfillment_step",
+      "label": "Decompose to CFS / RFS",
+      "status": "approved",
+      "ev": [
+        "S2#\u00a71 Product"
+      ],
+      "stage": "decomposition",
+      "props": {}
+    },
+    {
+      "id": "F4",
+      "type": "fulfillment_step",
+      "label": "Provision access",
+      "status": "approved",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "stage": "orchestration",
+      "props": {}
+    },
+    {
+      "id": "F5",
+      "type": "fulfillment_step",
+      "label": "Configure router",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "stage": "orchestration",
+      "props": {}
+    },
+    {
+      "id": "F6",
+      "type": "fulfillment_step",
+      "label": "Activation prerequisite check",
+      "status": "incomplete",
+      "ev": [
+        "S2#\u00a74 Activation requirements"
+      ],
+      "stage": "activation",
+      "rationale": "'Access ready' has no precise completion condition.",
+      "props": {}
+    },
+    {
+      "id": "F7",
+      "type": "fulfillment_step",
+      "label": "Activate service",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a74 Activation requirements"
+      ],
+      "stage": "activation",
+      "props": {}
+    },
+    {
+      "id": "F8",
+      "type": "fulfillment_step",
+      "label": "Complete order",
+      "status": "inferred",
+      "ev": [],
+      "stage": "completion",
+      "rationale": "Standard completion; not described in sources.",
+      "props": {}
+    },
+    {
+      "id": "FX",
+      "type": "fulfillment_step",
+      "label": "Activation failure handling",
+      "status": "incomplete",
+      "ev": [],
+      "stage": "exception",
+      "rationale": "Failure behaviour is not specified in any source.",
+      "props": {}
+    },
+    {
+      "id": "AT1",
+      "type": "attribute",
+      "label": "Access bandwidth",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a71 Product"
+      ],
+      "rationale": "Commercial bandwidth chosen on the product.",
+      "confidence": 0.7,
+      "props": {
+        "dataType": "Number"
+      }
+    },
+    {
+      "id": "AT2",
+      "type": "attribute",
+      "label": "Service bandwidth",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a73 Resources"
+      ],
+      "rationale": "Bandwidth realised on the access line.",
+      "confidence": 0.65,
+      "props": {
+        "dataType": "Number"
+      }
+    },
+    {
+      "id": "ORD1",
+      "type": "order_type",
+      "label": "Business connectivity order",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Product order that carries the connectivity product.",
+      "confidence": 0.7,
+      "props": {
+        "scope": "COM"
+      }
+    },
+    {
+      "id": "OI1",
+      "type": "order_item_spec",
+      "label": "Business connectivity order item",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "One order item per connectivity product.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "OP1",
+      "type": "orchestration_process",
+      "label": "Business connectivity orchestration",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Process that orders provisioning before activation.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "OS1",
+      "type": "orchestration_sequence",
+      "label": "Fulfillment sequence",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Provisioning stage, then activation stage.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "ST1",
+      "type": "orchestration_stage",
+      "label": "Provision stage",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Runs access provisioning and router configuration.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "ST2",
+      "type": "orchestration_stage",
+      "label": "Activate stage",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a74 Activation requirements"
+      ],
+      "rationale": "Runs activation once access is ready.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "SP1",
+      "type": "subprocess",
+      "label": "Provision access subprocess",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Executes the provision-access function.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "TK1",
+      "type": "automation_task",
+      "label": "Send access request",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Calls UIM to assign the access line.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "TK2",
+      "type": "manual_task",
+      "label": "Confirm access readiness",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a74 Activation requirements"
+      ],
+      "rationale": "Operator confirms access is ready when the automatic check is unavailable.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "XQ1",
+      "type": "xquery",
+      "label": "Access request",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Builds the UIM assignment request.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "RO1",
+      "type": "role",
+      "label": "Provisioning operator",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a74 Activation requirements"
+      ],
+      "rationale": "Works the readiness confirmation task.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "DR1",
+      "type": "decomposition_rule",
+      "label": "Decompose to provisioning",
+      "status": "proposed",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow"
+      ],
+      "rationale": "Sends the order item to provisioning and router configuration.",
+      "confidence": 0.7,
+      "props": {}
+    },
+    {
+      "id": "PN1",
+      "type": "ponr_policy",
+      "label": "No cancellation after activation",
+      "status": "proposed",
+      "ev": [
+        "S2#\u00a74 Activation requirements"
+      ],
+      "rationale": "Cancellation is limited once activation has run.",
+      "confidence": 0.7,
+      "props": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "PS1",
+      "to": "CFS1",
+      "type": "decomposes to",
+      "status": "approved"
+    },
+    {
+      "from": "CFS1",
+      "to": "RFS1",
+      "type": "realised by",
+      "status": "approved"
+    },
+    {
+      "from": "CFS1",
+      "to": "RFS2",
+      "type": "realised by",
+      "status": "proposed"
+    },
+    {
+      "from": "RFS1",
+      "to": "RL1",
+      "type": "assigns",
+      "status": "proposed"
+    },
+    {
+      "from": "RFS1",
+      "to": "RP2",
+      "type": "assigns",
+      "status": "proposed"
+    },
+    {
+      "from": "RFS2",
+      "to": "RP1",
+      "type": "configures",
+      "status": "incomplete"
+    },
+    {
+      "from": "RP2",
+      "to": "NE1",
+      "type": "located on",
+      "status": "inferred"
+    },
+    {
+      "from": "RFS1",
+      "to": "SYS1",
+      "type": "fulfilled by",
+      "status": "inferred"
+    },
+    {
+      "from": "RFS2",
+      "to": "SYS2",
+      "type": "fulfilled by",
+      "status": "proposed"
+    },
+    {
+      "from": "REQ1",
+      "to": "F4",
+      "type": "constrains",
+      "status": "approved"
+    },
+    {
+      "from": "REQ1",
+      "to": "F5",
+      "type": "constrains",
+      "status": "approved"
+    },
+    {
+      "from": "REQ2",
+      "to": "F6",
+      "type": "constrains",
+      "status": "proposed"
+    },
+    {
+      "from": "REQ3",
+      "to": "RFS2",
+      "type": "constrains",
+      "status": "conflict"
+    },
+    {
+      "from": "ASM1",
+      "to": "REQ3",
+      "type": "resolves",
+      "status": "proposed"
+    },
+    {
+      "from": "DEC1",
+      "to": "REQ1",
+      "type": "governs",
+      "status": "approved"
+    },
+    {
+      "from": "DEC1",
+      "to": "REQ2",
+      "type": "governs",
+      "status": "approved"
+    },
+    {
+      "from": "F1",
+      "to": "F2",
+      "type": "next",
+      "status": "inferred"
+    },
+    {
+      "from": "F2",
+      "to": "F3",
+      "type": "next",
+      "status": "inferred"
+    },
+    {
+      "from": "F3",
+      "to": "F4",
+      "type": "next",
+      "status": "approved"
+    },
+    {
+      "from": "F4",
+      "to": "F5",
+      "type": "next",
+      "status": "approved"
+    },
+    {
+      "from": "F5",
+      "to": "F6",
+      "type": "next",
+      "status": "proposed"
+    },
+    {
+      "from": "F6",
+      "to": "F7",
+      "type": "next",
+      "status": "incomplete"
+    },
+    {
+      "from": "F7",
+      "to": "F8",
+      "type": "next",
+      "status": "proposed"
+    },
+    {
+      "from": "F6",
+      "to": "FX",
+      "type": "on failure",
+      "status": "incomplete"
+    },
+    {
+      "from": "F4",
+      "to": "RFS1",
+      "type": "fulfils",
+      "status": "approved"
+    },
+    {
+      "from": "F5",
+      "to": "RFS2",
+      "type": "fulfils",
+      "status": "proposed"
+    },
+    {
+      "from": "DOM1",
+      "to": "PS1",
+      "type": "contains",
+      "status": "approved"
+    },
+    {
+      "from": "DOM1",
+      "to": "CFS1",
+      "type": "contains",
+      "status": "approved"
+    },
+    {
+      "from": "PS1",
+      "to": "FP1",
+      "type": "selects pattern",
+      "status": "approved"
+    },
+    {
+      "from": "FP1",
+      "to": "F1",
+      "type": "step 1",
+      "status": "approved"
+    },
+    {
+      "from": "FP1",
+      "to": "F3",
+      "type": "step 2",
+      "status": "approved"
+    },
+    {
+      "from": "FP1",
+      "to": "F4",
+      "type": "step 3",
+      "status": "approved"
+    },
+    {
+      "from": "FP1",
+      "to": "F5",
+      "type": "step 4",
+      "status": "proposed"
+    },
+    {
+      "from": "FP1",
+      "to": "F7",
+      "type": "step 5",
+      "status": "proposed"
+    },
+    {
+      "from": "FP1",
+      "to": "F8",
+      "type": "step 6",
+      "status": "proposed"
+    },
+    {
+      "from": "PS1",
+      "to": "AT1",
+      "type": "has characteristic",
+      "status": "proposed"
+    },
+    {
+      "from": "CFS1",
+      "to": "AT2",
+      "type": "has characteristic",
+      "status": "proposed"
+    },
+    {
+      "from": "AT1",
+      "to": "AT2",
+      "type": "maps to",
+      "status": "proposed"
+    },
+    {
+      "from": "ORD1",
+      "to": "OI1",
+      "type": "has order item",
+      "status": "proposed"
+    },
+    {
+      "from": "OI1",
+      "to": "PS1",
+      "type": "represents",
+      "status": "proposed"
+    },
+    {
+      "from": "OI1",
+      "to": "OP1",
+      "type": "orchestrated by",
+      "status": "proposed"
+    },
+    {
+      "from": "OP1",
+      "to": "OS1",
+      "type": "sequence 1",
+      "status": "proposed"
+    },
+    {
+      "from": "OS1",
+      "to": "ST1",
+      "type": "stage 1",
+      "status": "proposed"
+    },
+    {
+      "from": "OS1",
+      "to": "ST2",
+      "type": "stage 2",
+      "status": "proposed"
+    },
+    {
+      "from": "ST1",
+      "to": "F4",
+      "type": "runs",
+      "status": "proposed"
+    },
+    {
+      "from": "ST1",
+      "to": "F5",
+      "type": "runs",
+      "status": "proposed"
+    },
+    {
+      "from": "ST2",
+      "to": "F7",
+      "type": "runs",
+      "status": "proposed"
+    },
+    {
+      "from": "F4",
+      "to": "SP1",
+      "type": "executed by",
+      "status": "proposed"
+    },
+    {
+      "from": "SP1",
+      "to": "TK1",
+      "type": "task 1",
+      "status": "proposed"
+    },
+    {
+      "from": "SP1",
+      "to": "TK2",
+      "type": "task 2",
+      "status": "proposed"
+    },
+    {
+      "from": "TK1",
+      "to": "SYS1",
+      "type": "invokes",
+      "status": "proposed"
+    },
+    {
+      "from": "TK1",
+      "to": "XQ1",
+      "type": "uses xquery",
+      "status": "proposed"
+    },
+    {
+      "from": "RO1",
+      "to": "TK2",
+      "type": "permits",
+      "status": "proposed"
+    },
+    {
+      "from": "DR1",
+      "to": "OI1",
+      "type": "decomposes",
+      "status": "proposed"
+    },
+    {
+      "from": "DR1",
+      "to": "F4",
+      "type": "decomposes into",
+      "status": "proposed"
+    },
+    {
+      "from": "DR1",
+      "to": "F5",
+      "type": "decomposes into",
+      "status": "proposed"
+    },
+    {
+      "from": "PN1",
+      "to": "OI1",
+      "type": "limits",
+      "status": "proposed"
+    },
+    {
+      "from": "PN1",
+      "to": "F7",
+      "type": "after",
+      "status": "proposed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FD-1",
+      "title": "Service orchestration needs a shared interpretation",
+      "category": "Ambiguity",
+      "severity": "high",
+      "explanation": "The architecture shows a logical flow; the service specification defines activation requirements. The two must agree on which governs orchestration.",
+      "owner": "Maya Devlin",
+      "due": "2026-11-12",
+      "blocks": "plan",
+      "status": "resolved",
+      "ev": [
+        "S1#\u00a72 Service fulfillment flow",
+        "S2#\u00a74 Activation requirements"
+      ],
+      "question": "Which sources should govern the orchestration interpretation?",
+      "sample": "Use the architecture for the flow and the service specification for activation requirements.",
+      "answer": "Use the architecture for the flow and the service specification for activation requirements.",
+      "affects": [
+        "DEC1",
+        "REQ1",
+        "REQ2"
+      ]
+    },
+    {
+      "id": "FD-2",
+      "title": "\"Access ready\" has no completion condition",
+      "category": "Missing mandatory information",
+      "severity": "high",
+      "explanation": "Activation waits for access to be ready, but no source says what event or check marks access as ready. OSM needs an explicit condition to release the activation task.",
+      "owner": "Lena Fischer",
+      "due": "2026-11-13",
+      "blocks": "plan",
+      "status": "open",
+      "ev": [
+        "S2#\u00a74 Activation requirements"
+      ],
+      "question": "What exact condition marks access as ready for activation?",
+      "sample": "Provisioning succeeds and the router passes a reachability check.",
+      "affects": [
+        "F6",
+        "REQ2"
+      ]
+    },
+    {
+      "id": "FD-3",
+      "title": "Router ownership conflict",
+      "category": "Conflict",
+      "severity": "high",
+      "explanation": "The architecture says router configuration applies to every order, but the same section allows customer-managed routers, which the provider cannot configure.",
+      "owner": "Maya Devlin",
+      "due": "2026-11-13",
+      "blocks": "plan",
+      "status": "open",
+      "ev": [
+        "S1#\u00a73 Router ownership"
+      ],
+      "question": "How should orders with customer-managed routers be handled?",
+      "sample": "Skip router configuration for customer-managed routers.",
+      "affects": [
+        "REQ3",
+        "ASM1",
+        "RFS2"
+      ]
+    },
+    {
+      "id": "FD-4",
+      "title": "Activation failure behaviour not specified",
+      "category": "Missing mandatory information",
+      "severity": "medium",
+      "explanation": "No source says what happens when the activation prerequisite check fails. The fulfillment pattern needs a defined exception path before handoff.",
+      "owner": "Maya Devlin",
+      "due": "2026-11-14",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [],
+      "question": "What should happen when the readiness check fails?",
+      "sample": "Keep activation pending and notify the operations queue when a readiness check fails.",
+      "affects": [
+        "FX",
+        "F6"
+      ]
+    },
+    {
+      "id": "FD-5",
+      "title": "CPE router resource mapping incomplete",
+      "category": "Incomplete mapping",
+      "severity": "medium",
+      "explanation": "The CPE router is referenced, but its model, ownership and inventory source are missing, so the Router Configuration RFS cannot be mapped to a resource specification.",
+      "owner": "Lena Fischer",
+      "due": "2026-11-15",
+      "blocks": "handoff",
+      "status": "open",
+      "ev": [
+        "S1#\u00a73 Router ownership"
+      ],
+      "question": "Which CPE router models and inventory source apply?",
+      "sample": "Provider-managed CPE from the standard catalog; inventory held in UIM.",
+      "affects": [
+        "RP1",
+        "RFS2"
+      ]
+    }
+  ],
+  "plan": {
+    "version": 1,
+    "status": "draft",
+    "approvedBy": null,
+    "approvedAt": null,
+    "goal": "Prepare the OSM cartridge engineering handoff.",
+    "tasks": [
+      {
+        "id": "T1",
+        "title": "Apply approved input adjustments",
+        "agent": "Preparation agent",
+        "capability": "scd-preparation",
+        "deps": [],
+        "blockers": [
+          "FD-2",
+          "FD-3"
+        ],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Apply the approved interpretations to the preparation inputs while retaining source traceability."
+      },
+      {
+        "id": "T2",
+        "title": "Check preparation inputs",
+        "agent": "Source review agent",
+        "capability": "scd-validate-inputs",
+        "deps": [
+          "T1"
+        ],
+        "blockers": [],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Run schema, ontology and traceability checks on the adjusted inputs."
+      },
+      {
+        "id": "T3",
+        "title": "Map service and resource model",
+        "agent": "Service modelling agent",
+        "capability": "scd-service-modelling",
+        "deps": [
+          "T1"
+        ],
+        "blockers": [
+          "FD-5"
+        ],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Map CFS and RFS to resource specifications and fulfillment patterns."
+      },
+      {
+        "id": "T4",
+        "title": "Assemble cartridge preparation package",
+        "agent": "Packaging agent",
+        "capability": "scd-package",
+        "deps": [
+          "T2",
+          "T3"
+        ],
+        "blockers": [],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Assemble the source snapshot, input review, approved plan, preparation history and report."
+      },
+      {
+        "id": "T5",
+        "title": "Build and validate spec.json",
+        "agent": "Handoff server",
+        "capability": "scd-spec-handoff",
+        "deps": [
+          "T4"
+        ],
+        "blockers": [
+          "FD-4"
+        ],
+        "package": "pending",
+        "status": "not_started",
+        "detail": "Build spec.json from the approved baseline and validate it against the cartridge generator schema."
+      }
+    ]
+  },
+  "baseline": {
+    "status": "not_approved",
+    "version": null,
+    "approvedBy": null,
+    "approvedAt": null
+  },
+  "handoff": {
+    "status": "draft",
+    "bundleId": null,
+    "checksum": null,
+    "validation": "not_run",
+    "released": false
+  },
+  "artifacts": [
+    {
+      "name": "Approved specification (spec.json)",
+      "status": "Draft",
+      "summary": "Reviewed source records; approved spec.json pending baseline approval."
+    },
+    {
+      "name": "Evidence manifest",
+      "status": "Draft",
+      "summary": "Source references for every included element."
+    },
+    {
+      "name": "Validation report",
+      "status": "Not run",
+      "summary": "Schema, cross-reference and mandatory-field checks."
+    },
+    {
+      "name": "Generation summary",
+      "status": "Draft",
+      "summary": "Scope, included and excluded items, assumptions, warnings."
+    },
+    {
+      "name": "COM workspace",
+      "status": "Not generated",
+      "summary": "Produced by the cartridge generator from the released bundle."
+    }
+  ],
+  "activity": [
+    {
+      "t": "2026-11-10T10:30:00",
+      "text": "Answers recorded. Evidence and interpretation prepared from the confirmed answers."
+    },
+    {
+      "t": "2026-11-10T10:29:00",
+      "text": "Agent review complete: 2 documents checked; 4 source questions found."
+    },
+    {
+      "t": "2026-11-10T10:28:00",
+      "text": "Captured 2 connectivity source documents."
+    }
+  ],
+  "audit": [
+    {
+      "id": "AU-1",
+      "t": "2026-11-10T10:30:00",
+      "actor": "Maya Devlin",
+      "role": "reviewer",
+      "action": "answer",
+      "target": "FD-1",
+      "from": "open",
+      "to": "resolved",
+      "rationale": "Use the architecture for the flow and the service specification for activation requirements.",
+      "hash": "genesis"
+    }
+  ],
+  "views": [],
+  "interpretations": [
+    {
+      "id": "INT-1",
+      "source": "S1",
+      "status": "awaiting_confirmation",
+      "agent": "Interpretation agent",
+      "headline": "The diagram suggests a sequence; its dependencies need clarification.",
+      "subline": "Activation readiness and failure behaviour are still unresolved.",
+      "steps": [
+        {
+          "label": "Provision access",
+          "sub": "Access network",
+          "state": "ok",
+          "id": "s1",
+          "deps": []
+        },
+        {
+          "label": "Configure router",
+          "sub": "All routers",
+          "state": "ok",
+          "id": "s2",
+          "deps": [
+            "s1"
+          ]
+        },
+        {
+          "label": "Activation prerequisites",
+          "sub": "Needs clarification",
+          "state": "warn",
+          "id": "s3",
+          "deps": [
+            "s2"
+          ]
+        },
+        {
+          "label": "Activate service",
+          "sub": "After prerequisite passes",
+          "state": "accent",
+          "id": "s4",
+          "deps": [
+            "s3"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "Work sequence",
+          "value": "Provision access, then configure the router.",
+          "state": "ok"
+        },
+        {
+          "key": "Activation prerequisite",
+          "value": "\"Access ready\" needs a precise completion condition.",
+          "state": "warn"
+        },
+        {
+          "key": "Router ownership",
+          "value": "Router configuration applies to every order.",
+          "state": "warn"
+        },
+        {
+          "key": "Exception handling",
+          "value": "Failure behaviour is not yet specified.",
+          "state": "warn"
+        }
+      ],
+      "context": "The service activates when access is ready. Router ownership may be provider-managed or customer-managed.",
+      "corrections": [],
+      "version": 1,
+      "history": []
+    },
+    {
+      "id": "INT-2",
+      "source": "S2",
+      "status": "awaiting_confirmation",
+      "agent": "Interpretation agent",
+      "version": 1,
+      "history": [],
+      "corrections": [],
+      "headline": "Activation waits for access readiness, but readiness and failure are not defined.",
+      "subline": "The specification sets the prerequisite; it does not say how readiness is checked or what happens when it fails.",
+      "steps": [
+        {
+          "id": "s1",
+          "label": "Access provisioned",
+          "sub": "Provisioning completes",
+          "state": "ok",
+          "deps": []
+        },
+        {
+          "id": "s2",
+          "label": "Readiness check",
+          "sub": "Condition undefined",
+          "state": "warn",
+          "deps": [
+            "s1"
+          ]
+        },
+        {
+          "id": "s3",
+          "label": "Activate service",
+          "sub": "Only after the check",
+          "state": "accent",
+          "deps": [
+            "s2"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "Activation prerequisite",
+          "value": "Activation must not start until access is ready.",
+          "state": "warn"
+        },
+        {
+          "key": "Exception handling",
+          "value": "No behaviour defined when the readiness check fails.",
+          "state": "warn"
+        }
+      ],
+      "context": "Activation must not start until access provisioning has completed and the access is ready."
+    }
+  ]
+}

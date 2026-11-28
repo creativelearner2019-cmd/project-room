@@ -1,0 +1,431 @@
+▦
+‹›
+◎
+☾
+MD
+Demo mode — opened outside an AI host. Actions run against a local copy of the room with the same rules; nothing is saved. Acting as
+Maya Devlin (reviewer, approver)
+Lena Fischer (technical lead, reviewer)
+Arjun Rao (release authority)
+Projects
+Project room
+Review
+Graph
+Service fulfillment
+Network & resources
+Plan
+Handoff
+Explore
+Report
+Handoff
+Cartridge preparation scope, source traceability, and engineering handoff artifacts.
+📎
+🎙
+↑
+◇
+Report not generated yet
+Pages below are built live from the room; Regenerate records a numbered version.
+Generate report
+Download report
+Download all artifacts
+Page 1 of 6 · Summary
+‹
+›
+⤓
+DRAFT — NOT APPROVED
+Summary
+Northstar Systems — Prepare the OSM cartridge engineering handoff for Northstar Systems from the source context and confirmed interpretations.
+Field Value
+Status Needs review
+Owner Maya Devlin
+Scope OSM COM, UIM
+Lifecycle Active
+Release 2026.12
+Plan v1 · draft
+Baseline Not approved
+Handoff Not released
+Items in spec / held back 10 / 31
+Workspace mode net-new
+spec.json format oracle-communications-studio-model-spec/v2
+1. Summary
+2. Source documents
+3. Interpretations
+4. Findings and decisions
+5. Execution
+6. Traceability
+◇ Draft · Not approved · Nov 10, 2026, 10:30 AM
+No bundle built yet
+DRAFT — NOT APPROVED
+The handoff is a draft until the baseline is approved.
+spec.json contains only approved items, approved links, accepted decisions and assumptions, and resolved or formally accepted gaps. Dashboard layout and unapproved notes are never exported.
+Source documents
+2
+Retained with source references
+Approved plan
+—
+Preparation scope
+Included / excluded
+10 / 31
+Net-new workspace
+Validation
+Not run
+Cartridge-generator schema
+Gates
+Captured source context
+2 source documents retained with checksums.
+Confirmed interpretations
+0 of 2 confirmed by a reviewer.
+Closed all findings
+4 open.
+Approved plan v1
+Not approved.
+Approved every task output
+0 of 5.
+Validated spec.json
+Not run.
+Ontology rules on approved content
+0 blocking.
+Approved requirement baseline
+Needs an approver.
+Released the bundle
+Needs a release authority.
+Cartridge artifacts
+Artifact Status Summary
+Approved specification (spec.json) Draft Reviewed source records; approved spec.json pending baseline approval.
+Evidence manifest Draft Source references for every included element.
+Validation report Not run Schema, cross-reference and mandatory-field checks.
+Generation summary Draft Scope, included and excluded items, assumptions, warnings.
+COM workspace Not generated Produced by the cartridge generator from the released bundle.
+Held back from spec.json: Customer-managed routers skip configuration (proposed); Access bandwidth (proposed); Service bandwidth (proposed); Decompose to provisioning (proposed); Order validation (inferred); Configure router (proposed); Activation prerequisite check (incomplete); Activate service (proposed); Complete order (inferred); Activation failure handling (incomplete); Aggregation PE router (inferred); Business connectivity order item (proposed); Business connectivity orchestration (proposed); Business connectivity order (proposed); Fulfillment sequence (proposed); No cancellation after activation (proposed); Activate only when access is ready (proposed); Router configuration applies to every order (conflict); Router Configuration RFS (proposed); Access line (VLAN + IP block) (proposed); Provisioning operator (proposed); CPE router (incomplete); Access port (proposed); Provision access subprocess (proposed); Provision stage (proposed); Activate stage (proposed); UIM inventory (inferred); Router activation (ASAP) (proposed); Send access request (proposed); Confirm access readiness (proposed); Access request (proposed).
+Approval
+Approve the complete requirement baseline.
+Completing tasks is not approval. An authorised person confirms requirements, links, gaps, plan, outputs and validation.
+Approve baseline
+Not available yet: 4 findings still open. 31 requirement or design items are not reviewed yet. Execution plan not approved. 5 task outputs not approved. spec.json validation has not passed.
+Release bundle to cartridge generator
+Not available yet: You need the release-authority role. Baseline is not approved. Validation has not passed.
+Download draft spec.json
+Write email
+spec.json preview
+Draft — not approved
+oracle-communications-studio-model-spec/v2 · the cartridge generator's input format · built deterministically from the approved graph
+{
+"schema": "oracle-communications-studio-model-spec/v2",
+"generatedAt": "DRAFT",
+"studioModel": {
+"domains": [
+{
+"name": "BusinessConnectivity",
+"displayName": "Business Connectivity"
+}
+],
+"targetSystems": [],
+"productSpecifications": [
+{
+"name": "BusinessConnectivityPS",
+"domain": "BusinessConnectivity",
+"displayName": "Business Connectivity",
+"domainDisplayName": "Business Connectivity"
+}
+],
+"productSpecAttributes": [],
+"customerFacingServices": [
+{
+"name": "ConnectivityCFS",
+"domain": "BusinessConnectivity",
+"displayName": "Connectivity Service",
+"domainDisplayName": "Business Connectivity"
+}
+],
+"cfsAttributes": [],
+"fulfillmentFunctions": [
+{
+"name": "DecomposeToCFSRFS",
+"displayName": "Decompose to CFS / RFS"
+},
+{
+"name": "OrderIntake",
+"displayName": "Order intake"
+},
+{
+"name": "ProvisionAccess",
+"displayName": "Provision access"
+}
+],
+"fulfillmentPatterns": [
+{
+"name": "BusinessConnectivityProvisioning",
+"description": "Executable pattern for the order flow in the architecture.",
+"functionSequence": [
+"OrderIntake",
+"DecomposeToCFSRFS",
+"ProvisionAccess"
+],
+"displayName": "Business connectivity provisioning",
+"functionSequenceDisplayNames": [
+"Order intake",
+"Decompose to CFS / RFS",
+"Provision access"
+]
+}
+],
+"granularityLevels": [],
+"routingRules": [],
+"functionalAreas": [],
+"providerFunctions": [],
+"actionTypes": [],
+"relationshipTypes": [],
+"productSpecFulfillmentPatternMappings": [
+{
+"domain": "BusinessConnectivity",
+"productSpecification": "BusinessConnectivityPS",
+"fulfillmentPattern": "BusinessConnectivityProvisioning",
+"functionSequence": [
+"OrderIntake",
+"DecomposeToCFSRFS",
+"ProvisionAccess"
+],
+"domainDisplayName": "Business Connectivity",
+"productSpecificationDisplayName": "Business Connectivity",
+"fulfillmentPatternDisplayName": "Business connectivity provisioning",
+"functionSequenceDisplayNames": [
+"Order intake",
+"Decompose to CFS / RFS",
+"Provision access"
+]
+}
+],
+"productSpecCfsMappings": [
+{
+"domain": "BusinessConnectivity",
+"productSpecification": "BusinessConnectivityPS",
+"customerFacingService": "ConnectivityCFS",
+"relationship": "Primary",
+"fulfillmentPattern": "BusinessConnectivityProvisioning",
+"domainDisplayName": "Business Connectivity",
+"productSpecificationDisplayName": "Business Connectivity",
+"customerFacingServiceDisplayName": "Connectivity Service",
+"fulfillmentPatternDisplayName": "Business connectivity provisioning"
+}
+],
+"productSpecAttributeCfsAttributeMappings": [],
+"orderTypes": [],
+"orderItemSpecifications": [],
+"orderComponentSpecifications": [
+{
+"name": "OrderIntake",
+"displayName": "Order intake",
+"description": "",
+"componentType": "FUNCTION"
+},
+{
+"name": "DecomposeToCFSRFS",
+"displayName": "Decompose to CFS / RFS",
+"description": "",
+"componentType": "FUNCTION"
+},
+{
+"name": "ProvisionAccess",
+"displayName": "Provision access",
+"description": "",
+"componentType": "FUNCTION"
+}
+],
+"orchestrationProcesses": [],
+"orchestrationSequences": [],
+"orchestrationStages": [],
+"manualTasks": [],
+"automationTasks": [],
+"subprocesses": [],
+"decompositionRules": [],
+"mappingRules": [],
+"parameterBindings": [],
+"transformationSequences": [],
+"hostedSpecifications": [],
+"recognitionRules": [],
+"xqueries": [],
+"eventHandlers": [],
+"controlDataStructures": [],
+"fulfillmentStateMaps": [],
+"lifecyclePolicies": [],
+"pointOfNoReturnPolicies": [],
+"roles": [],
+"workgroups": [],
+"permissions": [],
+"integrationContracts": [],
+"concurrencyModels": [],
+"targetSystemsDisplayNames": [],
+"fulfillmentFunctionsDisplayNames": [
+"Decompose to CFS / RFS",
+"Order intake",
+"Provision access"
+]
+},
+"x-scd": {
+"format": "scd-handoff/1.0",
+"ontology": "1.2.0",
+"label": "DRAFT — NOT APPROVED",
+"baseline": {
+"version": null,
+"status": "not_approved",
+"approver": null,
+"approvedAt": null
+},
+"initiative": {
+"name": "Northstar Systems",
+"purpose": "Prepare the OSM cartridge engineering handoff for Northstar Systems from the source context and confirmed interpretations.",
+"scope": [
+"OSM COM",
+"UIM"
+],
+"workspaceMode": "net-new"
+},
+"serviceModel": {
+"resourceFacingServices": [
+{
+"name": "AccessRFS",
+"displayName": "Access RFS",
+"realizes": [
+"ConnectivityCFS"
+],
+"resources": [],
+"systems": []
+}
+],
+"resources": [],
+"networkEntities": []
+},
+"requirements": [
+{
+"id": "REQ1",
+"text": "Provision access before router configuration"
+}
+],
+"decisions": [
+{
+"id": "DEC1",
+"text": "Architecture governs flow; specification governs activation"
+}
+],
+"assumptions": [],
+"acceptedFindings": [
+{
+"id": "FD-1",
+"status": "resolved",
+"resolution": "Use the architecture for the flow and the service specification for activation requirements."
+}
+],
+"traceability": [
+{
+"item": "CFS1",
+"entity": "customerFacingServices/ConnectivityCFS",
+"evidence": [
+"S2#§1 Product"
+],
+"status": "approved"
+},
+{
+"item": "DEC1",
+"entity": "decisions/ArchitectureGovernsFlowSpecificationGovernsActivation",
+"evidence": [
+"S1#§2 Service fulfillment flow",
+"S2#§4 Activation requirements"
+],
+"status": "approved"
+},
+{
+"item": "DOM1",
+"entity": "domains/BusinessConnectivity",
+"evidence": [
+"S2#§1 Product"
+],
+"status": "approved"
+},
+{
+"item": "F1",
+"entity": "fulfillmentFunctions/OrderIntake",
+"evidence": [
+"S1#§2 Service fulfillment flow"
+],
+"status": "approved"
+},
+{
+"item": "F3",
+"entity": "fulfillmentFunctions/DecomposeToCFSRFS",
+"evidence": [
+"S2#§1 Product"
+],
+"status": "approved"
+},
+{
+"item": "F4",
+"entity": "fulfillmentFunctions/ProvisionAccess",
+"evidence": [
+"S1#§2 Service fulfillment flow"
+],
+"status": "approved"
+},
+{
+"item": "FP1",
+"entity": "fulfillmentPatterns/BusinessConnectivityProvisioning",
+"evidence": [
+"S1#§2 Service fulfillment flow"
+],
+"status": "approved"
+},
+{
+"item": "PS1",
+"entity": "productSpecifications/BusinessConnectivityPS",
+"evidence": [
+"S2#§1 Product"
+],
+"status": "approved"
+},
+{
+"item": "REQ1",
+"entity": "requirements/ProvisionAccessBeforeRouterConfiguration",
+"evidence": [
+"S1#§2 Service fulfillment flow"
+],
+"status": "approved"
+},
+{
+"item": "RFS1",
+"entity": "serviceModel.resourceFacingServices/AccessRFS",
+"evidence": [
+"S1#§2 Service fulfillment flow"
+],
+"status": "approved"
+}
+]
+}
+}
+Validation
+spec.json passes every check.
+oracle-communications-studio-model-spec/v2 · fingerprint sha256:de0f7609ba976d19 · the handoff task has not run yet
+Generator schema Passed
+Cross-references Passed
+Mandatory content Passed
+Ontology rules Passed
+3 warnings
+Counts: domains 1, productSpecifications 1, customerFacingServices 1, fulfillmentPatterns 1, fulfillmentFunctions 3, productSpecCfsMappings 1, productSpecFulfillmentPatternMappings 1.
+Download validation report
+Versions
+No approved version yet.
+Every baseline approval keeps an exact copy of spec.json; compare any two, or a version with the current draft.
+Approve the baseline to record v1; later approvals can then be compared.
+Actions and communications
+⇥
+Priority actions (2)
+Specialist input required
+High Priority
+×
+4 questions remain unanswered
+"Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete
+Answer questions
+Review queue
+Low Priority
+×
+31 items to review
+Proposed, inferred and incomplete items stay out of the spec until reviewed.
+Open review queue
