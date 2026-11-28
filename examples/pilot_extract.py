@@ -4,14 +4,17 @@ Source: Consolidated_Fulfillment_Requirements_Cleaned.pdf (20 pages, text tables
 """
 import asyncio, json, os, pathlib, re, sys, tempfile
 
-REPO = pathlib.Path("/home/claude/telecom-design-studio")
+REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "plugin" / "server"))
 ROOMS = pathlib.Path(tempfile.mkdtemp())
 os.environ.update(SCD_ROOMS_DIR=str(ROOMS), SCD_USER="architect")
 os.environ.pop("SCD_ROOM", None)
 from scd_studio import server as S  # noqa: E402
 
-PDF = "/home/claude/pilot/req.pdf"
+# the pilot's source document; the sections below were read from it by the host AI
+PILOT = pathlib.Path(os.environ.get("SCD_PILOT_DIR", "/home/claude/pilot"))  # holds req.pdf, vsdx.json and vsdx_in/patterns.vsdx
+PDF = str(PILOT / "req.pdf")
+OUT = pathlib.Path(os.environ.get("SCD_PILOT_OUT", REPO / "data" / "room-pilot.json"))
 SEC = {  # loc -> short verbatim excerpt
     "p4 §2 PS to Fulfillment Pattern Mapping": "Provide visual SCD UI to create, view, edit, and publish PS-to-fulfillment-pattern mappings.",
     "p4 §2 Capability Cartridge Framework": "Create modular reusable cartridges that encapsulate fulfillment functions, systems, patterns, and decomposition granularity.",
@@ -239,14 +242,14 @@ async def main():
     await call("propose_interpretation", **interp)
     await call("propose_plan", **plan)
     # ---- second source: the Visio file. Same 14 patterns, read from shapes and connectors.
-    vs = json.loads(pathlib.Path("/home/claude/pilot/vsdx.json").read_text())
+    vs = json.loads((PILOT / "vsdx.json").read_text())
     vsec, page_of = [], {}
     for i, pg in enumerate(vs, 1):
         steps = [t["text"] for k, t in sorted(pg["shapes"].items(), key=lambda kv: float(kv[1]["x"] or 0)) if k.isdigit() and 10 <= int(k) < 30]
         loc = f"Page {i} · {pg['page']}"
         vsec.append({"loc": loc, "text": " -> ".join(steps) + (f" (connectors {', '.join(l[2] for l in pg['links'])})" if pg["links"] else " (single task)")})
         page_of[pg["page"]] = loc
-    reg = await call("register_source", path="/home/claude/pilot/vsdx_in/patterns.vsdx", title="Fulfillment_Patterns.vsdx", classification="Internal", sections=vsec)
+    reg = await call("register_source", path=str(PILOT / "vsdx_in" / "patterns.vsdx"), title="Fulfillment_Patterns.vsdx", classification="Internal", sections=vsec)
     sid = reg["sourceId"]
     name_to_fp = {v[0]: f"FP-{k}" for k, v in patterns.items()}
     name_to_fp["Shipped and Provisioned"] = "FP-SNP"
@@ -271,7 +274,7 @@ async def main():
                          {"name": "Validation report", "status": "Not run", "summary": "Schema, cross-reference and mandatory-field checks."},
                          {"name": "Generation summary", "status": "Draft", "summary": "Scope, included and excluded items, assumptions, warnings."},
                          {"name": "COM workspace", "status": "Not generated", "summary": "Produced by the cartridge generator from the released bundle."}]
-    (REPO / "data" / "room-pilot.json").write_text(json.dumps(data, indent=2))
+    OUT.write_text(json.dumps(data, indent=2))
     n = data["nodes"]; print("\nnodes", len(n), {t: sum(1 for x in n if x["type"] == t) for t in sorted({x["type"] for x in n})})
     print("edges", len(data["edges"]), "findings", len(data["findings"]), "status", room["room"]["status"], "audit", len(data["audit"]))
 
