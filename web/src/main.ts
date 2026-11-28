@@ -38,6 +38,25 @@ export const SCREENS: [string, string, (c: Ctx) => Kid][] = [
   ["home", "Projects", screenHome], ["room", "Project room", screenRoom], ["review", "Review", screenReview], ["graph", "Graph", screenGraph],
   ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["plan", "Plan", screenPlan], ["handoff", "Handoff", screenHandoff], ["explore", "Explore", screenExplore],
 ];
+/** One entry of the screen switcher or the rail. The current screen carries aria-current="page"; a screen this
+ *  page doesn't carry says where it opens, in its accessible name and tooltip, and shows ↗ (hidden from screen readers). */
+function navButton(c: Ctx, id: string, label: string, current: string, mode: "host" | "demo", o: { icon?: string; label?: string; noOn?: boolean }): El {
+  const here = id === current, away = !ON_PAGE(id);
+  const where = away ? (mode === "host" ? "opens through the assistant" : "opens in the dashboard") : "";
+  const name = where ? `${label}, ${where}` : label;
+  return h("button", { class: here && !o.noOn ? "on" : "", "aria-current": here ? "page" : undefined, "aria-label": o.icon || where ? name : undefined,
+    title: o.icon ? name : where ? name : undefined, onclick: () => c.go(id) },
+    o.icon ?? label, away && !o.icon ? h("span", { class: "away", "aria-hidden": "true" }, " ↗") : null);
+}
+/** After a screen switch, put focus on the new screen's main heading so its name is read and keyboard users start there. */
+function focusScreen() {
+  requestAnimationFrame(() => {
+    const t = document.querySelector<HTMLElement>("main h1, main h2") || document.querySelector<HTMLElement>("main");
+    if (!t) return;
+    if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+    t.focus({ preventScroll: true });
+  });
+}
 export const WIDE = new Set(["graph", "sf", "nrm", "explore"]);
 
 interface Overlay { kind: "drawer" | "sheet"; title: string; sub?: string; body: Kid; footer?: Kid }
@@ -77,7 +96,9 @@ export const App = {
           else location.href = `dashboard.html?screen=${encodeURIComponent(sc)}${p ? `&param=${encodeURIComponent(p)}` : ""}`;
           return;
         }
+        const moved = sc !== this.screen;
         this.screen = sc; this.param = p; this.overlay = null; this.render(); window.scrollTo(0, 0);
+        if (moved) focusScreen();
       },
       act: async (tool, args) => {
         try { const res = await this.be.call(tool, args); if (res.ok) { this.room = res.room; this.render(); } this.toast(res.message, !res.ok); return res.ok; }  // a refusal keeps the open form and its text
@@ -132,12 +153,13 @@ export const App = {
   paint() {
     const c = this.ctx(); const fn = (SCREENS.find(x => x[0] === this.screen) || SCREENS[1])[2];
     const r = this.room;
-    const rail = h("nav", { class: "rail", "aria-label": "Screens" },
-      h("button", { title: "Projects", onclick: () => c.go("home") }, "▦"), h("button", { title: "Project room", class: this.screen === "room" ? "on" : "", onclick: () => c.go("room") }, "‹›"),
-      h("button", { title: "Explore", class: this.screen === "explore" ? "on" : "", onclick: () => c.go("explore") }, "◎"), h("div", { class: "grow" }),
-      h("button", { title: "Theme", onclick: () => { const nt = document.documentElement.dataset.theme === "light" ? "dark" : "light"; localStorage.setItem("scd-theme", nt); applyTheme(nt); } }, "☾"),
+    const rail = h("nav", { class: "rail", "aria-label": "Shortcuts" },
+      navButton(c, "home", "Projects", this.screen, this.be.mode, { icon: "▦", noOn: true }), navButton(c, "room", "Project room", this.screen, this.be.mode, { icon: "‹›" }),
+      navButton(c, "explore", "Explore", this.screen, this.be.mode, { icon: "◎" }), h("div", { class: "grow" }),
+      h("button", { title: "Theme", "aria-label": "Switch between light and dark theme", onclick: () => { const nt = document.documentElement.dataset.theme === "light" ? "dark" : "light"; localStorage.setItem("scd-theme", nt); applyTheme(nt); } }, "☾"),
       h("div", { class: "avatar", title: r.user.name }, r.user.initials || r.user.name.split(" ").map(x => x[0]).join("")));
-    const tabs = h("div", { class: "tabs", role: "tablist" }, SCREENS.map(([id, label]) => h("button", { class: id === this.screen ? "on" : "", role: "tab", "aria-selected": id === this.screen, onclick: () => c.go(id) }, label)));
+    // The screen switcher is navigation, not an ARIA tab widget: each entry replaces the whole screen.
+    const tabs = h("nav", { class: "tabs", "aria-label": "Screens" }, SCREENS.map(([id, label]) => navButton(c, id, label, this.screen, this.be.mode, { label })));
     const demo = this.be.mode === "demo" ? h("div", { class: "mode" }, "Demo mode — opened outside an AI host. Actions run against a local copy of the room with the same rules; nothing is saved. Acting as ",
       h("select", { onchange: (e: Event) => c.act("set_actor", { user_id: (e.target as HTMLSelectElement).value }), "aria-label": "Acting as", value: r.people.find(p => p.name === r.user.name)?.id },
         r.people.map(p => h("option", { value: p.id, selected: p.name === r.user.name }, `${p.name} (${p.roles.join(", ").replace(/_/g, " ")})`)))) : null;
@@ -145,7 +167,10 @@ export const App = {
     const shell = h("div", { class: `shell ${WIDE.has(this.screen) ? "wide" : ""} ${!WIDE.has(this.screen) && panelCollapsed() ? "collapsed" : ""}` }, main, WIDE.has(this.screen) ? null : actionsPanel(c));
     const t = this.toastNow;
     render(h("div", { style: "display:contents" }, h("div", { class: "strip" }), rail, shell, this.overlay ? this.overlayView(this.overlay) : null,
-      t ? h("div", { key: t.id, class: `toast ${t.err ? "err" : ""}`, role: "status" }, t.m) : null), this.root!);
+      // Two live regions that stay in the page, so screen readers announce each message as it appears:
+      // confirmations politely, errors at once.
+      h("div", { class: "live", role: "status", "aria-live": "polite" }, t && !t.err ? h("div", { key: t.id, class: "toast" }, t.m) : null),
+      h("div", { class: "live", role: "alert", "aria-live": "assertive" }, t && t.err ? h("div", { key: t.id, class: "toast err" }, t.m) : null)), this.root!);
   },
 };
 document.addEventListener("keydown", e => { if (e.key === "Escape") App.closeOverlay(); });

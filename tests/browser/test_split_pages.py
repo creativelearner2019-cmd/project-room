@@ -26,10 +26,10 @@ def libraries():
 def walk():
     libraries()
     with browser_page("web/dist/graph.html") as page:
-        expect(page.get_by_role("tab", name="Graph", exact=True)).to_have_attribute("aria-selected", "true")
+        expect(page.get_by_role("navigation", name="Screens").get_by_role("button", name="Graph", exact=True)).to_have_attribute("aria-current", "page")
         # a screen this page carries switches in place
         tab(page, "Network & resources")
-        expect(page.get_by_role("tab", name="Network & resources", exact=True)).to_have_attribute("aria-selected", "true")
+        expect(page.get_by_role("navigation", name="Screens").get_by_role("button", name="Network & resources", exact=True)).to_have_attribute("aria-current", "page")
         assert page.url.endswith("/graph.html"), page.url
         tab(page, "Graph")
         # a screen it doesn't carry opens in the dashboard, keeping the selected item
@@ -42,7 +42,7 @@ def walk():
                 break
         review.click()
         page.wait_for_url(re.compile(r"/dashboard\.html\?screen=review&param="))
-        expect(page.get_by_role("tab", name="Review", exact=True)).to_have_attribute("aria-selected", "true")
+        expect(page.get_by_role("navigation", name="Screens").get_by_role("button", name="Review", exact=True)).to_have_attribute("aria-current", "page")
         expect(page.locator("main")).to_contain_text(label)
 
 

@@ -38,7 +38,7 @@ def capture() -> dict[str, str]:
             else:
                 if name == "room":
                     page.get_by_text("Northstar Systems").first.click()
-                page.get_by_role("tab", name=TABS[name], exact=True).click()
+                page.get_by_role("navigation", name="Screens").get_by_role("button", name=TABS[name], exact=True).click()
             if button:
                 page.get_by_role("button", name=button).click()
             page.wait_for_timeout(400)

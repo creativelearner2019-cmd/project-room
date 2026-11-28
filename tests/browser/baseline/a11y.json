@@ -1,0 +1,130 @@
+{
+ "dark · Explore · color-contrast": {
+  "count": 2,
+  "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Graph · color-contrast": {
+  "count": 2,
+  "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Graph · nested-interactive": {
+  "count": 1,
+  "example": ".diagram —   Element has focusable descendants. Move them outside of the element, or remove them."
+ },
+ "dark · Handoff · color-contrast": {
+  "count": 4,
+  "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Handoff · scrollable-region-focusable": {
+  "count": 1,
+  "example": "pre —   Element should have focusable content"
+ },
+ "dark · Handoff · target-size": {
+  "count": 2,
+  "example": "button[aria-label=\"Previous page\"] —   Target has insufficient size (14.4px by 24px, should be at least 24px by 24px)"
+ },
+ "dark · Network & resources · color-contrast": {
+  "count": 2,
+  "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Network & resources · nested-interactive": {
+  "count": 1,
+  "example": ".diagram —   Element has focusable descendants. Move them outside of the element, or remove them."
+ },
+ "dark · Plan · color-contrast": {
+  "count": 8,
+  "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Project room · color-contrast": {
+  "count": 3,
+  "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Projects · color-contrast": {
+  "count": 4,
+  "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Review · color-contrast": {
+  "count": 9,
+  "example": "select[aria-label=\"Acting as\"] —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Review · select-name": {
+  "count": 1,
+  "example": "label:nth-child(10) > select —   Element does not have an implicit (wrapped) <label>"
+ },
+ "dark · Service fulfillment · color-contrast": {
+  "count": 2,
+  "example": "select —   Element has insufficient color contrast of 3.07 (foreground color: #b9c6d6, background color: #6b6b6b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "dark · Service fulfillment · label-content-name-mismatch": {
+  "count": 7,
+  "example": "div[aria-label=\"Order validation\"] —   Text inside the element is not included in the accessible name"
+ },
+ "dark · Service fulfillment · nested-interactive": {
+  "count": 1,
+  "example": ".diagram —   Element has focusable descendants. Move them outside of the element, or remove them."
+ },
+ "light · Explore · color-contrast": {
+  "count": 1,
+  "example": ".pill —   Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #c4690f, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "light · Graph · color-contrast": {
+  "count": 1,
+  "example": ".pill —   Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #c4690f, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "light · Graph · nested-interactive": {
+  "count": 1,
+  "example": ".diagram —   Element has focusable descendants. Move them outside of the element, or remove them."
+ },
+ "light · Handoff · color-contrast": {
+  "count": 7,
+  "example": ".pages > .in > .draft-mark —   Element has insufficient color contrast of 4.27 (foreground color: #d33a26, background color: #f6f2ea, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+ },
+ "light · Handoff · scrollable-region-focusable": {
+  "count": 1,
+  "example": "pre —   Element should have focusable content"
+ },
+ "light · Handoff · target-size": {
+  "count": 2,
+  "example": "button[aria-label=\"Previous page\"] —   Target has insufficient size (14.4px by 24px, should be at least 24px by 24px)"
+ },
+ "light · Network & resources · color-contrast": {
+  "count": 1,
+  "example": ".pill —   Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #c4690f, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "light · Network & resources · nested-interactive": {
+  "count": 1,
+  "example": ".diagram —   Element has focusable descendants. Move them outside of the element, or remove them."
+ },
+ "light · Plan · color-contrast": {
+  "count": 3,
+  "example": ".title-row > .orange.pill —   Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #c4690f, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "light · Project room · color-contrast": {
+  "count": 5,
+  "example": ".title-row > .orange.pill —   Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #c4690f, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "light · Projects · color-contrast": {
+  "count": 3,
+  "example": "tr:nth-child(1) > .num > .orange.pill —   Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #c4690f, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "light · Review · color-contrast": {
+  "count": 9,
+  "example": ".title-row > .orange.pill —   Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #c4690f, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "light · Review · select-name": {
+  "count": 1,
+  "example": "label:nth-child(10) > select —   Element does not have an implicit (wrapped) <label>"
+ },
+ "light · Service fulfillment · color-contrast": {
+  "count": 1,
+  "example": ".orange —   Element has insufficient color contrast of 3.9 (foreground color: #ffffff, background color: #c4690f, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+ },
+ "light · Service fulfillment · label-content-name-mismatch": {
+  "count": 7,
+  "example": "div[aria-label=\"Order validation\"] —   Text inside the element is not included in the accessible name"
+ },
+ "light · Service fulfillment · nested-interactive": {
+  "count": 1,
+  "example": ".diagram —   Element has focusable descendants. Move them outside of the element, or remove them."
+ }
+}

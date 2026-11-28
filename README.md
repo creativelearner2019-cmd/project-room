@@ -101,7 +101,7 @@ Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
 | Graphs and documents | NetworkX (traversal, cycle checks, rework impact); pdfplumber, python-docx, openpyxl, python-pptx, lxml behind `docparse.parse()` with standard-library fallbacks; SQLite FTS search |
 | Screens | Preact 11, TypeScript, Vite + vite-plugin-singlefile; MCP Apps SDK (`@modelcontextprotocol/ext-apps`) in a host, a demo backend in the static dashboard |
 | Diagrams | Cytoscape.js (knowledge graph, OSM orchestration layer, network & resources); React Flow on preact/compat with dagre (service flow, interpretation flow, plan task graph) |
-| Tests | Vitest (unit, components); Playwright walk-throughs (end to end, zero console errors); Python tests for the server, parity, contracts and governance |
+| Tests | Vitest (unit, components); Playwright walk-throughs (end to end, zero console errors); axe-core accessibility scan of every screen in both themes and a keyboard-only walk-through; Python tests for the server, parity, contracts and governance |
 | Governance | pip-licenses and license-checker under one licence policy (copyleft refused); CycloneDX SBOM from cyclonedx-bom and cyclonedx-npm; gitleaks; append-only audit check |
 
 ## Tools
@@ -119,3 +119,9 @@ Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
   `plugin.schema.json`; also run the official schemas.
 - `web/src/rules.ts` (demo mode) and `rules.py` (authoritative) must stay in step; `tests/test_parity.py` checks the model and the validation.
 - Each screen is one self-contained HTML file, as MCP App resources must be, carrying only the diagram library it draws: Project room and Handoff about 0.75 MB (no diagram library), Review, Service Fulfillment and Plan about 1.05 MB (React Flow + dagre), Graph and Network & Resource about 1.2 MB (Cytoscape.js), Explore and the static dashboard about 1.5 MB (both). Inside a host, a tab for a screen the page doesn't carry asks the assistant to open that screen (its open_* tool), so the item selected on the first page isn't carried over automatically; outside a host it opens in the static dashboard.
+- Accessibility: the screen switcher, rail and message live regions pass axe-core (WCAG 2.2 A/AA) with no issues.
+  Elsewhere, `tests/browser/baseline/a11y.json` lists issues that predate the check and may not grow: colour
+  contrast of the orange status pills and the demo-mode "Acting as" selector, diagrams marked as images that
+  contain buttons, step names that differ from their visible text in the service flow, an unlabelled filter
+  select in the review queue, the spec.json preview not reachable by keyboard for scrolling, and small
+  page buttons in the handoff preview.

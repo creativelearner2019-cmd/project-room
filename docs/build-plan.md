@@ -1,6 +1,6 @@
 # Telecom Design Workspace — Skills, Plugin & MCP Build Plan
 
-> Snapshot of the Claude Doc (https://claude.ai/artifact/WDyaSCxroUkwGqDgyqa8ME), revision 26. The live document is the source of truth. Companion: [build roadmap](build-roadmap.md).
+> Snapshot of the Claude Doc (https://claude.ai/artifact/WDyaSCxroUkwGqDgyqa8ME), revision 27. The live document is the source of truth. Companion: [build roadmap](build-roadmap.md).
 
 2026-11-27 · @Creative Learner
 
@@ -200,7 +200,7 @@ Python runs the MCP servers and every deterministic rule; TypeScript builds the 
 | Identity and roles | Host sign-in (SCD_USER or OS login) mapped to people in an approved `roles.json` with a digest recorded in the audit log; tampering suspends all roles; nobody changes their own roles | As planned. |
 | Team working | Git: `sync_room` commits, pulls and pushes; audit.jsonl merges as a union; room.json and roles.json conflicts are resolved by a person; commits authored as the acting person; optional auto-commit | As planned. |
 | Packaging | Python package run with uvx (three console commands); Agent Plugin (with a local Codex marketplace), Claude plugin, Claude Desktop .mcpb, MCP-only and no-MCP exports | As planned. |
-| Quality | Vitest for the model, rules, validation and Preact components; Playwright walk-throughs with zero console errors; Python tests for the server, parity, contracts, graphs, documents, governance, team git and the generator round trip; Agent Plugins and `claude plugin validate` checks | As planned. |
+| Quality | Vitest for the model, rules, validation and Preact components; Playwright walk-throughs with zero console errors; an axe-core accessibility scan (WCAG 2.2 AA) of every screen and a keyboard-only walk-through; Python tests for the server, parity, contracts, graphs, documents, governance, team git and the generator round trip; Agent Plugins and `claude plugin validate` checks | As planned. |
 | Governance | pip-licenses and license-checker under one licence policy that refuses copyleft (GPL, AGPL, SSPL, BUSL); CycloneDX SBOM from cyclonedx-bom and cyclonedx-npm, including the npm runtime libraries; gitleaks; append-only audit check; GitHub Actions CI | As planned. |
 
 **Later, not in version 1:** a shared HTTP server with OAuth, for teams that want one live room instead of git sync. It would be an optional, documented dependency under epic 1.1.

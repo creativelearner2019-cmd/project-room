@@ -83,7 +83,7 @@ def run(fn) -> None:
 
 # ---------------------------------------------------------------- navigation and common actions
 def tab(page: Page, name: str) -> None:
-    page.get_by_role("tab", name=name, exact=True).click()
+    page.get_by_role("navigation", name="Screens").get_by_role("button", name=name, exact=True).click()
 
 
 def drawer(page: Page, title: str):
@@ -106,7 +106,7 @@ def act_as(page: Page, person: str) -> None:
 
 def answer_all_questions(page: Page) -> None:
     """Answer every open finding with its sample answer through the Answer questions drawer."""
-    page.get_by_role("tab", name="Project room", exact=True).click()
+    page.get_by_role("navigation", name="Screens").get_by_role("button", name="Project room", exact=True).click()
     findings = page.locator("section.sec", has=page.locator("h3", has_text=re.compile(r"\d+ findings? across")))
     for _ in range(12):
         ans = findings.get_by_role("button", name="Answer", exact=True)
