@@ -1,7 +1,7 @@
 """The screens' TypeScript model (web/src/model.ts) must give the same answers as the server's Python model
 (model.py): ontology findings, spec.json, validation report, incremental comparison, diffs and manifest digests.
 
-Needs node and the compiled web/build/model.js (run `tsc -p web` first). Skipped when node is absent.
+Needs node and the compiled web/build/model.js (built by `python3 build.py`, a Vite library build of web/src/model.ts). Skipped when node is absent.
 """
 import asyncio
 import copy

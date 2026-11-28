@@ -1,12 +1,21 @@
+import { Model } from "./model";
+import { CLOSED, MODEL_TYPES, REQ_TYPES, Rules } from "./rules";
+import type { Finding, Room, Source } from "./rules";
+import { askBox, btn, fmt, h, header, headline, openQuestions, pill, plural, roomPill, s, sec, time } from "./ui";
+import type { Ctx } from "./ui";
+import { newProjectDrawer, uploadDrawer } from "./screens-intake";
+import { agentBusy, docMenu, progressPanel } from "./screens-extra";
+import { diffTable, ontologyPanel } from "./screens-model2";
+
 // Portfolio home (wireframe p1, p22) and Project room / Readiness & gaps (wireframe p2–p6, p13, p20).
 
-const GROUPS: [string, string[], string][] = [
+export const GROUPS: [string, string[], string][] = [
   ["Needs specialist input", ["needs_review"], "#c4690f"], ["Confirm interpretation", ["confirm_interpretation"], "#e1a03a"],
   ["Agent working", ["agent_reviewing", "agent_planning", "executing"], "#b4a6e0"], ["Capturing documents", ["capturing"], "#8fb4dc"],
   ["Awaiting approval", ["awaiting_approval", "awaiting_baseline"], "#e08c6a"], ["Complete", ["completed"], "#4cb3b4"],
 ];
 
-function screenHome(c: Ctx): HTMLElement {
+export function screenHome(c: Ctx): HTMLElement {
   const r = c.room;
   const pf = r.portfolio.map(p => (p.id === r.room.id ? { ...p, status: r.room.status, updated: r.room.updated.slice(0, 10) } : p));
   const cnt = (sts: string[]) => pf.filter(p => sts.includes(p.status)).length;
@@ -40,7 +49,7 @@ function screenHome(c: Ctx): HTMLElement {
     showAll ? h("div", { class: "btns" }, btn("Back", () => c.go("home")), btn("New project", () => newProjectDrawer(c))) : null);
 }
 
-function roomHeadline(r: Room): [string, string] {
+export function roomHeadline(r: Room): [string, string] {
   const st = r.room.status; const open = Rules.openFindings(r);
   if (st === "needs_review") return [`${plural(open.length, "open question")} must be answered before the cartridge plan.`, "The agent found gaps and conflicts in the sources. Answers are recorded as evidence and the affected items return to review."];
   if (st === "confirm_interpretation") return ["Interpretations are ready for your confirmation.", "All questions are answered; confirm the service flow interpretation to let the agent prepare the plan."];
@@ -52,7 +61,7 @@ function roomHeadline(r: Room): [string, string] {
   return ["Your OSM cartridge project is awaiting source specifications.", "Requirements, design context and referenced contracts inform the COM specification."];
 }
 
-function screenRoom(c: Ctx): HTMLElement {
+export function screenRoom(c: Ctx): HTMLElement {
   const r = c.room; const [t, sub] = roomHeadline(r);
   const pct = (x: number) => Math.round(x * 100);
   const findingsDone = r.findings.length ? r.findings.filter(f => CLOSED.includes(f.status)).length / r.findings.length : 1;
@@ -99,7 +108,7 @@ function screenRoom(c: Ctx): HTMLElement {
     r.nodes.length ? h("div", { style: "margin-top:28px" }, ontologyPanel(c)) : null);
 }
 
-function dispositionDrawer(c: Ctx, f: Finding) {
+export function dispositionDrawer(c: Ctx, f: Finding) {
   const sel = h("select", {}, h("option", { value: "accepted_risk" }, "Accept risk (approver only)"), h("option", { value: "deferred" }, "Defer"), h("option", { value: "not_applicable" }, "Not applicable"), h("option", { value: "rejected" }, "Reject finding")) as HTMLSelectElement;
   const ta = h("textarea", { rows: 4, placeholder: "Rationale (required)" }) as HTMLTextAreaElement;
   c.drawer(`Decide ${f.id}`, h("div", {}, h("div", { class: "bubble" }, h("b", {}, f.title), h("p", { style: "margin:6px 0 0" }, f.explanation)),
@@ -108,7 +117,7 @@ function dispositionDrawer(c: Ctx, f: Finding) {
     h("div", { class: "btns" }, btn("Record decision", async () => { if (await c.act("disposition_finding", { finding_id: f.id, disposition: sel.value, rationale: ta.value })) c.close(); }, "solid")));
 }
 
-function sourceDrawer(c: Ctx, sr: Source) {
+export function sourceDrawer(c: Ctx, sr: Source) {
   c.drawer(sr.title, h("div", {},
     h("table", { class: "t" }, h("tbody", {}, ([["Type", sr.type], ["Origin", sr.origin], ["Version", sr.version], ["Received", fmt(sr.received)], ["Checksum", sr.checksum], ["Classification", sr.classification]] as [string, string][]).map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", {}, v))))),
     (() => { const prev = c.room.sources.filter(x => x.title === sr.title && x.id !== sr.id && x.status === "superseded").pop();
@@ -118,7 +127,7 @@ function sourceDrawer(c: Ctx, sr: Source) {
       h("p", { class: "note" }, "Used by: " + c.room.nodes.filter(n => n.ev.includes(`${sr.id}#${e.loc}`)).map(n => n.label).join(", "))))));
 }
 
-function auditDrawer(c: Ctx) {
+export function auditDrawer(c: Ctx) {
   c.drawer("Audit log", h("div", {}, h("p", { class: "note" }, "Append-only. Each entry is hash-chained to the previous one."),
     [...c.room.audit].reverse().map(a => h("div", { class: "item" }, h("div", { class: "meta" }, `${fmt(a.t)} · ${a.actor} (${a.role})`), h("b", {}, `${a.action} · ${a.target}`),
       h("p", {}, `${a.from} → ${a.to}`), a.rationale ? h("p", {}, `“${a.rationale}”`) : null, h("p", { class: "note" }, `hash ${a.hash}`)))));

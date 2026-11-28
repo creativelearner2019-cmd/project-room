@@ -1,9 +1,17 @@
+import { Model } from "./model";
+import { Rules } from "./rules";
+import type { GNode, Task, ViewSpec } from "./rules";
+import { TYPE_LABEL, btn, color, fmt, h, pill, plural, s, sec } from "./ui";
+import type { Ctx } from "./ui";
+
+import { downloadBlob } from "./screens-extra";
+
 // Screens for the model and handoff pieces: ontology checks, validation report, version comparison,
 // rework on a baseline copy, existing-vs-proposed (workspace baseline), stored manifests, and the
 // flow and compare exploration views.
 
 // ---------- ontology checks (room screen, item detail)
-function ontologyPanel(c: Ctx): HTMLElement {
+export function ontologyPanel(c: Ctx): HTMLElement {
   const r = c.room; const all = Model.checkModel(r); const blocking = all.filter((v: any) => v.severity === "blocking");
   const settled = Model.checkModel(r, true).filter((v: any) => v.severity === "blocking");
   const byShape = new Map<string, any[]>(); all.forEach((v: any) => byShape.set(v.shape, [...(byShape.get(v.shape) || []), v]));
@@ -15,7 +23,7 @@ function ontologyPanel(c: Ctx): HTMLElement {
       h("ul", {}, vs.slice(0, 30).map((v: any) => h("li", {}, v.item ? h("a", { onclick: () => c.go("review", v.item) }, v.label) : null, v.item ? " — " : "", v.message.replace(`${v.label}: `, "")))),
       vs.length > 30 ? h("p", { class: "note" }, `…and ${vs.length - 30} more.`) : null))) : h("p", { class: "empty" }, "No findings."));
 }
-function itemOntology(c: Ctx, n: GNode): HTMLElement | null {
+export function itemOntology(c: Ctx, n: GNode): HTMLElement | null {
   const vs = Model.checkModel(c.room).filter((v: any) => v.item === n.id);
   const cls = Model.CLASSES[n.type]; const props = Object.entries(n.props || {});
   const links = c.room.edges.filter(e => e.from === n.id || e.to === n.id);
@@ -29,7 +37,7 @@ function itemOntology(c: Ctx, n: GNode): HTMLElement | null {
 }
 
 // ---------- validation report (handoff)
-function validationCard(c: Ctx): HTMLElement {
+export function validationCard(c: Ctx): HTMLElement {
   const r = c.room; const spec = Rules.spec(r).spec; const live = Model.validateSpec(r, spec);
   const stored = r.handoff.report; const same = stored && stored.specFingerprint === live.specFingerprint;
   const names: Record<string, string> = { schema: "Generator schema", crossReferences: "Cross-references", mandatory: "Mandatory content", ontology: "Ontology rules", incremental: "Incremental update" };
@@ -45,7 +53,7 @@ function validationCard(c: Ctx): HTMLElement {
 }
 
 // ---------- version comparison (handoff, explore)
-function diffTable(c: Ctx, d: any, kind: string): HTMLElement {
+export function diffTable(c: Ctx, d: any, kind: string): HTMLElement {
   const n = d.added.length + d.removed.length + d.changed.length;
   if (!n) return h("p", { class: "empty" }, "No differences.");
   if (kind === "source") return h("table", { class: "t" }, h("thead", {}, h("tr", {}, ["Change", "Location", "Text"].map(x => h("th", {}, x)))),
@@ -57,8 +65,8 @@ function diffTable(c: Ctx, d: any, kind: string): HTMLElement {
       h("tbody", {}, [...d.added.map((x: any) => ["Added", "green", x]), ...d.removed.map((x: any) => ["Removed", "red", x]), ...d.changed.map((x: any) => ["Changed", "amber", x])].slice(0, 200).map(([l, cl, x]: any) =>
         h("tr", {}, h("td", {}, h("span", { class: `pill ${cl}` }, l)), h("td", {}, x.section), h("td", {}, x.key), h("td", {}, (x.fields || []).join(", ")))))));
 }
-let cmpA = "", cmpB = "draft";
-function versionCard(c: Ctx): HTMLElement {
+export let cmpA = "", cmpB = "draft";
+export function versionCard(c: Ctx): HTMLElement {
   const r = c.room; const hist = r.specHistory || [];
   const opts = [...hist.map(x => `v${x.version}`), "draft"];
   if (!opts.includes(cmpA)) cmpA = hist.length ? `v${hist[hist.length - 1].version}` : "draft";
@@ -74,7 +82,7 @@ function versionCard(c: Ctx): HTMLElement {
 }
 
 // ---------- rework on a copy of the baseline
-function reworkCard(c: Ctx): HTMLElement | null {
+export function reworkCard(c: Ctx): HTMLElement | null {
   const r = c.room; const open = (r.reworks || []).find(w => w.status === "open"); const past = (r.reworks || []).filter(w => w.status !== "open");
   if (!open && r.baseline.status !== "approved" && !past.length) return null;
   if (open) {
@@ -97,7 +105,7 @@ function reworkCard(c: Ctx): HTMLElement | null {
 }
 
 // ---------- existing workspace vs proposed design (service fulfillment)
-function workspaceCompare(c: Ctx): HTMLElement {
+export function workspaceCompare(c: Ctx): HTMLElement {
   const r = c.room;
   if (!r.workspace) {
     const path = h("input", { placeholder: "/path/to/output-root or workspace folder", "aria-label": "Workspace folder" }) as HTMLInputElement;
@@ -126,7 +134,7 @@ function workspaceCompare(c: Ctx): HTMLElement {
 }
 
 // ---------- stored manifest (package drawer)
-function manifestBlock(c: Ctx, t: Task): HTMLElement {
+export function manifestBlock(c: Ctx, t: Task): HTMLElement {
   const r = c.room; const m = t.manifest; const drift = Model.manifestDrift(r, t);
   const inputs = m ? m.inputs : Model.manifestInputs(r, t);
   return h("div", {},
@@ -138,7 +146,7 @@ function manifestBlock(c: Ctx, t: Task): HTMLElement {
 }
 
 // ---------- flow and compare exploration views
-function flowView(c: Ctx, v: ViewSpec): HTMLElement {
+export function flowView(c: Ctx, v: ViewSpec): HTMLElement {
   const r = c.room; const g = new Model.Graph(r);
   const pats = g.of("fulfillment_pattern").filter((p: any) => !v.pattern || p.id === v.pattern);
   if (!pats.length) return h("p", { class: "empty" }, v.pattern ? `No fulfillment pattern ${v.pattern}.` : "No fulfillment patterns yet.");
@@ -150,7 +158,7 @@ function flowView(c: Ctx, v: ViewSpec): HTMLElement {
         : h("p", { class: "why" }, "No functions in this pattern."));
   }));
 }
-function compareView(c: Ctx, v: ViewSpec): HTMLElement {
+export function compareView(c: Ctx, v: ViewSpec): HTMLElement {
   const res = (() => {
     const r = c.room; const k = v.compare!;
     if (k.kind === "spec") { const get = (x: string) => x === "draft" ? Rules.spec(r).spec : r.specHistory?.find(s => `v${s.version}` === x)?.spec; const A = get(k.a), B = get(k.b);

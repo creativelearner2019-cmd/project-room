@@ -76,7 +76,8 @@ approver, technical_lead, release_authority. Add a release authority before the 
 ## Build and check
 
 ```bash
-tsc -p web && python3 build.py          # screens → plugin/server/scd_studio/ui
+npm ci --prefix web                    # once: Vite and the screen libraries
+python3 build.py                       # screens (Vite, one self-contained HTML each) → plugin/server/scd_studio/ui
 python3 tools/validate_plugin.py plugin # conformance
 python3 tests/test_server.py            # workflow, gates, proposals, audit chain
 ```

@@ -1,22 +1,27 @@
+import { Model } from "./model";
+
+
+
+
 // Deterministic rules shared by every screen. The Python server enforces the same rules;
 // in an AI host the server's answer is authoritative, these only drive previews and hints.
 
-interface Ev { loc: string; text: string }
-interface Source { id: string; title: string; type: string; origin: string; version: string; received: string; checksum: string; classification: string; status: string; sections: Ev[]; path?: string; bytes?: number }
-interface GNode { id: string; type: string; label: string; status: string; ev: string[]; rationale?: string; confidence?: number; stage?: string; conditions?: string; props?: Record<string, any> }
-interface GEdge { from: string; to: string; type: string; status: string; rel?: string | null; qualifier?: string }
-interface Finding { id: string; title: string; category: string; severity: string; explanation: string; owner: string; due: string; blocks: string; status: string; ev: string[]; question: string; sample: string; answer?: string; rationale?: string; affects: string[] }
-interface IStep { id: string; label: string; sub: string; state: string; deps: string[] }
-interface Interp { id: string; source: string; status: string; agent: string; version: number; headline: string; subline: string; steps: IStep[];
+export interface Ev { loc: string; text: string }
+export interface Source { id: string; title: string; type: string; origin: string; version: string; received: string; checksum: string; classification: string; status: string; sections: Ev[]; path?: string; bytes?: number }
+export interface GNode { id: string; type: string; label: string; status: string; ev: string[]; rationale?: string; confidence?: number; stage?: string; conditions?: string; props?: Record<string, any> }
+export interface GEdge { from: string; to: string; type: string; status: string; rel?: string | null; qualifier?: string }
+export interface Finding { id: string; title: string; category: string; severity: string; explanation: string; owner: string; due: string; blocks: string; status: string; ev: string[]; question: string; sample: string; answer?: string; rationale?: string; affects: string[] }
+export interface IStep { id: string; label: string; sub: string; state: string; deps: string[] }
+export interface Interp { id: string; source: string; status: string; agent: string; version: number; headline: string; subline: string; steps: IStep[];
   fields: { key: string; value: string; state: string }[]; context: string; corrections: { t: string; actor: string; text: string; version: number }[];
   history: { version: number; t: string; headline: string; steps: IStep[]; fields: { key: string; value: string; state: string }[] }[]; revisionNote?: string }
-interface Progress { kind: string; label: string; done: number; total: number; detail?: string; status: string; steps: { label: string; state: string }[]; started: string; updated: string }
-interface Manifest { id: string; task: string; planVersion: number; capability: string; approvedBy: string; approvedAt: string; digest: string; inputs: any }
-interface Task { id: string; title: string; agent: string; capability: string; deps: string[]; blockers: string[]; package: string; status: string; detail: string; output?: string; manifest?: Manifest }
-interface Person { id: string; name: string; roles: string[]; initials?: string }
-interface Audit { id: string; t: string; actor: string; role: string; action: string; target: string; from: string; to: string; rationale?: string; hash: string }
-interface ViewSpec { type: string; title: string; filter?: { types?: string[]; statuses?: string[] }; groupBy?: string; columns?: string; pattern?: string; compare?: { kind: string; a: string; b: string } }
-interface Room {
+export interface Progress { kind: string; label: string; done: number; total: number; detail?: string; status: string; steps: { label: string; state: string }[]; started: string; updated: string }
+export interface Manifest { id: string; task: string; planVersion: number; capability: string; approvedBy: string; approvedAt: string; digest: string; inputs: any }
+export interface Task { id: string; title: string; agent: string; capability: string; deps: string[]; blockers: string[]; package: string; status: string; detail: string; output?: string; manifest?: Manifest }
+export interface Person { id: string; name: string; roles: string[]; initials?: string }
+export interface Audit { id: string; t: string; actor: string; role: string; action: string; target: string; from: string; to: string; rationale?: string; hash: string }
+export interface ViewSpec { type: string; title: string; filter?: { types?: string[]; statuses?: string[] }; groupBy?: string; columns?: string; pattern?: string; compare?: { kind: string; a: string; b: string } }
+export interface Room {
   schemaVersion: string;
   room: { id: string; name: string; owner: string; status: string; updated: string; scope: string[]; purpose: string;
     description?: string; lifecycle?: string; participants?: string[]; jiraRefs?: string[]; release?: string; workspaceBaseline?: string };
@@ -39,15 +44,15 @@ interface Room {
   activity: { t: string; text: string }[];
   audit: Audit[]; views: (ViewSpec & { id: string; savedBy: string })[];
 }
-interface Result { ok: boolean; message: string; room: Room }
+export interface Result { ok: boolean; message: string; room: Room }
 
-const CLOSED = ["resolved", "accepted_risk", "not_applicable", "rejected", "deferred"];
-const SETTLED = ["approved", "approved_conditions", "rejected", "not_applicable"];
-const REQ_TYPES = ["requirement", "decision", "assumption"];
-const MODEL_TYPES: string[] = Object.keys(Model.CLASSES).filter(c => !REQ_TYPES.includes(c)); // from the SCD ontology
-const NEEDS_RATIONALE = ["reject", "approve_conditions", "not_applicable", "rework", "accepted_risk", "deferred"];
+export const CLOSED = ["resolved", "accepted_risk", "not_applicable", "rejected", "deferred"];
+export const SETTLED = ["approved", "approved_conditions", "rejected", "not_applicable"];
+export const REQ_TYPES = ["requirement", "decision", "assumption"];
+export const MODEL_TYPES: string[] = Object.keys(Model.CLASSES).filter(c => !REQ_TYPES.includes(c)); // from the SCD ontology
+export const NEEDS_RATIONALE = ["reject", "approve_conditions", "not_applicable", "rework", "accepted_risk", "deferred"];
 
-const Rules = {
+export const Rules = {
   normalize(r: any): Room {
     if (!r.interpretations) { const one = r.interpretation; r.interpretations = one && one.steps?.length ? [one] : []; delete r.interpretation; }
     for (const it of r.interpretations) {
@@ -187,7 +192,7 @@ const Rules = {
 };
 
 // File checks the screens run before upload. The server repeats them; these only give early feedback.
-const UPLOAD = {
+export const UPLOAD = {
   supported: [".md", ".txt", ".html", ".pdf", ".docx", ".xlsx", ".csv", ".pptx", ".drawio", ".vsdx", ".png", ".jpg", ".jpeg", ".json", ".yaml", ".yml", ".xml", ".svg"],
   convert: { ".doc": ".docx", ".xls": ".xlsx", ".ppt": ".pptx", ".vsd": ".vsdx" } as Record<string, string>,
   quarantine: [".docm", ".xlsm", ".pptm", ".exe", ".dll", ".bat", ".cmd", ".ps1", ".sh", ".js", ".vbs"],

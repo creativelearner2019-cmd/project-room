@@ -20,15 +20,17 @@ jobs:
       - name: Install
         run: |
           python -m pip install "mcp>=2.3" pypdf playwright jsonschema
-          npm install -g typescript
+          npm ci --prefix web
           python -m playwright install --with-deps chromium
-      - name: Build screens and ontology exports
+      - name: Build screens (Vite) and ontology exports
         run: |
-          tsc -p web
+          npm run --prefix web typecheck
           python build.py
-      - name: Tests (server, rules parity, team git, model, wireframes)
+      - name: Tests (server, rules parity, team git, model, wireframes, browser walk-throughs)
         run: |
+          set -e
           for t in tests/test_*.py; do python "$t"; done
+          for t in tests/browser/test_*.py; do python "$t"; done
       - name: Plugin conformance (Agent Plugins 1.0.0, Agent Skills) and export targets
         run: |
           python tools/validate_plugin.py

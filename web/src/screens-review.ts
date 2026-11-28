@@ -1,7 +1,16 @@
+import { CLOSED, Rules } from "./rules";
+import type { GNode, IStep, Interp } from "./rules";
+import { TYPE_LABEL, btn, evidenceBlock, fmt, gated, h, header, headline, pill, plural, s, sec } from "./ui";
+import type { Ctx } from "./ui";
+import { wrap } from "./screens-model";
+import { evidenceSummary, progressPanel } from "./screens-extra";
+import { itemOntology } from "./screens-model2";
+import { searchBox } from "./screens-team";
+
 // Review queue (wireframe p7–p12): interpretation card with flow, correction drawer, item queue with evidence and decisions.
 
 // Branching flow: steps placed in columns by dependency depth; parallel steps stack in one column.
-function interpFlow(steps: IStep[]) {
+export function interpFlow(steps: IStep[]) {
   const depth = new Map<string, number>();
   const d = (st: IStep): number => { if (depth.has(st.id)) return depth.get(st.id)!; depth.set(st.id, 0); const v = st.deps.length ? 1 + Math.max(...st.deps.map(x => d(steps.find(y => y.id === x) || st))) : 0; depth.set(st.id, v); return v; };
   steps.forEach(d);
@@ -22,8 +31,8 @@ function interpFlow(steps: IStep[]) {
         s("text", { x: p.x + 34, y: p.y + 31, "font-size": 9.5, fill: "rgba(255,255,255,.75)" }, wrap(st.sub, 26)[0]), s("title", {}, `${st.label} — ${st.sub}`)); }));
 }
 
-let interpIdx = 0;
-function interpretationCard(c: Ctx) {
+export let interpIdx = 0;
+export function interpretationCard(c: Ctx) {
   const r = c.room; const its = r.interpretations;
   if (!its.length) return h("div", { class: "doccard" }, h("div", { class: "in" }, h("p", { class: "empty" }, "No interpretation yet. The interpretation agent proposes one after the documents are extracted.")));
   interpIdx = Math.min(interpIdx, its.length - 1);
@@ -51,7 +60,7 @@ function interpretationCard(c: Ctx) {
 }
 
 // Correction drawer (wireframe p11–p12): the interpretation, the conversation so far, and a composer.
-function correctionDrawer(c: Ctx, it: Interp, readOnly = false) {
+export function correctionDrawer(c: Ctx, it: Interp, readOnly = false) {
   const src = c.room.sources.find(x => x.id === it.source);
   const thread: HTMLElement[] = [h("div", { class: "bubble" }, h("b", {}, src?.title || it.source), h("ul", { style: "margin:8px 0;padding-left:18px" }, (it.history[0]?.fields || it.fields).map(f => h("li", {}, `${f.key}: ${f.value}`))),
     h("p", { style: "margin:0" }, "What should change about the sequence, dependencies, or router ownership?"))];
@@ -72,9 +81,9 @@ function correctionDrawer(c: Ctx, it: Interp, readOnly = false) {
       h("div", { class: "note" }, "Your correction is saved as human rationale. The interpretation agent then proposes a revised version for confirmation.")));
 }
 
-const QUEUE_ST = ["proposed", "inferred", "conflict", "incomplete", "rework", "impacted"];
+export const QUEUE_ST = ["proposed", "inferred", "conflict", "incomplete", "rework", "impacted"];
 
-function screenReview(c: Ctx): HTMLElement {
+export function screenReview(c: Ctx): HTMLElement {
   const r = c.room;
   const filter = c.param && c.param.startsWith("f:") ? c.param.slice(2) : "pending";
   const list = r.nodes.filter(n => filter === "all" || (filter === "pending" ? QUEUE_ST.includes(n.status) : n.status === filter));
@@ -97,7 +106,7 @@ function screenReview(c: Ctx): HTMLElement {
     r.sources.length ? h("div", { style: "margin-top:24px" }, evidenceSummary(c)) : null);
 }
 
-function itemDetail(c: Ctx, n: GNode) {
+export function itemDetail(c: Ctx, n: GNode) {
   const r = c.room;
   const down = Rules.downstream(r, n.id).map(id => r.nodes.find(x => x.id === id)!).filter(Boolean);
   const blocking = r.findings.filter(f => f.affects.includes(n.id) && !CLOSED.includes(f.status));

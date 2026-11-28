@@ -1,24 +1,35 @@
+import { Model } from "./model";
+import { Rules, SETTLED } from "./rules";
+import type { Room, Source } from "./rules";
+import { ROOM_STATUS, askBox, btn, fmt, gated, h, pill, plural, sec } from "./ui";
+import type { Ctx } from "./ui";
+import { sourceDrawer } from "./screens-room";
+
+
+import { uploadDrawer } from "./screens-intake";
+import { peopleEditor, teamPanel } from "./screens-team";
+
 // Remaining wireframe pieces: agent progress (p5, p24–p25), plan execution with Full Auto (p14–p18),
 // report receipt and page viewer (p27–p28), email editor (p21), edit project (p23), evidence summary (p9),
 // document menu, and small helpers shared by them.
 
 // ---------- time helpers ----------
 // Room timestamps are local time without a zone (server and demo alike), which Date parses as local.
-function parseT(t: string) { return new Date(t).getTime(); }
-function since(t: string) { return Math.max(0, Math.round((Date.now() - parseT(t)) / 1000)); }
-function dur(sec: number) { return sec < 60 ? `${sec}s` : sec < 3600 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m`; }
+export function parseT(t: string) { return new Date(t).getTime(); }
+export function since(t: string) { return Math.max(0, Math.round((Date.now() - parseT(t)) / 1000)); }
+export function dur(sec: number) { return sec < 60 ? `${sec}s` : sec < 3600 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m`; }
 // Elements with data-since show a live "Working for Ns"; main.ts ticks them every second.
-function liveSince(t: string, prefix = "Working for ") { return h("small", { class: "since", "data-since": t, "data-prefix": prefix }, prefix + dur(since(t))); }
-function tickSince() { document.querySelectorAll<HTMLElement>("[data-since]").forEach(el => (el.textContent = (el.dataset.prefix || "") + dur(since(el.dataset.since!)))); }
+export function liveSince(t: string, prefix = "Working for ") { return h("small", { class: "since", "data-since": t, "data-prefix": prefix }, prefix + dur(since(t))); }
+export function tickSince() { document.querySelectorAll<HTMLElement>("[data-since]").forEach(el => (el.textContent = (el.dataset.prefix || "") + dur(since(el.dataset.since!)))); }
 
-function store<T>(key: string, fallback: T): T { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } }
-function save(key: string, v: any) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage unavailable: keep in memory only */ } }
+export function store<T>(key: string, fallback: T): T { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } }
+export function save(key: string, v: any) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage unavailable: keep in memory only */ } }
 
 // ---------- agent progress panel ----------
-const STALE_SECONDS = 180;
-let progressOpen = store<boolean>("scd-progress-open", false);
-function agentBusy(r: Room, kinds?: string[]) { return !!r.progress && r.progress.status === "running" && (!kinds || kinds.includes(r.progress.kind)); }
-function progressPanel(c: Ctx, kinds?: string[]): HTMLElement | null {
+export const STALE_SECONDS = 180;
+export let progressOpen = store<boolean>("scd-progress-open", false);
+export function agentBusy(r: Room, kinds?: string[]) { return !!r.progress && r.progress.status === "running" && (!kinds || kinds.includes(r.progress.kind)); }
+export function progressPanel(c: Ctx, kinds?: string[]): HTMLElement | null {
   const p = c.room.progress; if (!p || (kinds && !kinds.includes(p.kind))) return null;
   const running = p.status === "running"; const stale = running && since(p.updated) > STALE_SECONDS;
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
@@ -42,7 +53,7 @@ function progressPanel(c: Ctx, kinds?: string[]): HTMLElement | null {
 }
 
 // ---------- plan execution (Start / Full Auto / follow-up) ----------
-function planRunPanel(c: Ctx): HTMLElement {
+export function planRunPanel(c: Ctx): HTMLElement {
   const r = c.room; const run = r.plan.run; const why = Rules.planGate(r).filter(w => !w.startsWith("Plan is already"));
   const allDone = r.plan.tasks.length > 0 && r.plan.tasks.every(t => t.status === "done");
   const adjust = btn("Adjust plan details?", () => planChangeDrawer(c), "linkish");
@@ -75,17 +86,17 @@ function planRunPanel(c: Ctx): HTMLElement {
     h("div", { class: "btns" }, r.plan.status === "approved" ? null : btn("Approve only", () => c.act("approve_plan"), "quiet", why.length > 0, why.join(" ")), adjust),
     changeRequests(r));
 }
-function approvedAdjustments(r: Room) {
+export function approvedAdjustments(r: Room) {
   const pk = r.plan.run?.packages || []; if (!pk.length) return null;
   return h("details", { class: "adjust" }, h("summary", {}, `Approved input adjustments (${pk.length})`),
     h("ul", {}, pk.map(id => { const t = r.plan.tasks.find(x => x.id === id); return h("li", {}, `${id} · ${t?.title || ""} — input package approved at Start by ${r.plan.run!.startedBy}`); })));
 }
-function changeRequests(r: Room) {
+export function changeRequests(r: Room) {
   const cr = r.plan.changeRequests || []; if (!cr.length) return null;
   return h("div", { style: "margin-top:12px" }, h("div", { class: "sec-label" }, "Requested changes"),
     cr.map(x => h("div", { class: "item" }, h("div", { class: "meta" }, `${x.actor} · ${fmt(x.t)}`), h("p", {}, x.text))));
 }
-function planChangeDrawer(c: Ctx) {
+export function planChangeDrawer(c: Ctx) {
   const r = c.room; const ta = h("textarea", { rows: 4, placeholder: "e.g. Split T3 so router configuration runs separately for provider-managed routers" }) as HTMLTextAreaElement;
   const send = async () => {
     const res = await c.callRaw("request_plan_change", { text: ta.value }); c.toast(res.message, !res.ok); if (!res.ok) return; c.setRoom(res.room); c.close();
@@ -98,11 +109,11 @@ function planChangeDrawer(c: Ctx) {
 }
 
 // ---------- report pages, receipt and downloads ----------
-interface RPage { title: string; md: string; body: () => HTMLElement }
-function mdTable(head: string[], rows: string[][]) { const esc = (x: string) => String(x ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+export interface RPage { title: string; md: string; body: () => HTMLElement }
+export function mdTable(head: string[], rows: string[][]) { const esc = (x: string) => String(x ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
   return `| ${head.join(" | ")} |\n| ${head.map(() => "---").join(" | ")} |\n` + rows.map(r => `| ${r.map(esc).join(" | ")} |`).join("\n") + "\n"; }
-function domTable(head: string[], rows: string[][]) { return h("table", { class: "t" }, h("thead", {}, h("tr", {}, head.map(x => h("th", {}, x)))), h("tbody", {}, rows.map(r => h("tr", {}, r.map(x => h("td", {}, x)))))); }
-function reportPages(r: Room): RPage[] {
+export function domTable(head: string[], rows: string[][]) { return h("table", { class: "t" }, h("thead", {}, h("tr", {}, head.map(x => h("th", {}, x)))), h("tbody", {}, rows.map(r => h("tr", {}, r.map(x => h("td", {}, x)))))); }
+export function reportPages(r: Room): RPage[] {
   const { spec, excluded } = Rules.spec(r); const P: RPage[] = [];
   const page = (title: string, intro: string, head: string[], rows: string[][]) => P.push({ title, md: `## ${title}\n\n${intro}\n\n${rows.length ? mdTable(head, rows) : "_None._\n"}`,
     body: () => h("div", {}, h("p", {}, intro), rows.length ? domTable(head, rows) : h("p", { class: "empty" }, "None.")) });
@@ -122,11 +133,11 @@ function reportPages(r: Room): RPage[] {
     (spec["x-scd"].traceability as any[]).map(x => [`${x.item} · ${x.entity}`, (x.evidence || []).join(", ") || "human rationale"]));
   return P;
 }
-function reportMarkdown(r: Room) {
+export function reportMarkdown(r: Room) {
   const v = r.report?.version; const draft = r.baseline.status !== "approved";
   return `# ${r.room.name} — cartridge preparation report${v ? ` (v${v})` : ""}\n\n${draft ? "**DRAFT — NOT APPROVED**\n\n" : ""}Generated ${r.report?.generatedAt || new Date().toISOString().slice(0, 19)}${r.report?.by ? ` by ${r.report.by}` : ""}.\n\n` + reportPages(r).map(p => p.md).join("\n");
 }
-function artifactFiles(r: Room): [string, string][] {
+export function artifactFiles(r: Room): [string, string][] {
   const { spec } = Rules.spec(r); const draft = r.baseline.status !== "approved";
   const evidence = { room: r.room.id, sources: r.sources.map(s => ({ id: s.id, title: s.title, version: s.version, checksum: s.checksum, status: s.status })),
     items: r.nodes.filter(n => SETTLED.includes(n.status)).map(n => ({ id: n.id, label: n.label, status: n.status, evidence: n.ev })) };
@@ -140,9 +151,9 @@ function artifactFiles(r: Room): [string, string][] {
     ...(r.workspace ? [["workspace-baseline.json", JSON.stringify({ path: r.workspace.path, fingerprint: r.workspace.fingerprint, counts: r.workspace.counts, incremental: Model.incremental(r) }, null, 2)] as [string, string]] : [])];
 }
 // Minimal store-only zip writer (no compression), so the download needs no library.
-const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(b: Uint8Array) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
-function zip(files: [string, string][]): Blob {
+export const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+export function crc32(b: Uint8Array) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+export function zip(files: [string, string][]): Blob {
   const enc = new TextEncoder(); const parts: Uint8Array[] = []; const central: Uint8Array[] = []; let off = 0;
   const d = new Date(); const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
   for (const [name, text] of files) {
@@ -157,10 +168,10 @@ function zip(files: [string, string][]): Blob {
   [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4], [20, 0, 2]].forEach(([o, v, n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)] as BlobPart[], { type: "application/zip" });
 }
-function downloadBlob(name: string, blob: Blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+export function downloadBlob(name: string, blob: Blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
-let reportPage = 0;
-function reportReceipt(c: Ctx): HTMLElement {
+export let reportPage = 0;
+export function reportReceipt(c: Ctx): HTMLElement {
   const r = c.room; const pages = reportPages(r); reportPage = Math.min(reportPage, pages.length - 1); const p = pages[reportPage];
   const draft = r.baseline.status !== "approved"; const base = `${r.room.id}${draft ? "-DRAFT" : ""}`;
   const regen = async () => {
@@ -185,7 +196,7 @@ function reportReceipt(c: Ctx): HTMLElement {
 }
 
 // ---------- email editor (p21) ----------
-function emailEditor(c: Ctx) {
+export function emailEditor(c: Ctx) {
   const r = c.room; const files = artifactFiles(r).map(f => f[0]);
   const st = { attach: new Set(files.filter(f => !f.endsWith(".jsonl") && f !== "plan.json")), preview: false };
   const inp = (v: string, label: string) => h("input", { value: v, "aria-label": label, placeholder: label === "To" ? "name@company.example" : "" }) as HTMLInputElement;
@@ -229,7 +240,7 @@ function emailEditor(c: Ctx) {
 }
 
 // ---------- edit project and delete (p23) ----------
-function editProjectDrawer(c: Ctx) {
+export function editProjectDrawer(c: Ctx) {
   const r = c.room.room;
   const f = (label: string, el: HTMLElement) => h("label", { class: "field" }, h("span", {}, label), el);
   const name = h("input", { value: r.name }) as HTMLInputElement, owner = h("input", { value: r.owner }) as HTMLInputElement;
@@ -255,7 +266,7 @@ function editProjectDrawer(c: Ctx) {
 }
 
 // ---------- evidence summary (p9) ----------
-function evidenceSummary(c: Ctx): HTMLElement {
+export function evidenceSummary(c: Ctx): HTMLElement {
   const r = c.room; const nodes = r.nodes.filter(n => !["rejected", "not_applicable"].includes(n.status));
   const rows = r.sources.map(sr => { const used = nodes.filter(n => n.ev.some(e => e.split("#")[0] === sr.id)); const ok = used.filter(n => SETTLED.includes(n.status)).length;
     return h("tr", { class: "click", onclick: () => sourceDrawer(c, sr) }, h("td", {}, h("b", {}, sr.title), h("div", { class: "note" }, `${sr.id} · ${sr.version}`)), h("td", { class: "num" }, String(sr.sections.length)),
@@ -269,9 +280,9 @@ function evidenceSummary(c: Ctx): HTMLElement {
 }
 
 // ---------- document ⋯ menu ----------
-function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
+export function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
 document.addEventListener("click", e => { if (!(e.target as HTMLElement).closest?.(".menu, .dots")) closeMenus(); });
-function docMenu(c: Ctx, sr: Source, anchor: HTMLElement) {
+export function docMenu(c: Ctx, sr: Source, anchor: HTMLElement) {
   closeMenus(); const live = !["superseded", "withdrawn"].includes(sr.status); const busy = agentBusy(c.room);
   const item = (label: string, on: () => void, disabled = false, title?: string) => h("button", { role: "menuitem", disabled, title, onclick: () => { closeMenus(); on(); } }, label);
   const m = h("div", { class: "menu", role: "menu" }, item("View details", () => sourceDrawer(c, sr)),
@@ -280,7 +291,7 @@ function docMenu(c: Ctx, sr: Source, anchor: HTMLElement) {
   const b = anchor.getBoundingClientRect(); m.style.top = `${b.bottom + window.scrollY + 4}px`; m.style.left = `${Math.max(8, b.right + window.scrollX - 190)}px`;
   document.body.appendChild(m); (m.querySelector("button:not([disabled])") as HTMLElement | null)?.focus();
 }
-function withdrawDrawer(c: Ctx, sr: Source) {
+export function withdrawDrawer(c: Ctx, sr: Source) {
   const r = c.room; const only = r.nodes.filter(n => n.ev.length && n.ev.every(e => e.split("#")[0] === sr.id) && !["rejected", "not_applicable"].includes(n.status));
   const ta = h("textarea", { rows: 3, placeholder: "Why is this document withdrawn? (required)" }) as HTMLTextAreaElement;
   c.drawer(`Withdraw ${sr.title}`, h("div", {}, h("p", {}, "The document stays on record with its checksum, but stops counting as evidence."),
@@ -290,7 +301,7 @@ function withdrawDrawer(c: Ctx, sr: Source) {
 }
 
 // ---------- connectivity example (capture drawer) ----------
-const CONNECTIVITY_EXAMPLE = `# Business connectivity — example requirements
+export const CONNECTIVITY_EXAMPLE = `# Business connectivity — example requirements
 
 ## 1 Scope
 Business Internet orders for single-site customers. Each order carries one access line and one managed or customer router.
@@ -308,18 +319,18 @@ If access provisioning fails, the order is held and the customer contact is noti
 ## 5 Inventory
 Each access line is recorded as a logical resource in inventory, linked to the physical port it uses.
 `;
-function connectivityExampleFile() { return new File([CONNECTIVITY_EXAMPLE], "business-connectivity-example.md", { type: "text/markdown" }); }
+export function connectivityExampleFile() { return new File([CONNECTIVITY_EXAMPLE], "business-connectivity-example.md", { type: "text/markdown" }); }
 
 // ---------- dismissed priority actions and side panel ----------
-function dismissedKey(r: Room) { return `scd-dismissed-${r.room.id}`; }
-function isDismissed(r: Room, title: string) { return store<string[]>(dismissedKey(r), []).includes(title); }
-function dismiss(r: Room, title: string) { save(dismissedKey(r), [...new Set([...store<string[]>(dismissedKey(r), []), title])]); }
-function undismissAll(r: Room) { save(dismissedKey(r), []); }
-function panelCollapsed() { return store<boolean>("scd-panel-collapsed", false); }
-function setPanelCollapsed(v: boolean) { save("scd-panel-collapsed", v); }
+export function dismissedKey(r: Room) { return `scd-dismissed-${r.room.id}`; }
+export function isDismissed(r: Room, title: string) { return store<string[]>(dismissedKey(r), []).includes(title); }
+export function dismiss(r: Room, title: string) { save(dismissedKey(r), [...new Set([...store<string[]>(dismissedKey(r), []), title])]); }
+export function undismissAll(r: Room) { save(dismissedKey(r), []); }
+export function panelCollapsed() { return store<boolean>("scd-panel-collapsed", false); }
+export function setPanelCollapsed(v: boolean) { save("scd-panel-collapsed", v); }
 
 // ---------- voice input for the ask box ----------
-function micButton(inp: HTMLInputElement, c: Ctx) {
+export function micButton(inp: HTMLInputElement, c: Ctx) {
   const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
   const b = h("button", { class: "mic", "aria-label": SR ? "Dictate" : "Voice input is not available in this browser", title: SR ? "Dictate" : "Voice input is not available in this browser", disabled: !SR }, "🎙") as HTMLButtonElement;
   if (!SR) return b;

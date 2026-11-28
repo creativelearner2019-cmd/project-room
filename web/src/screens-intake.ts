@@ -1,8 +1,14 @@
+import { UPLOAD } from "./rules";
+import type { Room, Source } from "./rules";
+import { btn, h } from "./ui";
+import type { Ctx } from "./ui";
+import { agentBusy, connectivityExampleFile } from "./screens-extra";
+
 // New project form and Capture documents drawer (wireframe p1 "New project", p2–p4 "Capture documents").
 
-const SCOPES = ["OSM COM", "OSM SOM", "UIM", "Network Inventory", "ASAP"];
+export const SCOPES = ["OSM COM", "OSM SOM", "UIM", "Network Inventory", "ASAP"];
 
-function newProjectDrawer(c: Ctx) {
+export function newProjectDrawer(c: Ctx) {
   const name = h("input", { placeholder: "e.g. Northstar Systems", "aria-label": "Project name" }) as HTMLInputElement;
   const purpose = h("textarea", { rows: 3, placeholder: "What the cartridge must deliver", "aria-label": "Purpose" }) as HTMLTextAreaElement;
   const boxes = SCOPES.map(sc => { const cb = h("input", { type: "checkbox", value: sc, checked: sc === "OSM COM" }) as HTMLInputElement; return { sc, cb }; });
@@ -26,9 +32,9 @@ function newProjectDrawer(c: Ctx) {
   name.focus();
 }
 
-interface UploadPick { file: File; problem: string | null; state: "ready" | "uploading" | "done" | "refused"; note?: string }
+export interface UploadPick { file: File; problem: string | null; state: "ready" | "uploading" | "done" | "refused"; note?: string }
 
-function uploadDrawer(c: Ctx, replaces?: Source) {
+export function uploadDrawer(c: Ctx, replaces?: Source) {
   if (agentBusy(c.room)) { c.toast("The agent is working on this room. Add documents when it finishes.", true); return; }
   const picks: UploadPick[] = [];
   const cls = h("select", { "aria-label": "Classification" }, ["Internal", "Confidential", "Restricted", "Public"].map(x => h("option", { value: x }, x))) as HTMLSelectElement;

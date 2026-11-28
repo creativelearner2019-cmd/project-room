@@ -1,33 +1,15 @@
 {
   "compilerOptions": {
     "target": "ES2021",
-    "lib": [
-      "ES2021",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2021", "DOM", "DOM.Iterable"],
     "module": "preserve",
+    "moduleResolution": "bundler",
     "strict": true,
     "noImplicitAny": false,
     "skipLibCheck": true,
-    "removeComments": true,
-    "rootDir": "src",
-    "outDir": "build",
-    "moduleDetection": "legacy"
+    "noEmit": true,
+    "isolatedModules": true,
+    "types": []
   },
-  "files": [
-    "src/model.ts",
-    "src/rules.ts",
-    "src/bridge.ts",
-    "src/ui.ts",
-    "src/screens-room.ts",
-    "src/screens-review.ts",
-    "src/screens-model.ts",
-    "src/screens-delivery.ts",
-    "src/screens-intake.ts",
-    "src/screens-extra.ts",
-    "src/screens-model2.ts",
-    "src/screens-team.ts",
-    "src/main.ts"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "*.config.ts"]
 }

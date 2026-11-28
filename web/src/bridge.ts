@@ -1,12 +1,19 @@
+declare const __SAMPLE_WS__: any;
+import { Model } from "./model";
+import { CLOSED, NEEDS_RATIONALE, Rules, SETTLED, UPLOAD } from "./rules";
+import type { Audit, Person, Result, Room, Task } from "./rules";
+import { ITEM_STATUS } from "./ui";
+
+
 // Connects the screens to their data.
 // HostBackend: inside an MCP Apps host. Talks JSON-RPC over postMessage; the host proxies
 //   tools/call to the scd-studio Python server, which enforces every rule.
 // DemoBackend: opened as a plain file (static dashboard preview). Same tool names, simulated
 //   locally with the same rules, clearly labelled as demo.
 
-interface Backend { mode: "host" | "demo"; theme?: string; initialView?: any; onChange?: (r: Room) => void; load(): Promise<Room>; call(tool: string, args?: any): Promise<Result>; ask(text: string): Promise<void>; resize?(h: number): void }
+export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: any; onChange?: (r: Room) => void; load(): Promise<Room>; call(tool: string, args?: any): Promise<Result>; ask(text: string): Promise<void>; resize?(h: number): void }
 
-class HostBackend implements Backend {
+export class HostBackend implements Backend {
   mode: "host" = "host"; theme?: string; initialView?: any;
   private id = 0; private pending = new Map<number, (v: any) => void>();
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
@@ -42,7 +49,7 @@ class HostBackend implements Backend {
   resize(h: number) { window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/size-changed", params: { height: h } }, "*"); }
 }
 
-class DemoBackend implements Backend {
+export class DemoBackend implements Backend {
   mode: "demo" = "demo"; private r: Room; private rooms = new Map<string, Room>();
   onChange?: (r: Room) => void; private timer: any = null;
   constructor(seed: Room) { this.r = Rules.normalize(JSON.parse(JSON.stringify(seed))); this.r.room.status = Rules.roomStatus(this.r); this.rooms.set(this.r.room.id, this.r); }
@@ -441,4 +448,4 @@ class DemoBackend implements Backend {
   }
 }
 
-function applyTheme(t: string) { document.documentElement.dataset.theme = t === "light" ? "light" : "dark"; }
+export function applyTheme(t: string) { document.documentElement.dataset.theme = t === "light" ? "light" : "dark"; }

@@ -1,7 +1,15 @@
+import { Model } from "./model";
+import { Rules } from "./rules";
+import type { Result, Room } from "./rules";
+import type { Backend } from "./bridge";
+import { newProjectDrawer, uploadDrawer } from "./screens-intake";
+import { agentBusy, dismiss, editProjectDrawer, emailEditor, isDismissed, micButton, panelCollapsed, setPanelCollapsed, undismissAll } from "./screens-extra";
+import { rolesBanner } from "./screens-team";
+
 // Small DOM helpers and the shared page chrome (header, Ask box, actions panel, drawers).
 
-type Kid = Node | string | number | null | undefined | false | Kid[];
-function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): HTMLElement {
+export type Kid = Node | string | number | null | undefined | false | Kid[];
+export function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): HTMLElement {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v === undefined || v === null || v === false) continue;
@@ -9,49 +17,49 @@ function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): HTMLEl
   }
   add(el, kids); return el;
 }
-function add(el: Node, kids: Kid[]): void { for (const k of kids) { if (k === null || k === undefined || k === false) continue; if (Array.isArray(k)) add(el, k); else el.appendChild(typeof k === "object" ? k : document.createTextNode(String(k))); } }
-const SVGNS = "http://www.w3.org/2000/svg";
-function s(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): SVGElement {
+export function add(el: Node, kids: Kid[]): void { for (const k of kids) { if (k === null || k === undefined || k === false) continue; if (Array.isArray(k)) add(el, k); else el.appendChild(typeof k === "object" ? k : document.createTextNode(String(k))); } }
+export const SVGNS = "http://www.w3.org/2000/svg";
+export function s(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): SVGElement {
   const el = document.createElementNS(SVGNS, tag);
   for (const [k, v] of Object.entries(attrs)) { if (v === undefined || v === null || v === false) continue; if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else el.setAttribute(k, String(v)); }
   add(el, kids); return el;
 }
 
-const ROOM_STATUS: Record<string, [string, string]> = {
+export const ROOM_STATUS: Record<string, [string, string]> = {
   capturing: ["Capturing documents", "teal"], agent_reviewing: ["Agent reviewing", "teal"], needs_review: ["Needs review", "orange"],
   confirm_interpretation: ["Confirm interpretation", "orange"], agent_planning: ["Agent preparing plan", "teal"], awaiting_approval: ["Awaiting approval", "orange"],
   executing: ["Executing", "teal"], awaiting_baseline: ["Awaiting baseline approval", "orange"], completed: ["Completed", "green"],
 };
-const ITEM_STATUS: Record<string, [string, string, string]> = {
+export const ITEM_STATUS: Record<string, [string, string, string]> = {
   approved: ["Approved", "green", "#8bd17c"], approved_conditions: ["Approved with conditions", "green", "#8bd17c"], proposed: ["Proposed", "teal", "#2b7f9e"],
   inferred: ["Inferred", "purple", "#9b8fd0"], conflict: ["Conflict", "red", "#d8392a"], incomplete: ["Incomplete", "amber", "#e1a03a"],
   impacted: ["Impacted", "orange", "#c4690f"], rejected: ["Rejected", "", "#4b5b70"], not_applicable: ["Not applicable", "outline", "#4b5b70"], rework: ["Rework", "orange", "#c4690f"],
   open: ["Open", "red", "#d8392a"], resolved: ["Resolved", "green", "#8bd17c"], accepted_risk: ["Accepted risk", "amber", "#e1a03a"], deferred: ["Deferred", "outline", "#4b5b70"],
 };
-const TYPE_LABEL: Record<string, string> = {
+export const TYPE_LABEL: Record<string, string> = {
   product_spec: "Product Spec", fulfillment_pattern: "Fulfillment pattern", cfs: "CFS", rfs: "RFS", resource_logical: "Logical resource", resource_physical: "Physical resource", network_entity: "Network entity",
   system: "System", requirement: "Requirement", decision: "Decision", assumption: "Assumption", fulfillment_step: "Fulfillment step", gap: "Gap", domain: "Domain", attribute: "Characteristic",
 };
 // every other ontology class gets its ontology label
 for (const c of Model.ONTOLOGY.classes) if (!(c.id in TYPE_LABEL)) TYPE_LABEL[c.id] = c.label;
-function roomPill(st: string) { const [l, c] = ROOM_STATUS[st] || [st, ""]; return h("span", { class: `pill ${c}` }, l); }
-function pill(st: string) { const [l, c] = ITEM_STATUS[st] || [st.replace(/_/g, " "), ""]; return h("span", { class: `pill ${c}` }, l); }
-function color(st: string) { return (ITEM_STATUS[st] || ["", "", "#4b5b70"])[2]; }
-function fmt(t: string | null | undefined) {
+export function roomPill(st: string) { const [l, c] = ROOM_STATUS[st] || [st, ""]; return h("span", { class: `pill ${c}` }, l); }
+export function pill(st: string) { const [l, c] = ITEM_STATUS[st] || [st.replace(/_/g, " "), ""]; return h("span", { class: `pill ${c}` }, l); }
+export function color(st: string) { return (ITEM_STATUS[st] || ["", "", "#4b5b70"])[2]; }
+export function fmt(t: string | null | undefined) {
   if (!t) return "—"; const d = new Date(t.length <= 10 ? t + "T00:00:00" : t);
   return isNaN(+d) ? t : d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", ...(t.length > 10 ? { hour: "numeric", minute: "2-digit" } : {}) });
 }
-function time(t: string) { const d = new Date(t); return isNaN(+d) ? t : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }); }
-function plural(n: number, w: string, p?: string) { return `${n} ${n === 1 ? w : p || w + "s"}`; }
+export function time(t: string) { const d = new Date(t); return isNaN(+d) ? t : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }); }
+export function plural(n: number, w: string, p?: string) { return `${n} ${n === 1 ? w : p || w + "s"}`; }
 
-interface Ctx {
+export interface Ctx {
   room: Room; be: Backend; screen: string; param?: string; dashboard: boolean;
   go(screen: string, param?: string): void; act(tool: string, args?: any): Promise<boolean>; toast(msg: string, err?: boolean): void;
   callRaw(tool: string, args?: any): Promise<Result>; setRoom(room: Room, screen?: string, keepOverlay?: boolean): void;
   drawer(title: string, body: HTMLElement, footer?: HTMLElement): void; sheet(title: string, sub: string, body: HTMLElement, footer?: HTMLElement): void; close(): void;
 }
 
-function header(c: Ctx, opts: { crumb?: string; title?: string; pill?: HTMLElement | null; meta?: string } = {}) {
+export function header(c: Ctx, opts: { crumb?: string; title?: string; pill?: HTMLElement | null; meta?: string } = {}) {
   const r = c.room;
   return h("div", {},
     h("div", { class: "crumb" }, opts.crumb ?? "Projects"),
@@ -62,7 +70,7 @@ function header(c: Ctx, opts: { crumb?: string; title?: string; pill?: HTMLEleme
     askBox(c));
 }
 
-function askBox(c: Ctx, placeholder = "Ask Oracle") {
+export function askBox(c: Ctx, placeholder = "Ask Oracle") {
   const inp = h("input", { placeholder, "aria-label": "Ask the assistant" }) as HTMLInputElement;
   const send = async () => {
     const t = inp.value.trim(); if (!t) return;
@@ -76,15 +84,15 @@ function askBox(c: Ctx, placeholder = "Ask Oracle") {
     micButton(inp, c), h("button", { onclick: send, "aria-label": "Send" }, "↑"));
 }
 
-function headline(title: string, sub?: string) { return h("div", { class: "headline" }, h("h2", {}, title), sub ? h("p", {}, sub) : null); }
-function sec(label: string, title: string, by?: string, ...kids: Kid[]) { return h("section", { class: "sec" }, h("div", { class: "sec-label" }, label), h("h3", {}, title), by ? h("div", { class: "by" }, by) : null, ...kids); }
-function btn(label: string, on: () => void, cls = "", disabled = false, title?: string) { return h("button", { class: `btn ${cls}`, onclick: on, disabled, title }, label); }
-function gated(label: string, why: string[], on: () => void, cls = "solid") {
+export function headline(title: string, sub?: string) { return h("div", { class: "headline" }, h("h2", {}, title), sub ? h("p", {}, sub) : null); }
+export function sec(label: string, title: string, by?: string, ...kids: Kid[]) { return h("section", { class: "sec" }, h("div", { class: "sec-label" }, label), h("h3", {}, title), by ? h("div", { class: "by" }, by) : null, ...kids); }
+export function btn(label: string, on: () => void, cls = "", disabled = false, title?: string) { return h("button", { class: `btn ${cls}`, onclick: on, disabled, title }, label); }
+export function gated(label: string, why: string[], on: () => void, cls = "solid") {
   return h("div", {}, btn(label, on, cls, why.length > 0, why.join(" ")), why.length ? h("div", { class: "why" }, "Not available yet: " + why.join(" ")) : null);
 }
 
 // Priority actions derived from room state (wireframe: "Actions and communications").
-function actionsPanel(c: Ctx) {
+export function actionsPanel(c: Ctx) {
   const r = c.room; const acts: HTMLElement[] = []; let hidden = 0;
   const act = (kind: string, prio: string, title: string, text: string, label: string, on: () => void) => {
     if (isDismissed(r, title)) { hidden++; return; }
@@ -116,7 +124,7 @@ function actionsPanel(c: Ctx) {
       h("div", { class: "item", style: "border:0" }, h("b", {}, "Email · COM generation inputs ready"), h("p", {}, `${r.room.name}: the handoff bundle and report are available.`), btn("Write email", () => emailEditor(c), "quiet"))) : null));
 }
 
-function openQuestions(c: Ctx, onlyId?: string) {
+export function openQuestions(c: Ctx, onlyId?: string) {
   const r = c.room; const qs = Rules.openFindings(r).filter(f => !onlyId || f.id === onlyId);
   const body = h("div", {});
   if (!qs.length) body.appendChild(h("p", { class: "empty" }, "No open questions."));
@@ -132,10 +140,10 @@ function openQuestions(c: Ctx, onlyId?: string) {
   c.drawer("Answer Validation Questions", body, foot);
 }
 
-function download(name: string, text: string) {
+export function download(name: string, text: string) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function evidenceBlock(r: Room, refs: string[]) {
+export function evidenceBlock(r: Room, refs: string[]) {
   if (!refs.length) return h("p", { class: "empty" }, "No source evidence. Needs documented human rationale.");
   return h("div", {}, refs.map(ref => { const { src, sec: e } = Rules.ev(r, ref);
     return h("div", { class: "item" }, h("div", { class: "meta" }, `${src?.title ?? ref} · ${e?.loc ?? ""} · ${src?.version ?? ""}`), h("p", { style: "color:var(--text)" }, e ? `“${e.text}”` : "Location not found")); }));

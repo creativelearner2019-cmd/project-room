@@ -1,13 +1,21 @@
+import { CLOSED, REQ_TYPES, SETTLED, Rules } from "./rules";
+import type { GNode } from "./rules";
+import { ITEM_STATUS, TYPE_LABEL, btn, color, evidenceBlock, h, header, headline, pill, plural, s, sec } from "./ui";
+import type { Ctx } from "./ui";
+import { sourceDrawer } from "./screens-room";
+import { uploadDrawer } from "./screens-intake";
+import { workspaceCompare } from "./screens-model2";
+
 // Knowledge graph explorer, Service Fulfillment viewer, Network & Resource viewer.
 
-interface LNode { id: string; label: string; status: string; sub?: string }
-function wrap(t: string, max: number): string[] {
+export interface LNode { id: string; label: string; status: string; sub?: string }
+export function wrap(t: string, max: number): string[] {
   const out: string[] = []; let line = "";
   for (let w of t.split(" ")) { if (w.length > max) w = w.slice(0, max - 1) + "…"; if ((line + " " + w).trim().length > max && line) { out.push(line); line = w; } else line = (line + " " + w).trim(); }
   if (line) out.push(line); return out.slice(0, 2);
 }
 // Layered diagram: columns of nodes, curved links, status colours, click to select.
-function layered(cols: { title: string; nodes: LNode[] }[], edges: { from: string; to: string; status: string; label?: string }[], sel: string | undefined, onSel: (id: string) => void, hi?: Set<string>) {
+export function layered(cols: { title: string; nodes: LNode[] }[], edges: { from: string; to: string; status: string; label?: string }[], sel: string | undefined, onSel: (id: string) => void, hi?: Set<string>) {
   const bw = 156, bh = 38, colGap = 44, rowGap = 14, top = 34;
   const W = cols.length * bw + (cols.length - 1) * colGap + 56;
   const pos = new Map<string, { x: number; y: number }>();
@@ -36,11 +44,11 @@ function layered(cols: { title: string; nodes: LNode[] }[], edges: { from: strin
         s("title", {}, `${n.label} — ${(ITEM_STATUS[n.status] || [n.status])[0]}${n.sub ? " · " + n.sub : ""}`));
     })));
 }
-function statusLegend(sts = ["approved", "proposed", "inferred", "incomplete", "conflict"]) {
+export function statusLegend(sts = ["approved", "proposed", "inferred", "incomplete", "conflict"]) {
   return h("div", { class: "legend" }, sts.map(st => h("span", {}, h("i", { style: `background:${color(st)}` }), ITEM_STATUS[st][0])), h("span", {}, "Dashed line = not yet approved"));
 }
 
-function screenGraph(c: Ctx): HTMLElement {
+export function screenGraph(c: Ctx): HTMLElement {
   const r = c.room; const [selId, mode] = (c.param || "").split("|");
   const withFlow = mode === "flow"; const osm = mode === "osm";
   const L = (n: GNode): LNode => ({ id: n.id, label: n.label, status: n.status, sub: TYPE_LABEL[n.type] });
@@ -85,8 +93,8 @@ function screenGraph(c: Ctx): HTMLElement {
       : selSrc ? h("div", { style: "margin-top:24px" }, btn(`Open ${selSrc.title}`, () => sourceDrawer(c, selSrc))) : null);
 }
 
-const STAGES = ["intake", "validation", "decomposition", "orchestration", "activation", "completion"];
-function screenSF(c: Ctx): HTMLElement {
+export const STAGES = ["intake", "validation", "decomposition", "orchestration", "activation", "completion"];
+export function screenSF(c: Ctx): HTMLElement {
   const r = c.room; const [selId, aud] = (c.param || "").split("|"); const impl = aud === "impl";
   const steps = r.nodes.filter(n => n.type === "fulfillment_step" && n.stage !== "exception");
   if (!steps.length) return h("div", {}, header(c), headline("No order flow yet.", "Fulfillment steps appear here once documents are extracted."), h("div", { class: "btns" }, btn("Add documents", () => uploadDrawer(c))));
@@ -156,7 +164,7 @@ function screenSF(c: Ctx): HTMLElement {
     h("div", { style: "margin-top:34px" }, workspaceCompare(c)));
 }
 
-function screenNRM(c: Ctx): HTMLElement {
+export function screenNRM(c: Ctx): HTMLElement {
   const r = c.room; const selId = c.param;
   const L = (n: GNode): LNode => ({ id: n.id, label: n.label, status: n.status, sub: TYPE_LABEL[n.type] });
   const by = (ts: string[]) => r.nodes.filter(n => ts.includes(n.type)).map(L);

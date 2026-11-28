@@ -1,13 +1,20 @@
+import { Rules } from "./rules";
+
+import { TYPE_LABEL, btn, fmt, h, openQuestions, s } from "./ui";
+import type { Ctx } from "./ui";
+import { sourceDrawer } from "./screens-room";
+
+
 // People and roles (approved roles.json), team sharing through git, and room search.
 
-const ROLE_NAMES: [string, string][] = [["viewer", "Viewer"], ["reviewer", "Reviewer"], ["approver", "Approver"], ["release_authority", "Release authority"], ["technical_lead", "Technical lead"]];
+export const ROLE_NAMES: [string, string][] = [["viewer", "Viewer"], ["reviewer", "Reviewer"], ["approver", "Approver"], ["release_authority", "Release authority"], ["technical_lead", "Technical lead"]];
 
-function rolesBanner(c: Ctx): HTMLElement | null {
+export function rolesBanner(c: Ctx): HTMLElement | null {
   const p = (c.room as any).rolesProblem;
   return p ? h("div", { class: "why banner-warn", role: "alert" }, `Roles are suspended: ${p} Nobody can approve until an approver restores the last approved roles.json (for example with git) or saves the people list again.`) : null;
 }
 
-function peopleEditor(c: Ctx): HTMLElement {
+export function peopleEditor(c: Ctx): HTMLElement {
   const r = c.room; const rv = (r as any).roles;
   const rows = r.people.map(p => ({ ...p, logins: [...((p as any).logins || [])], roles: [...p.roles] }));
   const body = h("tbody", {});
@@ -32,7 +39,7 @@ function peopleEditor(c: Ctx): HTMLElement {
     h("div", { class: "btns" }, btn("Save people and roles", () => c.act("update_roles", { people: rows, rationale: why.value }), "quiet", !Rules.has(r, "approver"), Rules.has(r, "approver") ? undefined : "Only an approver can change roles.")));
 }
 
-function teamPanel(c: Ctx): HTMLElement {
+export function teamPanel(c: Ctx): HTMLElement {
   const g: any = (c.room as any).git || { repo: false };
   const out = h("div", {});
   const sync = async (resolve = "") => {
@@ -55,8 +62,8 @@ function teamPanel(c: Ctx): HTMLElement {
     out);
 }
 
-let searchQ = "";
-function searchBox(c: Ctx): HTMLElement {
+export let searchQ = "";
+export function searchBox(c: Ctx): HTMLElement {
   const inp = h("input", { placeholder: "Search items, document sections and findings", value: searchQ, "aria-label": "Search the room" }) as HTMLInputElement;
   const out = h("div", { class: "hits" });
   const show = (hits: any[]) => out.replaceChildren(...(hits.length ? hits.map(x => h("div", { class: "item click", onclick: () => x.kind === "item" ? c.go("review", x.ref) : x.kind === "finding" ? openQuestions(c, x.ref) : (() => { const s = c.room.sources.find(y => y.id === x.ref.split("#")[0]); if (s) sourceDrawer(c, s); })() },

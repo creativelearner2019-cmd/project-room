@@ -1,11 +1,20 @@
+import { Model } from "./model";
+import { MODEL_TYPES, REQ_TYPES, Rules, SETTLED } from "./rules";
+import type { GNode, Room, Task, ViewSpec } from "./rules";
+import { ITEM_STATUS, TYPE_LABEL, btn, color, download, fmt, gated, h, header, headline, pill, plural, s, sec } from "./ui";
+import type { Ctx } from "./ui";
+import { layered, statusLegend, wrap } from "./screens-model";
+import { emailEditor, planRunPanel, reportReceipt } from "./screens-extra";
+import { compareView, flowView, manifestBlock, reworkCard, validationCard, versionCard } from "./screens-model2";
+
 // Plan board (wireframe p14–p18), Handoff cockpit (p19–p21, p26–p29), Exploration view.
 
-const TASK_ST: Record<string, [string, string, string]> = {
+export const TASK_ST: Record<string, [string, string, string]> = {
   done: ["Done", "green", "#8bd17c"], ready: ["Ready", "teal", "#2b7f9e"], needs_package: ["Needs input approval", "amber", "#e1a03a"],
   blocked: ["Blocked", "red", "#d8392a"], waiting: ["Waiting", "outline", "#5d6f84"], waiting_plan: ["Plan not approved", "outline", "#5d6f84"],
   output_review: ["Output to review", "purple", "#9b8fd0"], running: ["Running", "teal", "#4cb3b4"], failed: ["Failed", "red", "#d8392a"],
 };
-function taskGraph(c: Ctx): Element {
+export function taskGraph(c: Ctx): Element {
   const r = c.room;
   if (!r.plan.tasks.length) return h("p", { class: "empty" }, "No plan yet. The planning agent proposes one once the interpretation is confirmed."); const depth = new Map<string, number>();
   const d = (t: Task): number => { if (depth.has(t.id)) return depth.get(t.id)!; const v = t.deps.length ? 1 + Math.max(...t.deps.map(x => d(r.plan.tasks.find(y => y.id === x)!))) : 0; depth.set(t.id, v); return v; };
@@ -24,7 +33,7 @@ function taskGraph(c: Ctx): Element {
         s("text", { x: p.x + 10, y: p.y + 52, "font-size": 10, fill: col }, lbl), s("title", {}, `${t.title}: ${st.why}`)); }));
 }
 
-function manifest(r: Room, t: Task) {
+export function manifest(r: Room, t: Task) {
   const inputs = r.nodes.filter(n => SETTLED.includes(n.status) && n.status !== "rejected").map(n => n.id);
   return { manifestId: `MF-${r.room.id}-p${r.plan.version}-${t.id}`, task: t.id, planVersion: r.plan.version, capability: t.capability, skillVersion: "0.1.0",
     requestor: r.user.name, hostContext: "supplied by AI host at run time", approvedInputs: inputs,
@@ -32,7 +41,7 @@ function manifest(r: Room, t: Task) {
     sourceRefs: r.sources.map(sr => `${sr.id}@${sr.version}:${sr.checksum}`), expectedOutputs: [`${t.id}-output.json`], correlationId: `corr-${t.id}-${r.audit.length}` };
 }
 
-function screenPlan(c: Ctx): HTMLElement {
+export function screenPlan(c: Ctx): HTMLElement {
   const r = c.room; const why = Rules.planGate(r).filter(w => !w.startsWith("Plan is already"));
   const approved = r.plan.status === "approved";
   const t = approved ? (r.plan.tasks.every(x => x.status === "done") ? `Resolution plan v${r.plan.version} completed` : `Executing approved plan v${r.plan.version}.`)
@@ -67,14 +76,14 @@ function screenPlan(c: Ctx): HTMLElement {
       approved ? h("p", { class: "note", style: "margin-top:12px" }, `Plan v${r.plan.version} approved. A material change to an approved input sends it back for re-review.`) : null));
 }
 
-function packageDrawer(c: Ctx, t: Task) {
+export function packageDrawer(c: Ctx, t: Task) {
   const m = manifest(c.room, t);
   void m;
   c.drawer(`Input package · ${t.id}`, h("div", {}, h("p", {}, `${t.title} — runs through capability ${t.capability}. The manifest is written once when approved; any later change to its inputs is detected and blocks the run.`),
     manifestBlock(c, t), h("p", { class: "note" }, "Only approved items, approved links and approved upstream outputs are included.")),
     h("div", { class: "btns" }, btn("Approve input package", async () => { if (await c.act("approve_input_package", { task_id: t.id })) c.close(); }, "solid"), btn("Cancel", () => c.close(), "quiet")));
 }
-function outputDrawer(c: Ctx, t: Task) {
+export function outputDrawer(c: Ctx, t: Task) {
   const ta = h("textarea", { rows: 3, placeholder: "Rationale (required to reject)" }) as HTMLTextAreaElement;
   c.drawer(`Output review · ${t.id}`, h("div", {}, h("p", {}, `${t.agent} produced ${t.output}.`),
     t.capability === "scd-spec-handoff" ? h("div", {}, c.room.handoff.report ? h("p", { class: c.room.handoff.report.passed ? "note" : "why" }, `Validation ${c.room.handoff.report.passed ? "passed" : "failed"} · ${c.room.handoff.report.specFingerprint}`) : null,
@@ -84,7 +93,7 @@ function outputDrawer(c: Ctx, t: Task) {
       btn("Reject output", async () => { if (await c.act("review_output", { task_id: t.id, decision: "reject", rationale: ta.value })) c.close(); }, "danger")));
 }
 
-function screenHandoff(c: Ctx): HTMLElement {
+export function screenHandoff(c: Ctx): HTMLElement {
   const r = c.room; const { spec, excluded } = Rules.spec(r);
   const bGate = Rules.baselineGate(r).filter(w => !w.startsWith("Baseline already")); const rGate = Rules.releaseGate(r).filter(w => !w.startsWith("Bundle already"));
   const approved = r.baseline.status === "approved"; const released = r.handoff.released;
@@ -132,7 +141,7 @@ function screenHandoff(c: Ctx): HTMLElement {
     (() => { const rw = reworkCard(c); return rw ? h("div", { style: "margin-top:28px" }, rw) : null; })());
 }
 
-const PRESETS: { ask: string; spec: any }[] = [
+export const PRESETS: { ask: string; spec: any }[] = [
   { ask: "Show conflicts and incomplete items as a table", spec: { type: "table", title: "Conflicts and incomplete items", filter: { statuses: ["conflict", "incomplete"] } } },
   { ask: "Chart items by review status", spec: { type: "chart", title: "Items by review status", groupBy: "status" } },
   { ask: "Matrix of item types by status", spec: { type: "matrix", title: "Item types by status", groupBy: "type", columns: "status" } },
@@ -142,8 +151,8 @@ const PRESETS: { ask: string; spec: any }[] = [
   { ask: "What changed since the last approved spec?", spec: { type: "compare", title: "Approved spec vs current draft", compare: { kind: "spec", a: "v1", b: "draft" } } },
   { ask: "(Unsafe) Build me a custom HTML page", spec: { type: "html", title: "Custom page", html: "<script>alert(1)</script>" } },
 ];
-let exploreDraft = "";
-function screenExplore(c: Ctx): HTMLElement {
+export let exploreDraft = "";
+export function screenExplore(c: Ctx): HTMLElement {
   const r = c.room;
   let spec: any = null; try { spec = c.param ? JSON.parse(c.param) : null; } catch { spec = null; }
   const errs = spec ? Rules.validateView(spec) : [];
@@ -163,7 +172,7 @@ function screenExplore(c: Ctx): HTMLElement {
     spec && !errs.length ? h("div", { class: "card", style: "margin-top:28px" }, h("div", { class: "sec-label" }, "Exploration view"), h("h3", { style: "font:400 19px var(--serif);margin:0 0 12px" }, spec.title), renderView(c, spec)) : null);
 }
 
-function renderView(c: Ctx, v: ViewSpec): HTMLElement | SVGElement {
+export function renderView(c: Ctx, v: ViewSpec): HTMLElement | SVGElement {
   const r = c.room;
   if (v.type === "flow") return flowView(c, v);
   if (v.type === "compare") return compareView(c, v);

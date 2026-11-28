@@ -1,16 +1,28 @@
+import "./styles.css";
+import type { Room } from "./rules";
+import { DemoBackend, HostBackend, applyTheme } from "./bridge";
+import type { Backend } from "./bridge";
+import { actionsPanel, h } from "./ui";
+import type { Ctx } from "./ui";
+import { screenHome, screenRoom } from "./screens-room";
+import { screenReview } from "./screens-review";
+import { screenGraph, screenNRM, screenSF } from "./screens-model";
+import { screenExplore, screenHandoff, screenPlan } from "./screens-delivery";
+import { panelCollapsed, progressPanel, tickSince } from "./screens-extra";
+
 // App shell: routing, rendering, drawers and toasts. One bundle serves every screen;
 // each MCP App resource just sets a different starting screen.
 
 declare const __SEED__: Room;
 declare const __SCREEN__: string;
 
-const SCREENS: [string, string, (c: Ctx) => HTMLElement][] = [
+export const SCREENS: [string, string, (c: Ctx) => HTMLElement][] = [
   ["home", "Projects", screenHome], ["room", "Project room", screenRoom], ["review", "Review", screenReview], ["graph", "Graph", screenGraph],
   ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["plan", "Plan", screenPlan], ["handoff", "Handoff", screenHandoff], ["explore", "Explore", screenExplore],
 ];
-const WIDE = new Set(["graph", "sf", "nrm", "explore"]);
+export const WIDE = new Set(["graph", "sf", "nrm", "explore"]);
 
-const App = {
+export const App = {
   be: null as any as Backend, room: null as any as Room, screen: "room", param: undefined as string | undefined, overlay: null as HTMLElement | null,
   async start() {
     const embedded = window.parent !== window;

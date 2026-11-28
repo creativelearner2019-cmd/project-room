@@ -1,3 +1,7 @@
+import type { Ev } from "./rules";
+
+
+
 // Design model logic for the screens: SCD ontology checks, spec.json in the cartridge generator's format, its
 // validation report, version comparison and input-package manifests. A line-for-line mirror of
 // plugin/server/scd_studio/model.py; tests/test_parity.py runs both on the same rooms and compares the results.
@@ -6,7 +10,7 @@ declare const __ONTOLOGY__: any;
 declare const __SPEC_SCHEMA__: any;
 declare const __SAMPLE_WS__: any;
 
-const Model = (() => {
+export const Model = (() => {
   const ONTOLOGY = __ONTOLOGY__;
   const SPEC_SCHEMA = __SPEC_SCHEMA__;
   const CLASSES: Record<string, any> = Object.fromEntries(ONTOLOGY.classes.map((c: any) => [c.id, c]));
