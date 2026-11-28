@@ -13,6 +13,8 @@ import os
 import pathlib
 import tempfile
 
+import networkx as nx
+
 from . import docparse
 from . import gitsync as G
 from . import model as M
@@ -693,19 +695,9 @@ class Room:
                 errs.append(f"{t.get('id')}: capability {t.get('capability')!r} is not in the capability catalog.")
             errs += [f"{t.get('id')}: unknown dependency {d}." for d in t.get("deps", []) if d not in tids]
             errs += [f"{t.get('id')}: unknown blocker {b}." for b in t.get("blockers", []) if b not in fids]
-        seen, stack = set(), set()
-        graph = {t.get("id"): t.get("deps", []) for t in tasks}
-
-        def cyclic(n):
-            if n in stack:
-                return True
-            if n in seen:
-                return False
-            seen.add(n); stack.add(n)
-            bad = any(cyclic(d) for d in graph.get(n, []))
-            stack.discard(n)
-            return bad
-        if any(cyclic(n) for n in graph):
+        deps = nx.DiGraph(); deps.add_nodes_from(t.get("id") for t in tasks)
+        deps.add_edges_from((t.get("id"), d) for t in tasks for d in t.get("deps", []))
+        if not nx.is_directed_acyclic_graph(deps):
             errs.append("Task dependencies form a cycle.")
         if errs:
             return self.result(False, " ".join(errs))
@@ -808,13 +800,9 @@ class Room:
         bad = [x for x in task_ids or [] if x not in tasks]
         if bad or not task_ids:
             return self.result(False, f"Name the tasks to redo ({', '.join(tasks)}).")
-        scope = set(task_ids)
-        changed = True
-        while changed:  # everything downstream of a reopened task is redone too
-            changed = False
-            for t in r["plan"]["tasks"]:
-                if t["id"] not in scope and set(t["deps"]) & scope:
-                    scope.add(t["id"]); changed = True
+        flow = nx.DiGraph(); flow.add_nodes_from(tasks)  # dependency → task: everything downstream of a reopened task is redone too
+        flow.add_edges_from((d, t["id"]) for t in r["plan"]["tasks"] for d in t["deps"] if d in tasks)
+        scope = set(task_ids).union(*(nx.descendants(flow, x) for x in task_ids))
         wid = f"RW-{len(r['reworks']) + 1}"
         snap = {k: r[k] for k in ("nodes", "edges", "findings", "plan", "baseline", "handoff", "artifacts", "interpretations")}
         d = self.folder / "rework" / wid; d.mkdir(parents=True, exist_ok=True)

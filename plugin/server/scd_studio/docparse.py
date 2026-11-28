@@ -1,8 +1,11 @@
 """Local document parser: text with location anchors (page, section, slide and shape, sheet and row,
 diagram element) from PDF, Word, Excel, PowerPoint, Visio, draw.io, Markdown, HTML, CSV, JSON and YAML.
 
-Office and Visio files are read with the standard library (they are zipped XML). PDF uses pypdf when
-it is installed, else the pdftotext command, else it tells the caller to let the host AI read it.
+Libraries, when installed (they are the server's dependencies):
+  Word python-docx · Excel openpyxl · PowerPoint python-pptx · PDF pdfplumber · XML lxml (no entities, no network)
+They give the same section anchors as before and richer tables (rows read against their header row, merged
+cells once, dates and numbers as values). When a library is missing, the standard-library reader below it is
+used instead (Office and Visio files are zipped XML; PDF falls back to pypdf, then the pdftotext command).
 Nothing here sends a file anywhere.
 """
 from __future__ import annotations
@@ -17,9 +20,24 @@ import re
 import shutil
 import subprocess
 import urllib.parse
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as _StdET
 import zipfile
 import zlib
+
+try:  # lxml parses faster and survives more real-world files; hardened: no entity expansion, no DTDs, no network
+    from lxml import etree as _LX
+    _PARSER = _LX.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False, remove_comments=True, remove_pis=True)
+
+    class ET:  # the small part of the ElementTree API used here
+        ParseError = (_LX.XMLSyntaxError, _StdET.ParseError)
+
+        @staticmethod
+        def fromstring(data):
+            return _LX.fromstring(data.encode() if isinstance(data, str) else data, _PARSER)
+except ImportError:  # standard library
+    class ET:  # type: ignore[no-redef]
+        ParseError = (_StdET.ParseError,)
+        fromstring = staticmethod(_StdET.fromstring)
 
 MAX_SECTION = 1500
 MAX_SECTIONS = 2000
@@ -72,13 +90,63 @@ def parse(path: str | pathlib.Path) -> dict:
     if not fn:
         o = Out(ext or "unknown"); o.warnings.append(f"{ext or 'This file type'} is not supported by the local parser."); return o.done()
     try:
+        if fn in _STD:
+            try:
+                return fn(f)
+            except Exception:  # noqa: BLE001 — a library that cannot open the file: read it with the standard library
+                return _STD[fn](f)
         return fn(f)
-    except (zipfile.BadZipFile, ET.ParseError, KeyError, UnicodeDecodeError, ValueError) as e:
+    except (zipfile.BadZipFile, *ET.ParseError, KeyError, UnicodeDecodeError, ValueError) as e:
         o = Out(ext[1:]); o.warnings.append(f"Could not read the file: {e.__class__.__name__}: {e}"); return o.done()
+
+
+# ---------------------------------------------------------------- tables, read against their header row
+def _table_lines(rows: list[list[str]]) -> list[str]:
+    """First non-empty row is the header; later rows become 'Header: value | …'. Repeated cells of a merged range appear once."""
+    out, header = [], None
+    for cells in rows:
+        cells = [re.sub(r"\s+", " ", c or "").strip() for c in cells]
+        dedup = [c for i, c in enumerate(cells) if i == 0 or c != cells[i - 1] or not c]
+        if not any(dedup):
+            continue
+        if header is None:
+            header = cells; out.append(" | ".join(dedup)); continue
+        pairs = [f"{h}: {v}" if h and h != v else v for h, v in zip(header + [""] * len(cells), cells) if v]
+        out.append(" | ".join(dict.fromkeys(pairs)))
+    return out
 
 
 # ---------------------------------------------------------------- Word
 def _docx(f) -> dict:
+    try:
+        import docx  # python-docx
+    except ImportError:
+        return _docx_std(f)
+    from docx.table import Table
+    o = Out("Word")
+    d = docx.Document(str(f))
+    head, buf, n = "Start", [], 0
+    def flush():
+        if buf:
+            o.add(head, "\n".join(buf)); buf.clear()
+    for el in d.element.body.iterchildren():
+        if el.tag == f"{W}p":
+            txt = "".join(t.text or "" for t in el.iter(f"{W}t")).strip()
+            style = el.pPr.pStyle.val if el.pPr is not None and el.pPr.pStyle is not None else ""
+            if txt and re.match(r"(?i)^(heading|title|berschrift|titre)", style or ""):
+                flush(); n += 1; head = f"§{n} {txt[:80]}"
+            elif txt:
+                buf.append(txt)
+        elif el.tag == f"{W}tbl":
+            t = Table(el, d)
+            buf += _table_lines([[c.text for c in row.cells] for row in t.rows])
+    flush()
+    if not n:
+        o.warnings.append("No headings found; the document is one section. Use heading styles for finer evidence anchors.")
+    return o.done()
+
+
+def _docx_std(f) -> dict:
     o = Out("Word")
     z = zipfile.ZipFile(f)
     body = ET.fromstring(z.read("word/document.xml")).find(f"{W}body")
@@ -86,7 +154,7 @@ def _docx(f) -> dict:
     def flush():
         if buf:
             o.add(head, "\n".join(buf)); buf.clear()
-    for el in list(body):
+    for el in [c for c in body if isinstance(c.tag, str)]:
         if el.tag == f"{W}p":
             txt = "".join(t.text or "" for t in el.iter(f"{W}t")).strip()
             st = el.find(f"{W}pPr/{W}pStyle")
@@ -111,7 +179,47 @@ def _col(ref: str) -> str:
     return re.match(r"[A-Z]+", ref).group(0)
 
 
+def _cell(v) -> str:
+    import datetime as dt
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return "TRUE" if v else "FALSE"
+    if isinstance(v, dt.datetime):
+        return v.date().isoformat() if v.time() == dt.time() else v.isoformat(sep=" ")
+    if isinstance(v, (dt.date, dt.time)):
+        return v.isoformat()
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v)
+
+
 def _xlsx(f) -> dict:
+    try:
+        import openpyxl
+    except ImportError:
+        return _xlsx_std(f)
+    o = Out("Excel")
+    wb = openpyxl.load_workbook(str(f), read_only=True, data_only=True)  # data_only: the values Excel last calculated
+    try:
+        for ws in wb.worksheets:
+            header = None
+            for row in ws.iter_rows():
+                cells = [c for c in row if getattr(c, "row", None) is not None]
+                vals = [_cell(c.value).strip() for c in cells]
+                if not any(vals):
+                    continue
+                r = cells[0].row
+                if header is None:
+                    header = vals; o.add(f"{ws.title}!R{r} (header)", " | ".join(vals)); continue
+                pairs = [f"{h}: {v}" if h else v for h, v in zip(header + [""] * len(vals), vals) if v]
+                o.add(f"{ws.title}!R{r}", " | ".join(pairs))
+    finally:
+        wb.close()
+    return o.done()
+
+
+def _xlsx_std(f) -> dict:
     o = Out("Excel")
     z = zipfile.ZipFile(f)
     shared = []
@@ -143,6 +251,50 @@ def _xlsx(f) -> dict:
 
 # ---------------------------------------------------------------- PowerPoint
 def _pptx(f) -> dict:
+    try:
+        import pptx  # python-pptx
+    except ImportError:
+        return _pptx_std(f)
+    o = Out("PowerPoint")
+    prs = pptx.Presentation(str(f))
+    for i, slide in enumerate(prs.slides, 1):
+        root = slide._element  # numbering follows the slide's XML, as before: every p:sp, every p:graphicFrame
+        shapes = {sh.shape_id: sh for sh in _all_shapes(slide.shapes)}
+        for k, sp in enumerate(root.iter(f"{P}sp"), 1):
+            nv = sp.find(f"{P}nvSpPr/{P}cNvPr")
+            sh = shapes.get(int(nv.get("id"))) if nv is not None and (nv.get("id") or "").isdigit() else None
+            if sh is not None and sh.has_text_frame:
+                paras = [p.text.replace("\v", " ") for p in sh.text_frame.paragraphs]
+            else:
+                paras = ["".join(t.text or "" for t in p.iter(f"{A}t")) for p in sp.iter(f"{A}p")]
+            txt = "\n".join(x for x in paras if x.strip())
+            if txt:
+                o.add(f"Slide {i} · shape {k}" + (f" ({nv.get('name')})" if nv is not None and nv.get("name") else ""), txt)
+        for k, fr in enumerate(root.iter(f"{P}graphicFrame"), 1):
+            nv = fr.find(f"{P}nvGraphicFramePr/{P}cNvPr")
+            sh = shapes.get(int(nv.get("id"))) if nv is not None and (nv.get("id") or "").isdigit() else None
+            if sh is not None and getattr(sh, "has_table", False):
+                lines = _table_lines([[c.text for c in row.cells] for row in sh.table.rows])
+            else:
+                lines = [" | ".join("".join(t.text or "" for t in tc.iter(f"{A}t")) for tc in tr.iter(f"{A}tc")) for tr in fr.iter(f"{A}tr")]
+            if any(r.strip(" |") for r in lines):
+                o.add(f"Slide {i} · table {k}", "\n".join(lines))
+        if slide.has_notes_slide:
+            tf = slide.notes_slide.notes_text_frame
+            txt = " ".join(p.text for p in tf.paragraphs).strip() if tf is not None else ""
+            if txt and not txt.isdigit():
+                o.add(f"Slide {i} · notes", txt)
+    return o.done()
+
+
+def _all_shapes(shapes):
+    for sh in shapes:
+        yield sh
+        if sh.shape_type is not None and hasattr(sh, "shapes"):  # a group
+            yield from _all_shapes(sh.shapes)
+
+
+def _pptx_std(f) -> dict:
     o = Out("PowerPoint")
     z = zipfile.ZipFile(f)
     pres = ET.fromstring(z.read("ppt/presentation.xml"))
@@ -236,6 +388,30 @@ def _drawio(f) -> dict:
 def _pdf(f) -> dict:
     o = Out("PDF")
     pages: list[str] = []
+    tables: list[list[list[list[str]]]] = []
+    try:
+        import pdfplumber
+        with pdfplumber.open(str(f)) as pdf:
+            for pg in pdf.pages:
+                pages.append(pg.extract_text() or "")
+                tables.append(pg.extract_tables() or [])
+    except ImportError:
+        pages = _pdf_std(f, o)
+        if pages is None:
+            return o.done()
+    _pdf_sections(o, pages, tables)
+    return o.done()
+
+
+def _pdf_plain(f) -> dict:
+    o = Out("PDF"); pages = _pdf_std(f, o)
+    if pages is not None:
+        _pdf_sections(o, pages, [])
+    return o.done()
+
+
+def _pdf_std(f, o: "Out") -> list[str] | None:
+    pages: list[str] = []
     try:
         import pypdf  # optional
         pages = [p.extract_text() or "" for p in pypdf.PdfReader(str(f)).pages]
@@ -244,8 +420,12 @@ def _pdf(f) -> dict:
             res = subprocess.run(["pdftotext", "-layout", str(f), "-"], capture_output=True, timeout=120)
             pages = res.stdout.decode("utf-8", "replace").split("\f")
         else:
-            o.warnings.append("No local PDF reader (install pypdf or poppler's pdftotext); let the host AI read this PDF.")
-            return o.done()
+            o.warnings.append("No local PDF reader (install pdfplumber, pypdf or poppler's pdftotext); let the host AI read this PDF.")
+            return None
+    return pages
+
+
+def _pdf_sections(o: "Out", pages: list[str], tables: list) -> None:
     head = re.compile(r"(?m)^\s*(\d+(?:\.\d+)*)\.?\s+([A-Z][^\n]{2,80})$")
     for i, txt in enumerate(pages, 1):
         cuts = [m for m in head.finditer(txt)]
@@ -256,9 +436,12 @@ def _pdf(f) -> dict:
         for j, m in enumerate(cuts):
             end = cuts[j + 1].start() if j + 1 < len(cuts) else len(txt)
             o.add(f"p.{i} §{m.group(1)} {m.group(2).strip()[:60]}", txt[m.start():end])
+        for k, t in enumerate(tables[i - 1] if i - 1 < len(tables) else [], 1):  # tables found by pdfplumber: rows against their header
+            lines = _table_lines([[c or "" for c in row] for row in t])
+            if len(lines) > 1:
+                o.add(f"p.{i} · table {k}", "\n".join(lines))
     if pages and not any(p.strip() for p in pages):
         o.warnings.append("No text layer: this looks like a scanned PDF. Let the host AI read the page images.")
-    return o.done()
 
 
 # ---------------------------------------------------------------- text formats
@@ -353,6 +536,9 @@ def _xml(f) -> dict:
         return _drawio(f)
     o = Out("XML")
     root = ET.fromstring(data)
-    for i, child in enumerate(list(root), 1):
+    for i, child in enumerate([c for c in root if isinstance(c.tag, str)], 1):
         o.add(f"/{root.tag.split('}')[-1]}/{child.tag.split('}')[-1]}[{i}]", " ".join(t.strip() for t in child.itertext() if t.strip()))
     return o.done()
+
+
+_STD = {_docx: _docx_std, _xlsx: _xlsx_std, _pptx: _pptx_std, _pdf: _pdf_plain}

@@ -1,7 +1,7 @@
 """Design model logic shared by every tool: the SCD ontology, spec.json in the cartridge generator's
 format, its validation report, version comparison and input-package manifests.
 
-Deterministic; spec.json is checked against its JSON Schema with jsonschema (validation.py). Mirrors web/src/model.ts; tests/test_parity.py runs both on the
+Deterministic. Items and links are held in NetworkX graphs; spec.json is checked against its JSON Schema with jsonschema (validation.py). Mirrors web/src/model.ts; tests/test_parity.py runs both on the
 same rooms and fails if they disagree.
 """
 from __future__ import annotations
@@ -10,6 +10,8 @@ import hashlib
 import json
 import pathlib
 import re
+
+import networkx as nx
 
 from . import validation as V
 
@@ -106,7 +108,9 @@ def display_of(n: dict) -> str:
 
 
 class Graph:
-    """Read-only view of a room's items and links, optionally only approved content."""
+    """Read-only view of a room's items and links (optionally only approved content), held in a NetworkX
+    multigraph. Every link keeps its position in the room (attribute i), and queries return links in that
+    order, so the results are the same as walking the room's link list."""
 
     def __init__(self, r: dict, settled: bool = False):
         self.r = r
@@ -122,17 +126,31 @@ class Graph:
                 rel, q = resolve_relation(e.get("type", ""), self.nodes[e["from"]]["type"], self.nodes[e["to"]]["type"])
                 e = {**e, "rel": rel, **({"qualifier": q} if q is not None and "qualifier" not in e else {})}
             self.edges.append(e)
+        self.G = nx.MultiDiGraph()
+        self.G.add_nodes_from(self.nodes)
+        for i, e in enumerate(self.edges):
+            self.G.add_edge(e["from"], e["to"], i=i, rel=e.get("rel"), e=e)
 
     def of(self, t: str) -> list[dict]:
         return sorted((n for n in self.nodes.values() if n["type"] == t), key=lambda n: n["id"])
 
     def out(self, nid: str, rels: str) -> list[dict]:
         want = set(rels.split("|"))
-        return [e for e in self.edges if e["from"] == nid and e.get("rel") in want]
+        if nid not in self.G:
+            return []
+        return [d["e"] for _, _, d in sorted(self.G.out_edges(nid, data=True), key=lambda x: x[2]["i"]) if d["rel"] in want]
 
     def inn(self, nid: str, rels: str) -> list[dict]:
         want = set(rels.split("|"))
-        return [e for e in self.edges if e["to"] == nid and e.get("rel") in want]
+        if nid not in self.G:
+            return []
+        return [d["e"] for _, _, d in sorted(self.G.in_edges(nid, data=True), key=lambda x: x[2]["i"]) if d["rel"] in want]
+
+    def rel_graph(self, rels: str) -> "nx.DiGraph":
+        """The items linked by the given relations, as a simple directed graph (successors in link order)."""
+        want = set(rels.split("|")); D = nx.DiGraph(); D.add_nodes_from(self.nodes)
+        D.add_edges_from((u, v) for u, v, d in sorted(self.G.edges(data=True), key=lambda x: x[2]["i"]) if d["rel"] in want)
+        return D
 
     def targets(self, nid: str, path: str) -> list[str]:
         """path: 'a|b' alternatives, 'a/b' composition."""
@@ -169,6 +187,33 @@ class Graph:
             except ValueError:
                 return 0
         return [self.nodes[e["to"]] for e in sorted(es, key=lambda e: (order(e), e["to"]))]
+
+
+def first_cycle(D: "nx.DiGraph", starts: list[str]) -> list[str] | None:
+    """The first cycle a depth-first walk from `starts` (in order, successors in link order) runs into, as the
+    walked path from its start to the repeated item. NetworkX decides whether there is a cycle at all; the walk
+    only names it, in the same words as always."""
+    if nx.is_directed_acyclic_graph(D):
+        return None
+    seen: dict[str, int] = {}
+
+    def visit(nid: str, stack: list[str]) -> list[str] | None:
+        seen[nid] = 1
+        for nxt in D.successors(nid):
+            if seen.get(nxt) == 1:
+                return stack + [nxt]
+            if not seen.get(nxt):
+                c = visit(nxt, stack + [nxt])
+                if c:
+                    return c
+        seen[nid] = 2
+        return None
+    for n in starts:
+        if not seen.get(n):
+            c = visit(n, [n])
+            if c:
+                return c
+    return None
 
 
 # ---------------------------------------------------------------- ontology check
@@ -210,24 +255,9 @@ def check_model(r: dict, settled: bool = False) -> list[dict]:
                 if len(qs) != len(set(qs)) or None in qs:
                     v(s["id"], s["severity"], n, f"{n['label']}: {s['description']}")
         if "acyclic" in s:
-            seen: dict[str, int] = {}
-            def visit(nid, stack):
-                seen[nid] = 1
-                for e in g.out(nid, s["acyclic"]):
-                    if seen.get(e["to"]) == 1:
-                        return stack + [e["to"]]
-                    if not seen.get(e["to"]):
-                        c = visit(e["to"], stack + [e["to"]])
-                        if c:
-                            return c
-                seen[nid] = 2
-                return None
-            for n in g.of(s["class"]):
-                if not seen.get(n["id"]):
-                    cyc = visit(n["id"], [n["id"]])
-                    if cyc:
-                        v(s["id"], s["severity"], g.nodes[cyc[-1]], f"Cycle: {' → '.join(g.nodes[x]['label'] for x in cyc)}.")
-                        break
+            cyc = first_cycle(g.rel_graph(s["acyclic"]), [n["id"] for n in g.of(s["class"])])
+            if cyc:
+                v(s["id"], s["severity"], g.nodes[cyc[-1]], f"Cycle: {' → '.join(g.nodes[x]['label'] for x in cyc)}.")
     return out
 
 
