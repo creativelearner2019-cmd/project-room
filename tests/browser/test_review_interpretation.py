@@ -84,6 +84,12 @@ def walk():
         detail.locator("select").first.select_option("reject")
         detail.get_by_role("button", name="Record decision").click()
         toast(page, "This decision needs a rationale.")
+        # another item starts with a fresh decision form; coming back does too
+        detail.locator("textarea").fill("half-typed note")
+        page.locator("table.t tbody tr").nth(1).click()
+        expect(detail.locator("textarea")).to_have_value("")
+        expect(detail.locator("select").first).to_have_value("approve")
+        page.locator("table.t tbody tr").first.click()
         detail.locator("select").first.select_option("approve")
         detail.get_by_role("button", name="Record decision").click()
         toast(page, f"{label} is now approved.")

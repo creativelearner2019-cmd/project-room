@@ -1,7 +1,10 @@
+import { h, s } from "./vdom";
+import type { El } from "./vdom";
+import { createRef } from "preact";
 import { Model } from "./model";
 import { Rules } from "./rules";
 import type { GNode, Task, ViewSpec } from "./rules";
-import { TYPE_LABEL, btn, color, fmt, h, pill, plural, s, sec } from "./ui";
+import { TYPE_LABEL, btn, color, fmt, pill, plural, sec } from "./ui";
 import type { Ctx } from "./ui";
 
 import { downloadBlob } from "./screens-extra";
@@ -11,7 +14,7 @@ import { downloadBlob } from "./screens-extra";
 // flow and compare exploration views.
 
 // ---------- ontology checks (room screen, item detail)
-export function ontologyPanel(c: Ctx): HTMLElement {
+export function ontologyPanel(c: Ctx): El {
   const r = c.room; const all = Model.checkModel(r); const blocking = all.filter((v: any) => v.severity === "blocking");
   const settled = Model.checkModel(r, true).filter((v: any) => v.severity === "blocking");
   const byShape = new Map<string, any[]>(); all.forEach((v: any) => byShape.set(v.shape, [...(byShape.get(v.shape) || []), v]));
@@ -23,7 +26,7 @@ export function ontologyPanel(c: Ctx): HTMLElement {
       h("ul", {}, vs.slice(0, 30).map((v: any) => h("li", {}, v.item ? h("a", { onclick: () => c.go("review", v.item) }, v.label) : null, v.item ? " — " : "", v.message.replace(`${v.label}: `, "")))),
       vs.length > 30 ? h("p", { class: "note" }, `…and ${vs.length - 30} more.`) : null))) : h("p", { class: "empty" }, "No findings."));
 }
-export function itemOntology(c: Ctx, n: GNode): HTMLElement | null {
+export function itemOntology(c: Ctx, n: GNode): El | null {
   const vs = Model.checkModel(c.room).filter((v: any) => v.item === n.id);
   const cls = Model.CLASSES[n.type]; const props = Object.entries(n.props || {});
   const links = c.room.edges.filter(e => e.from === n.id || e.to === n.id);
@@ -37,7 +40,7 @@ export function itemOntology(c: Ctx, n: GNode): HTMLElement | null {
 }
 
 // ---------- validation report (handoff)
-export function validationCard(c: Ctx): HTMLElement {
+export function validationCard(c: Ctx): El {
   const r = c.room; const spec = Rules.spec(r).spec; const live = Model.validateSpec(r, spec);
   const stored = r.handoff.report; const same = stored && stored.specFingerprint === live.specFingerprint;
   const names: Record<string, string> = { schema: "Generator schema", crossReferences: "Cross-references", mandatory: "Mandatory content", ontology: "Ontology rules", incremental: "Incremental update" };
@@ -53,7 +56,7 @@ export function validationCard(c: Ctx): HTMLElement {
 }
 
 // ---------- version comparison (handoff, explore)
-export function diffTable(c: Ctx, d: any, kind: string): HTMLElement {
+export function diffTable(c: Ctx, d: any, kind: string): El {
   const n = d.added.length + d.removed.length + d.changed.length;
   if (!n) return h("p", { class: "empty" }, "No differences.");
   if (kind === "source") return h("table", { class: "t" }, h("thead", {}, h("tr", {}, ["Change", "Location", "Text"].map(x => h("th", {}, x)))),
@@ -66,7 +69,7 @@ export function diffTable(c: Ctx, d: any, kind: string): HTMLElement {
         h("tr", {}, h("td", {}, h("span", { class: `pill ${cl}` }, l)), h("td", {}, x.section), h("td", {}, x.key), h("td", {}, (x.fields || []).join(", ")))))));
 }
 export let cmpA = "", cmpB = "draft";
-export function versionCard(c: Ctx): HTMLElement {
+export function versionCard(c: Ctx): El {
   const r = c.room; const hist = r.specHistory || [];
   const opts = [...hist.map(x => `v${x.version}`), "draft"];
   if (!opts.includes(cmpA)) cmpA = hist.length ? `v${hist[hist.length - 1].version}` : "draft";
@@ -82,39 +85,39 @@ export function versionCard(c: Ctx): HTMLElement {
 }
 
 // ---------- rework on a copy of the baseline
-export function reworkCard(c: Ctx): HTMLElement | null {
+export function reworkCard(c: Ctx): El | null {
   const r = c.room; const open = (r.reworks || []).find(w => w.status === "open"); const past = (r.reworks || []).filter(w => w.status !== "open");
   if (!open && r.baseline.status !== "approved" && !past.length) return null;
   if (open) {
-    const ta = h("textarea", { rows: 2, placeholder: "Rationale (required)" }) as HTMLTextAreaElement;
+    const taRef = createRef<HTMLTextAreaElement>(); const ta = { get value() { return taRef.current!.value; } };
     const left = r.plan.tasks.filter(t => open.tasks.includes(t.id) && t.status !== "done").map(t => t.id);
     return sec("Rework", `${open.id} is open: ${open.reason}`, `Opened by ${open.openedBy} on ${fmt(open.openedAt)} on a copy of baseline v${open.baselineVersion} (${open.copySha}). Tasks redone: ${open.tasks.join(", ")}.`,
       h("p", {}, left.length ? `Still to finish: ${left.join(", ")}. Run them from the plan board.` : "Every reworked task is done. Accept the rework to approve a new baseline version, or discard it to return to the copy."),
-      h("label", { class: "field" }, h("span", {}, "Rationale"), ta),
+      h("label", { class: "field" }, h("span", {}, "Rationale"), h("textarea", { ref: taRef, rows: 2, placeholder: "Rationale (required)" })),
       h("div", { class: "btns" }, btn("Accept rework", () => c.act("close_rework", { decision: "accept", rationale: ta.value }), "solid", left.length > 0, left.length ? `Finish ${left.join(", ")} first.` : undefined),
         btn("Discard and restore baseline", () => c.act("close_rework", { decision: "discard", rationale: ta.value }), "danger"), btn("Open plan board", () => c.go("plan"), "quiet")));
   }
-  const reason = h("textarea", { rows: 2, placeholder: "What must the rework fix?" }) as HTMLTextAreaElement;
-  const boxes = r.plan.tasks.map(t => ({ t, cb: h("input", { type: "checkbox", value: t.id }) as HTMLInputElement }));
+  const reasonRef = createRef<HTMLTextAreaElement>(); const reason = h("textarea", { ref: reasonRef, rows: 2, placeholder: "What must the rework fix?" });
+  const boxes = r.plan.tasks.map(t => { const ref = createRef<HTMLInputElement>(); return { t, ref, cb: h("input", { ref, type: "checkbox", value: t.id }) }; });
   return sec("Rework", r.baseline.status === "approved" ? "Fix something after approval without touching the approved baseline." : "Past reworks",
     "A rework runs on a copy of the approved baseline. The tasks you pick and everything downstream of them are redone; discarding restores the copy exactly.",
     r.baseline.status === "approved" ? h("div", {}, h("label", { class: "field" }, h("span", {}, "Reason"), reason),
       h("div", { class: "field" }, h("span", {}, "Tasks to redo"), h("div", { class: "chips" }, boxes.map(b => h("label", { class: "chip" }, b.cb, ` ${b.t.id} · ${b.t.title}`)))),
-      h("div", { class: "btns" }, btn("Open rework", () => c.act("open_rework", { reason: reason.value, task_ids: boxes.filter(b => b.cb.checked).map(b => b.t.id) }), "quiet", !Rules.has(r, "approver"), Rules.has(r, "approver") ? undefined : "Only an approver can open a rework."))) : null,
+      h("div", { class: "btns" }, btn("Open rework", () => c.act("open_rework", { reason: reasonRef.current!.value, task_ids: boxes.filter(b => b.ref.current!.checked).map(b => b.t.id) }), "quiet", !Rules.has(r, "approver"), Rules.has(r, "approver") ? undefined : "Only an approver can open a rework."))) : null,
     past.length ? h("div", { style: "margin-top:10px" }, past.map(w => h("p", { class: "note" }, `${w.id} ${w.status} by ${w.closedBy} on ${fmt(w.closedAt)}: ${w.reason} — “${w.rationale}”`))) : null);
 }
 
 // ---------- existing workspace vs proposed design (service fulfillment)
-export function workspaceCompare(c: Ctx): HTMLElement {
+export function workspaceCompare(c: Ctx): El {
   const r = c.room;
   if (!r.workspace) {
-    const path = h("input", { placeholder: "/path/to/output-root or workspace folder", "aria-label": "Workspace folder" }) as HTMLInputElement;
+    const pathRef = createRef<HTMLInputElement>(); const path = h("input", { ref: pathRef, placeholder: "/path/to/output-root or workspace folder", "aria-label": "Workspace folder" });
     const imp = async (p: string) => {
       if (c.be.mode === "host" && p !== "sample") { await c.be.ask(`Import the Design Studio workspace at ${p} into project room "${r.room.name}" with import_workspace, then summarise new, changed and untouched entities.`); c.toast("Asked the assistant to import it."); return; }
       await c.act("import_workspace", { path: p });
     };
     return sec("Existing vs proposed", "Net-new workspace: there is no baseline to compare with.", "Import an existing Design Studio workspace to treat this design as an incremental update; spec.json then records new, changed and untouched entities.",
-      c.be.mode === "host" ? h("div", { class: "compose" }, path, btn("Import workspace", () => imp(path.value.trim()), "solid")) : null,
+      c.be.mode === "host" ? h("div", { class: "compose" }, path, btn("Import workspace", () => imp(pathRef.current!.value.trim()), "solid")) : null,
       c.be.mode === "demo" ? h("div", { class: "btns" }, btn("Use the sample OSM COM workspace", () => imp("sample"), "quiet")) : null);
   }
   const inc = Model.incremental(r); const ws = r.workspace;
@@ -134,7 +137,7 @@ export function workspaceCompare(c: Ctx): HTMLElement {
 }
 
 // ---------- stored manifest (package drawer)
-export function manifestBlock(c: Ctx, t: Task): HTMLElement {
+export function manifestBlock(c: Ctx, t: Task): El {
   const r = c.room; const m = t.manifest; const drift = Model.manifestDrift(r, t);
   const inputs = m ? m.inputs : Model.manifestInputs(r, t);
   return h("div", {},
@@ -146,7 +149,7 @@ export function manifestBlock(c: Ctx, t: Task): HTMLElement {
 }
 
 // ---------- flow and compare exploration views
-export function flowView(c: Ctx, v: ViewSpec): HTMLElement {
+export function flowView(c: Ctx, v: ViewSpec): El {
   const r = c.room; const g = new Model.Graph(r);
   const pats = g.of("fulfillment_pattern").filter((p: any) => !v.pattern || p.id === v.pattern);
   if (!pats.length) return h("p", { class: "empty" }, v.pattern ? `No fulfillment pattern ${v.pattern}.` : "No fulfillment patterns yet.");
@@ -158,7 +161,7 @@ export function flowView(c: Ctx, v: ViewSpec): HTMLElement {
         : h("p", { class: "why" }, "No functions in this pattern."));
   }));
 }
-export function compareView(c: Ctx, v: ViewSpec): HTMLElement {
+export function compareView(c: Ctx, v: ViewSpec): El {
   const res = (() => {
     const r = c.room; const k = v.compare!;
     if (k.kind === "spec") { const get = (x: string) => x === "draft" ? Rules.spec(r).spec : r.specHistory?.find(s => `v${s.version}` === x)?.spec; const A = get(k.a), B = get(k.b);

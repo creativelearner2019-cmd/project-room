@@ -1,7 +1,10 @@
 import { Model } from "./model";
 import { MODEL_TYPES, REQ_TYPES, Rules, SETTLED } from "./rules";
 import type { GNode, Room, Task, ViewSpec } from "./rules";
-import { ITEM_STATUS, TYPE_LABEL, btn, color, download, fmt, gated, h, header, headline, pill, plural, s, sec } from "./ui";
+import { ITEM_STATUS, TYPE_LABEL, btn, color, download, fmt, gated, header, headline, pill, plural, sec } from "./ui";
+import { h, s } from "./vdom";
+import type { El } from "./vdom";
+import { createRef } from "preact";
 import type { Ctx } from "./ui";
 import { layered, statusLegend, wrap } from "./screens-model";
 import { emailEditor, planRunPanel, reportReceipt } from "./screens-extra";
@@ -14,7 +17,7 @@ export const TASK_ST: Record<string, [string, string, string]> = {
   blocked: ["Blocked", "red", "#d8392a"], waiting: ["Waiting", "outline", "#5d6f84"], waiting_plan: ["Plan not approved", "outline", "#5d6f84"],
   output_review: ["Output to review", "purple", "#9b8fd0"], running: ["Running", "teal", "#4cb3b4"], failed: ["Failed", "red", "#d8392a"],
 };
-export function taskGraph(c: Ctx): Element {
+export function taskGraph(c: Ctx): El {
   const r = c.room;
   if (!r.plan.tasks.length) return h("p", { class: "empty" }, "No plan yet. The planning agent proposes one once the interpretation is confirmed."); const depth = new Map<string, number>();
   const d = (t: Task): number => { if (depth.has(t.id)) return depth.get(t.id)!; const v = t.deps.length ? 1 + Math.max(...t.deps.map(x => d(r.plan.tasks.find(y => y.id === x)!))) : 0; depth.set(t.id, v); return v; };
@@ -41,7 +44,7 @@ export function manifest(r: Room, t: Task) {
     sourceRefs: r.sources.map(sr => `${sr.id}@${sr.version}:${sr.checksum}`), expectedOutputs: [`${t.id}-output.json`], correlationId: `corr-${t.id}-${r.audit.length}` };
 }
 
-export function screenPlan(c: Ctx): HTMLElement {
+export function screenPlan(c: Ctx): El {
   const r = c.room; const why = Rules.planGate(r).filter(w => !w.startsWith("Plan is already"));
   const approved = r.plan.status === "approved";
   const t = approved ? (r.plan.tasks.every(x => x.status === "done") ? `Resolution plan v${r.plan.version} completed` : `Executing approved plan v${r.plan.version}.`)
@@ -49,7 +52,7 @@ export function screenPlan(c: Ctx): HTMLElement {
   const auto = r.plan.run?.status === "running" && r.plan.run.mode === "full_auto";
   const steps = h("ul", { class: "steps" }, r.plan.tasks.map(tk => {
     const st = Rules.taskState(r, tk); const [lbl, cls] = TASK_ST[st.state];
-    const acts: HTMLElement[] = [];
+    const acts: El[] = [];
     if (auto) return h("li", {}, h("span", { class: `dot ${st.state === "done" ? "done" : ""}` }), h("div", {}, h("b", {}, `${tk.id} · ${tk.title}`), h("p", {}, `${tk.agent} · ${tk.capability} · ${tk.detail}`),
       h("p", { class: "note" }, st.state === "done" ? "Output validated and accepted under the Full Auto start." : "Runs automatically when its turn comes.")), h("span", { class: `pill ${cls}` }, lbl));
     if (st.state === "needs_package") acts.push(btn("Review input package", () => packageDrawer(c, tk), "quiet"));
@@ -84,16 +87,16 @@ export function packageDrawer(c: Ctx, t: Task) {
     h("div", { class: "btns" }, btn("Approve input package", async () => { if (await c.act("approve_input_package", { task_id: t.id })) c.close(); }, "solid"), btn("Cancel", () => c.close(), "quiet")));
 }
 export function outputDrawer(c: Ctx, t: Task) {
-  const ta = h("textarea", { rows: 3, placeholder: "Rationale (required to reject)" }) as HTMLTextAreaElement;
+  const taRef = createRef<HTMLTextAreaElement>(); const ta = h("textarea", { ref: taRef, rows: 3, placeholder: "Rationale (required to reject)" });
   c.drawer(`Output review · ${t.id}`, h("div", {}, h("p", {}, `${t.agent} produced ${t.output}.`),
     t.capability === "scd-spec-handoff" ? h("div", {}, c.room.handoff.report ? h("p", { class: c.room.handoff.report.passed ? "note" : "why" }, `Validation ${c.room.handoff.report.passed ? "passed" : "failed"} · ${c.room.handoff.report.specFingerprint}`) : null,
       h("pre", { class: "code" }, JSON.stringify(Rules.spec(c.room).spec, null, 2).slice(0, 1600) + "\n…")) : h("p", { class: "note" }, "Validation: schema, ontology and traceability checks passed."),
     h("label", { class: "field" }, h("span", {}, "Rationale"), ta), h("p", { class: "note" }, "Rejected or unreviewed outputs can never feed dependent tasks or the final spec.json.")),
     h("div", { class: "btns" }, btn("Approve output", async () => { if (await c.act("review_output", { task_id: t.id, decision: "approve" })) c.close(); }, "solid"),
-      btn("Reject output", async () => { if (await c.act("review_output", { task_id: t.id, decision: "reject", rationale: ta.value })) c.close(); }, "danger")));
+      btn("Reject output", async () => { if (await c.act("review_output", { task_id: t.id, decision: "reject", rationale: taRef.current!.value })) c.close(); }, "danger")));
 }
 
-export function screenHandoff(c: Ctx): HTMLElement {
+export function screenHandoff(c: Ctx): El {
   const r = c.room; const { spec, excluded } = Rules.spec(r);
   const bGate = Rules.baselineGate(r).filter(w => !w.startsWith("Baseline already")); const rGate = Rules.releaseGate(r).filter(w => !w.startsWith("Bundle already"));
   const approved = r.baseline.status === "approved"; const released = r.handoff.released;
@@ -152,13 +155,14 @@ export const PRESETS: { ask: string; spec: any }[] = [
   { ask: "(Unsafe) Build me a custom HTML page", spec: { type: "html", title: "Custom page", html: "<script>alert(1)</script>" } },
 ];
 export let exploreDraft = "";
-export function screenExplore(c: Ctx): HTMLElement {
+export function screenExplore(c: Ctx): El {
   const r = c.room;
   let spec: any = null; try { spec = c.param ? JSON.parse(c.param) : null; } catch { spec = null; }
   const errs = spec ? Rules.validateView(spec) : [];
-  const ta = h("textarea", { rows: 7, "aria-label": "View spec JSON" }) as HTMLTextAreaElement; ta.value = exploreDraft || (spec ? JSON.stringify(spec, null, 2) : "");
-  ta.addEventListener("input", () => (exploreDraft = ta.value));
-  const draw = () => { try { const v = JSON.parse(ta.value); exploreDraft = ""; c.go("explore", JSON.stringify(v)); } catch { c.toast("That is not valid JSON.", true); } };
+  const taRef = createRef<HTMLTextAreaElement>();
+  // keyed by the view shown, so drawing a new view resets the text; typing is kept in exploreDraft across repaints
+  const ta = h("textarea", { key: c.param || "", ref: taRef, rows: 7, "aria-label": "View spec JSON", value: exploreDraft || (spec ? JSON.stringify(spec, null, 2) : ""), oninput: (e: Event) => (exploreDraft = (e.target as HTMLTextAreaElement).value) });
+  const draw = () => { try { const v = JSON.parse(taRef.current!.value); exploreDraft = ""; c.go("explore", JSON.stringify(v)); } catch { c.toast("That is not valid JSON.", true); } };
   return h("div", {}, header(c),
     headline("Ask for a custom view. The AI proposes it; this screen draws it from the room's own data.", "Views are read-only. The AI sends only a small JSON view spec — never HTML or code — and the server checks it against the view schema."),
     h("div", { class: "grid2" },
@@ -172,7 +176,7 @@ export function screenExplore(c: Ctx): HTMLElement {
     spec && !errs.length ? h("div", { class: "card", style: "margin-top:28px" }, h("div", { class: "sec-label" }, "Exploration view"), h("h3", { style: "font:400 19px var(--serif);margin:0 0 12px" }, spec.title), renderView(c, spec)) : null);
 }
 
-export function renderView(c: Ctx, v: ViewSpec): HTMLElement | SVGElement {
+export function renderView(c: Ctx, v: ViewSpec): El {
   const r = c.room;
   if (v.type === "flow") return flowView(c, v);
   if (v.type === "compare") return compareView(c, v);

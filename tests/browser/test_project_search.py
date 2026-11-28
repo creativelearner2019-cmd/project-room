@@ -46,6 +46,7 @@ def walk():
         d.get_by_label("Jira references").fill("SCD-104, nope")
         d.get_by_role("button", name="Save changes").click()
         toast(page, "Not a Jira key: nope (expected e.g. SCD-104).")
+        expect(d.get_by_label("Target release")).to_have_value("2027.1")  # a refusal keeps what was typed
         d.get_by_label("Jira references").fill("SCD-104, SCD-221")
         d.get_by_role("button", name="Save changes").click()
         toast(page, "Project details saved.")

@@ -1,6 +1,6 @@
-import { isVNode, toDom } from "./vdom";
-import type { Kid as VKid } from "./vdom";
-import type { VNode } from "preact";
+import { h } from "./vdom";
+import type { El, Kid as VKid } from "./vdom";
+import { createRef } from "preact";
 import { Model } from "./model";
 import { Rules } from "./rules";
 import type { Result, Room } from "./rules";
@@ -11,22 +11,6 @@ import { rolesBanner } from "./screens-team";
 
 // Small DOM helpers and the shared page chrome (header, Ask box, actions panel, drawers).
 
-export type Kid = Node | VNode<any> | string | number | null | undefined | false | Kid[];
-export function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): HTMLElement {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "class") el.className = v; else if (k === "style") el.setAttribute("style", v); else el.setAttribute(k, v === true ? "" : String(v));
-  }
-  add(el, kids); return el;
-}
-export function add(el: Node, kids: Kid[]): void { for (const k of kids) { if (k === null || k === undefined || k === false) continue; if (Array.isArray(k)) add(el, k); else if (isVNode(k)) el.appendChild(toDom(k)); else el.appendChild(typeof k === "object" ? (k as Node) : document.createTextNode(String(k))); } }
-export const SVGNS = "http://www.w3.org/2000/svg";
-export function s(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]): SVGElement {
-  const el = document.createElementNS(SVGNS, tag);
-  for (const [k, v] of Object.entries(attrs)) { if (v === undefined || v === null || v === false) continue; if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else el.setAttribute(k, String(v)); }
-  add(el, kids); return el;
-}
 
 export const ROOM_STATUS: Record<string, [string, string]> = {
   capturing: ["Capturing documents", "teal"], agent_reviewing: ["Agent reviewing", "teal"], needs_review: ["Needs review", "orange"],
@@ -74,21 +58,21 @@ export function header(c: Ctx, opts: { crumb?: string; title?: string; pill?: HT
 }
 
 export function askBox(c: Ctx, placeholder = "Ask Oracle") {
-  const inp = h("input", { placeholder, "aria-label": "Ask the assistant" }) as HTMLInputElement;
+  const ref = createRef<HTMLInputElement>();
   const send = async () => {
-    const t = inp.value.trim(); if (!t) return;
+    const inp = ref.current!; const t = inp.value.trim(); if (!t) return;
     if (c.be.mode === "host") { await c.be.ask(`[${c.room.room.name} · ${c.screen}] ${t}`); c.toast("Sent to the assistant in your AI host."); }
     else c.toast("Demo mode: in an AI host this question goes to the host's assistant, with this screen as context.");
     inp.value = "";
   };
-  inp.addEventListener("keydown", e => { if ((e as KeyboardEvent).key === "Enter") send(); });
+  const inp = h("input", { ref, placeholder, "aria-label": "Ask the assistant", onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter") send(); } });
   return h("div", { class: "ask" }, h("span", { class: "ring" }), inp,
     h("button", { class: "attachb", onclick: () => uploadDrawer(c), "aria-label": "Attach documents", title: agentBusy(c.room) ? "Wait until the agent finishes" : "Attach documents", disabled: agentBusy(c.room) }, "📎"),
-    micButton(inp, c), h("button", { onclick: send, "aria-label": "Send" }, "↑"));
+    micButton(ref, c), h("button", { onclick: send, "aria-label": "Send" }, "↑"));
 }
 
 export function headline(title: string, sub?: string) { return h("div", { class: "headline" }, h("h2", {}, title), sub ? h("p", {}, sub) : null); }
-export function sec(label: string, title: string, by?: string, ...kids: Kid[]) { return h("section", { class: "sec" }, h("div", { class: "sec-label" }, label), h("h3", {}, title), by ? h("div", { class: "by" }, by) : null, ...kids); }
+export function sec(label: string, title: string, by?: string, ...kids: VKid[]) { return h("section", { class: "sec" }, h("div", { class: "sec-label" }, label), h("h3", {}, title), by ? h("div", { class: "by" }, by) : null, ...kids); }
 export function btn(label: string, on: () => void, cls = "", disabled = false, title?: string) { return h("button", { class: `btn ${cls}`, onclick: on, disabled, title }, label); }
 export function gated(label: string, why: string[], on: () => void, cls = "solid") {
   return h("div", {}, btn(label, on, cls, why.length > 0, why.join(" ")), why.length ? h("div", { class: "why" }, "Not available yet: " + why.join(" ")) : null);
@@ -96,7 +80,7 @@ export function gated(label: string, why: string[], on: () => void, cls = "solid
 
 // Priority actions derived from room state (wireframe: "Actions and communications").
 export function actionsPanel(c: Ctx) {
-  const r = c.room; const acts: HTMLElement[] = []; let hidden = 0;
+  const r = c.room; const acts: El[] = []; let hidden = 0;
   const act = (kind: string, prio: string, title: string, text: string, label: string, on: () => void) => {
     if (isDismissed(r, title)) { hidden++; return; }
     acts.push(h("div", { class: "act" }, h("div", { class: "row" }, h("span", {}, kind), h("span", {}, h("span", { class: `pill ${prio === "High" ? "orange" : "teal"}` }, `${prio} Priority`),
@@ -129,17 +113,14 @@ export function actionsPanel(c: Ctx) {
 
 export function openQuestions(c: Ctx, onlyId?: string) {
   const r = c.room; const qs = Rules.openFindings(r).filter(f => !onlyId || f.id === onlyId);
-  const body = h("div", {});
-  if (!qs.length) body.appendChild(h("p", { class: "empty" }, "No open questions."));
   let current = qs[0];
-  const ta = h("textarea", { rows: 3, placeholder: "Describe your answer", "aria-label": "Answer" }) as HTMLTextAreaElement;
-  for (const f of qs) {
-    body.appendChild(h("div", { class: "bubble" }, h("div", { class: "meta" }, `${f.id} · ${f.category} · owner ${f.owner}`), h("p", { style: "margin:6px 0 0" }, f.explanation), h("p", { style: "margin:8px 0 0;font-weight:600" }, f.question)));
-    body.appendChild(h("button", { class: "suggest", onclick: () => { current = f; ta.value = f.sample; ta.focus(); } }, h("b", {}, "› Use sample answer"), h("span", {}, f.sample)));
-    body.appendChild(h("button", { class: "suggest", onclick: () => { current = f; ta.placeholder = `Answer ${f.id}`; ta.focus(); } }, h("b", {}, `› Answer ${f.id} myself`)));
-  }
-  const send = async () => { if (current && (await c.act("answer_question", { finding_id: current.id, answer: ta.value }))) { c.close(); if (Rules.openFindings(c.room).length) openQuestions(c); } };
-  const foot = h("div", {}, h("div", { class: "compose" }, ta, btn("Send", send, "solid")), h("div", { class: "note" }, "Answers are saved as human rationale, with your name and the time, in the room's audit log."));
+  const ref = createRef<HTMLTextAreaElement>();
+  const body = h("div", {}, !qs.length ? h("p", { class: "empty" }, "No open questions.") : null, qs.map(f => [
+    h("div", { class: "bubble" }, h("div", { class: "meta" }, `${f.id} · ${f.category} · owner ${f.owner}`), h("p", { style: "margin:6px 0 0" }, f.explanation), h("p", { style: "margin:8px 0 0;font-weight:600" }, f.question)),
+    h("button", { class: "suggest", onclick: () => { current = f; ref.current!.value = f.sample; ref.current!.focus(); } }, h("b", {}, "› Use sample answer"), h("span", {}, f.sample)),
+    h("button", { class: "suggest", onclick: () => { current = f; ref.current!.placeholder = `Answer ${f.id}`; ref.current!.focus(); } }, h("b", {}, `› Answer ${f.id} myself`))]));
+  const send = async () => { if (current && (await c.act("answer_question", { finding_id: current.id, answer: ref.current!.value }))) { c.close(); if (Rules.openFindings(c.room).length) openQuestions(c); } };
+  const foot = h("div", {}, h("div", { class: "compose" }, h("textarea", { ref, rows: 3, placeholder: "Describe your answer", "aria-label": "Answer" }), btn("Send", send, "solid")), h("div", { class: "note" }, "Answers are saved as human rationale, with your name and the time, in the room's audit log."));
   c.drawer("Answer Validation Questions", body, foot);
 }
 

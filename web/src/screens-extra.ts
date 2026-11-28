@@ -1,7 +1,12 @@
 import { Model } from "./model";
 import { Rules, SETTLED } from "./rules";
 import type { Room, Source } from "./rules";
-import { ROOM_STATUS, askBox, btn, fmt, gated, h, pill, plural, sec } from "./ui";
+import { ROOM_STATUS, askBox, btn, fmt, gated, pill, plural, sec } from "./ui";
+import { h } from "./vdom";
+import type { El } from "./vdom";
+import { createRef, render } from "preact";
+import type { RefObject } from "preact";
+import { useEffect, useState } from "preact/hooks";
 import type { Ctx } from "./ui";
 import { sourceDrawer } from "./screens-room";
 
@@ -18,10 +23,8 @@ import { peopleEditor, teamPanel } from "./screens-team";
 export function parseT(t: string) { return new Date(t).getTime(); }
 export function since(t: string) { return Math.max(0, Math.round((Date.now() - parseT(t)) / 1000)); }
 export function dur(sec: number) { return sec < 60 ? `${sec}s` : sec < 3600 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m`; }
-// Elements with data-since show a live "Working for Ns"; main.ts ticks them every second.
-export function liveSince(t: string, prefix = "Working for ") { return h("small", { class: "since", "data-since": t, "data-prefix": prefix }, prefix + dur(since(t))); }
-export function tickSince() { document.querySelectorAll<HTMLElement>("[data-since]").forEach(el => (el.textContent = (el.dataset.prefix || "") + dur(since(el.dataset.since!)))); }
-
+// liveSince shows a live "Working for Ns" that ticks every second.
+export function liveSince(t: string, prefix = "Working for ") { return h(Since, { t, prefix }); }
 export function store<T>(key: string, fallback: T): T { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } }
 export function save(key: string, v: any) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage unavailable: keep in memory only */ } }
 
@@ -29,7 +32,7 @@ export function save(key: string, v: any) { try { localStorage.setItem(key, JSON
 export const STALE_SECONDS = 180;
 export let progressOpen = store<boolean>("scd-progress-open", false);
 export function agentBusy(r: Room, kinds?: string[]) { return !!r.progress && r.progress.status === "running" && (!kinds || kinds.includes(r.progress.kind)); }
-export function progressPanel(c: Ctx, kinds?: string[]): HTMLElement | null {
+export function progressPanel(c: Ctx, kinds?: string[]): El | null {
   const p = c.room.progress; if (!p || (kinds && !kinds.includes(p.kind))) return null;
   const running = p.status === "running"; const stale = running && since(p.updated) > STALE_SECONDS;
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
@@ -53,7 +56,7 @@ export function progressPanel(c: Ctx, kinds?: string[]): HTMLElement | null {
 }
 
 // ---------- plan execution (Start / Full Auto / follow-up) ----------
-export function planRunPanel(c: Ctx): HTMLElement {
+export function planRunPanel(c: Ctx): El {
   const r = c.room; const run = r.plan.run; const why = Rules.planGate(r).filter(w => !w.startsWith("Plan is already"));
   const allDone = r.plan.tasks.length > 0 && r.plan.tasks.every(t => t.status === "done");
   const adjust = btn("Adjust plan details?", () => planChangeDrawer(c), "linkish");
@@ -98,19 +101,20 @@ export function changeRequests(r: Room) {
     cr.map(x => h("div", { class: "item" }, h("div", { class: "meta" }, `${x.actor} · ${fmt(x.t)}`), h("p", {}, x.text))));
 }
 export function planChangeDrawer(c: Ctx) {
-  const r = c.room; const ta = h("textarea", { rows: 4, placeholder: "e.g. Split T3 so router configuration runs separately for provider-managed routers" }) as HTMLTextAreaElement;
+  const r = c.room; const ta = createRef<HTMLTextAreaElement>();
   const send = async () => {
-    const res = await c.callRaw("request_plan_change", { text: ta.value }); c.toast(res.message, !res.ok); if (!res.ok) return; c.setRoom(res.room); c.close();
-    if (c.be.mode === "host") await c.be.ask(`A reviewer asked for a change to plan v${r.plan.version} in project room "${r.room.name}": "${ta.value.trim()}". Propose a revised plan with propose_plan.`);
+    const text = ta.current!.value;
+    const res = await c.callRaw("request_plan_change", { text }); c.toast(res.message, !res.ok); if (!res.ok) return; c.setRoom(res.room); c.close();
+    if (c.be.mode === "host") await c.be.ask(`A reviewer asked for a change to plan v${r.plan.version} in project room "${r.room.name}": "${text.trim()}". Propose a revised plan with propose_plan.`);
   };
   c.drawer("Adjust plan details", h("div", {}, h("div", { class: "bubble" }, h("b", {}, r.plan.goal), h("ul", { style: "margin:8px 0 0;padding-left:18px" }, r.plan.tasks.map(t => h("li", {}, `${t.id} · ${t.title}${t.deps.length ? ` (after ${t.deps.join(", ")})` : ""}`)))),
-    h("label", { class: "field" }, h("span", {}, "What should change?"), ta),
+    h("label", { class: "field" }, h("span", {}, "What should change?"), h("textarea", { ref: ta, rows: 4, placeholder: "e.g. Split T3 so router configuration runs separately for provider-managed routers" })),
     h("p", { class: "note" }, "The planning agent proposes a new plan version. The current version stays as it is until you approve the new one.")),
     h("div", { class: "btns" }, btn("Send to planning agent", send, "solid"), btn("Cancel", () => c.close(), "quiet")));
 }
 
 // ---------- report pages, receipt and downloads ----------
-export interface RPage { title: string; md: string; body: () => HTMLElement }
+export interface RPage { title: string; md: string; body: () => El }
 export function mdTable(head: string[], rows: string[][]) { const esc = (x: string) => String(x ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
   return `| ${head.join(" | ")} |\n| ${head.map(() => "---").join(" | ")} |\n` + rows.map(r => `| ${r.map(esc).join(" | ")} |`).join("\n") + "\n"; }
 export function domTable(head: string[], rows: string[][]) { return h("table", { class: "t" }, h("thead", {}, h("tr", {}, head.map(x => h("th", {}, x)))), h("tbody", {}, rows.map(r => h("tr", {}, r.map(x => h("td", {}, x)))))); }
@@ -172,7 +176,7 @@ export function zip(files: [string, string][]): Blob {
 export function downloadBlob(name: string, blob: Blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
 export let reportPage = 0;
-export function reportReceipt(c: Ctx): HTMLElement {
+export function reportReceipt(c: Ctx): El {
   const r = c.room; const pages = reportPages(r); reportPage = Math.min(reportPage, pages.length - 1); const p = pages[reportPage];
   const draft = r.baseline.status !== "approved"; const base = `${r.room.id}${draft ? "-DRAFT" : ""}`;
   const regen = async () => {
@@ -198,76 +202,35 @@ export function reportReceipt(c: Ctx): HTMLElement {
 
 // ---------- email editor (p21) ----------
 export function emailEditor(c: Ctx) {
-  const r = c.room; const files = artifactFiles(r).map(f => f[0]);
-  const st = { attach: new Set(files.filter(f => !f.endsWith(".jsonl") && f !== "plan.json")), preview: false };
-  const inp = (v: string, label: string) => h("input", { value: v, "aria-label": label, placeholder: label === "To" ? "name@company.example" : "" }) as HTMLInputElement;
-  const to = inp((r.room.participants || []).length ? "project-team@company.example" : "", "To"), cc = inp("", "Cc"), bcc = inp("", "Bcc");
-  const subj = inp(`${r.room.name} — COM generation inputs ready`, "Subject");
-  const showCc = { v: false };
-  const ed = h("div", { class: "editor", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": "Message" },
-    h("p", {}, "Project team,"), h("p", {}, r.baseline.status === "approved" ? `${r.room.name} has completed input review under plan v${r.plan.version} and baseline v${r.baseline.version}.` : `${r.room.name} has completed plan v${r.plan.version}. The requirement baseline is still awaiting approval, so the attached spec is a draft.`),
-    h("p", {}, "The attached bundle contains spec.json, the evidence manifest, the validation report and the generation report. COM workspace generation, cartridge builds and deployment remain separate stages."),
-    h("p", {}, r.user.name));
-  const cmd = (k: string, v?: string) => { ed.focus(); try { document.execCommand(k, false, v); } catch { /* unsupported in this browser */ } };
-  const tool = (label: string, title: string, on: () => void) => h("button", { type: "button", title, "aria-label": title, onmousedown: (e: Event) => e.preventDefault(), onclick: on }, label);
-  const toolbar = h("div", { class: "toolbar" }, tool("B", "Bold", () => cmd("bold")), tool("I", "Italic", () => cmd("italic")), tool("U", "Underline", () => cmd("underline")),
-    tool("•", "Bulleted list", () => cmd("insertUnorderedList")), tool("1.", "Numbered list", () => cmd("insertOrderedList")),
-    tool("🔗", "Link selected address", () => { const sel = (window.getSelection()?.toString() || "").trim(); if (/^https?:\/\/\S+$/.test(sel)) cmd("createLink", sel); else c.toast("Select a web address (https://…) in the message first."); }), tool("⌫", "Clear formatting", () => cmd("removeFormat")));
-  const chips = h("div", { class: "attach" });
-  const body = h("div", {});
-  const row = (l: string, el: HTMLElement, extra?: HTMLElement) => h("div", { class: "erow" }, h("span", {}, l), el, extra || null);
-  const draw = () => {
-    chips.replaceChildren(...files.filter(f => st.attach.has(f)).map(f => h("span", { class: "chip" }, "📎 ", f, h("button", { "aria-label": `Remove ${f}`, onclick: () => { st.attach.delete(f); draw(); } }, "×"))),
-      ...(files.some(f => !st.attach.has(f)) ? [h("select", { "aria-label": "Add attachment", onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; if (v) { st.attach.add(v); draw(); } } },
-        h("option", { value: "" }, "+ Attach"), files.filter(f => !st.attach.has(f)).map(f => h("option", { value: f }, f)))] : []));
-    if (st.preview) body.replaceChildren(h("div", { class: "card", style: "padding:10px 14px;margin-bottom:12px" },
-      ([["To", to.value || "—"], ...(cc.value ? [["Cc", cc.value]] : []), ...(bcc.value ? [["Bcc", bcc.value]] : []), ["Subject", subj.value]] as string[][]).map(([k, v]) => h("div", {}, h("span", { class: "meta" }, k + " "), v))),
-      (() => { const pv = ed.cloneNode(true) as HTMLElement; pv.removeAttribute("contenteditable"); pv.removeAttribute("role"); pv.className = "report in"; pv.setAttribute("style", "padding:16px;border-radius:8px"); return pv; })(), h("div", { class: "attach" }, [...st.attach].map(f => h("span", { class: "chip" }, "📎 ", f))));
-    else body.replaceChildren(row("To", to, showCc.v ? undefined : h("button", { class: "linkish", onclick: () => { showCc.v = true; draw(); } }, "Cc Bcc")),
-      ...(showCc.v ? [row("Cc", cc), row("Bcc", bcc)] : []), row("Subject", subj), toolbar, ed, chips);
-  };
-  const valid = () => { const all = [to.value, cc.value, bcc.value].join(",").split(/[,;]/).map(x => x.trim()).filter(Boolean);
-    const bad = all.filter(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); return !to.value.trim() ? "Add at least one recipient." : bad.length ? `Not an email address: ${bad.join(", ")}` : ""; };
-  const send = async () => {
-    const err = valid(); if (err) { c.toast(err, true); return; }
-    const text = ed.innerText.trim();
-    c.close();
-    if (c.be.mode === "host") { await c.be.ask(`Send this email with my mail connector, after showing me the final draft.\nTo: ${to.value}${cc.value ? `\nCc: ${cc.value}` : ""}${bcc.value ? `\nBcc: ${bcc.value}` : ""}\nSubject: ${subj.value}\nAttachments from project room "${r.room.name}": ${[...st.attach].join(", ")}\n\n${text}`); c.toast("Draft handed to the assistant — it asks before sending."); }
-    else c.toast("Demo mode: no email is sent.");
-  };
-  const previewBtn = btn("Preview", () => { st.preview = !st.preview; (previewBtn as HTMLButtonElement).textContent = st.preview ? "Edit" : "Preview"; draw(); }, "quiet");
-  draw();
-  c.sheet("New message", "COM generation inputs ready", body, h("div", { class: "btns", style: "justify-content:flex-end" }, btn("Discard", () => c.close(), "quiet"), previewBtn, btn("Send", send, "solid")));
+  const r = c.room;
+  const files = artifactFiles(r).map(f => f[0]);
+  const st: any = {};
+  c.sheet("New message", "COM generation inputs ready", h(EmailBody, { c, r, files, st }),
+    h("div", { class: "btns", style: "justify-content:flex-end" }, btn("Discard", () => c.close(), "quiet"), h(PreviewButton, { st }), btn("Send", () => st.send(), "solid")));
 }
+// The sheet body and its Preview/Edit button share state through `st` (the footer lives outside the body).
 
 // ---------- edit project and delete (p23) ----------
 export function editProjectDrawer(c: Ctx) {
   const r = c.room.room;
-  const f = (label: string, el: HTMLElement) => h("label", { class: "field" }, h("span", {}, label), el);
-  const name = h("input", { value: r.name }) as HTMLInputElement, owner = h("input", { value: r.owner }) as HTMLInputElement;
-  const desc = h("textarea", { rows: 3 }, r.description || r.purpose || "") as HTMLTextAreaElement;
-  const life = h("select", {}, ["Draft", "Active", "On hold", "Closed"].map(x => h("option", { value: x, selected: (r.lifecycle || "Active") === x }, x))) as HTMLSelectElement;
-  const rel = h("input", { value: r.release || "", placeholder: "e.g. 2026.4" }) as HTMLInputElement;
-  const base = h("input", { value: r.workspaceBaseline || "", placeholder: "e.g. COM workspace 7.4.1" }) as HTMLInputElement;
-  const parts = h("input", { value: (r.participants || []).join(", "), placeholder: "Names, comma separated" }) as HTMLInputElement;
-  const jira = h("input", { value: (r.jiraRefs || []).join(", "), placeholder: "e.g. SCD-104, SCD-221" }) as HTMLInputElement;
+  const f = (label: string, el: El) => h("label", { class: "field" }, h("span", {}, label), el);
+  const refs = { name: createRef<HTMLInputElement>(), owner: createRef<HTMLInputElement>(), desc: createRef<HTMLTextAreaElement>(), life: createRef<HTMLSelectElement>(), rel: createRef<HTMLInputElement>(),
+    base: createRef<HTMLInputElement>(), parts: createRef<HTMLInputElement>(), jira: createRef<HTMLInputElement>() };
+  const v = (k: keyof typeof refs) => refs[k].current!.value;
   const split = (s: string) => s.split(",").map(x => x.trim()).filter(Boolean);
-  const confirm = h("input", { placeholder: r.name, "aria-label": "Type the project name to confirm" }) as HTMLInputElement;
-  const del = btn("Delete project", async () => {
-    const res = await c.callRaw("delete_room", { confirm_name: confirm.value }); c.toast(res.message, !res.ok); if (res.ok) c.setRoom(res.room, "home");
-  }, "danger", true);
-  confirm.addEventListener("input", () => ((del as HTMLButtonElement).disabled = confirm.value.trim() !== r.name));
-  const saveIt = async () => { if (await c.act("update_room", { name: name.value, owner: owner.value, description: desc.value, lifecycle: life.value, release: rel.value, workspace_baseline: base.value, participants: split(parts.value), jira_refs: split(jira.value) })) c.close(); };
+  const saveIt = async () => { if (await c.act("update_room", { name: v("name"), owner: v("owner"), description: v("desc"), lifecycle: v("life"), release: v("rel"), workspace_baseline: v("base"), participants: split(v("parts")), jira_refs: split(v("jira")) })) c.close(); };
   c.drawer("Edit project", h("div", {},
-    f("Project name", name), f("Owner", owner), f("Description", desc), h("div", { class: "grid2 tight" }, f("Lifecycle stage", life), f("Target release", rel)),
-    f("Workspace baseline", base), f("Participants", parts), f("Jira references", jira),
-    peopleEditor(c), teamPanel(c),
-    h("div", { class: "danger-zone" }, h("b", {}, "Delete project"), h("p", { class: "note" }, "The project folder moves to the trash folder and can be restored from there. Only an approver can delete. Type the project name to confirm."), confirm, del)),
+    f("Project name", h("input", { ref: refs.name, defaultValue: r.name })), f("Owner", h("input", { ref: refs.owner, defaultValue: r.owner })), f("Description", h("textarea", { ref: refs.desc, rows: 3, value: r.description || r.purpose || "" })),
+    h("div", { class: "grid2 tight" }, f("Lifecycle stage", h("select", { ref: refs.life, defaultValue: r.lifecycle || "Active" }, ["Draft", "Active", "On hold", "Closed"].map(x => h("option", { value: x, selected: (r.lifecycle || "Active") === x }, x)))),
+      f("Target release", h("input", { ref: refs.rel, defaultValue: r.release || "", placeholder: "e.g. 2026.4" }))),
+    f("Workspace baseline", h("input", { ref: refs.base, defaultValue: r.workspaceBaseline || "", placeholder: "e.g. COM workspace 7.4.1" })), f("Participants", h("input", { ref: refs.parts, defaultValue: (r.participants || []).join(", "), placeholder: "Names, comma separated" })),
+    f("Jira references", h("input", { ref: refs.jira, defaultValue: (r.jiraRefs || []).join(", "), placeholder: "e.g. SCD-104, SCD-221" })),
+    peopleEditor(c), teamPanel(c), h(DeleteZone, { c, name: r.name })),
     h("div", { class: "btns" }, btn("Save changes", saveIt, "solid"), btn("Cancel", () => c.close(), "quiet")));
 }
 
 // ---------- evidence summary (p9) ----------
-export function evidenceSummary(c: Ctx): HTMLElement {
+export function evidenceSummary(c: Ctx): El {
   const r = c.room; const nodes = r.nodes.filter(n => !["rejected", "not_applicable"].includes(n.status));
   const rows = r.sources.map(sr => { const used = nodes.filter(n => n.ev.some(e => e.split("#")[0] === sr.id)); const ok = used.filter(n => SETTLED.includes(n.status)).length;
     return h("tr", { class: "click", onclick: () => sourceDrawer(c, sr) }, h("td", {}, h("b", {}, sr.title), h("div", { class: "note" }, `${sr.id} · ${sr.version}`)), h("td", { class: "num" }, String(sr.sections.length)),
@@ -286,19 +249,20 @@ document.addEventListener("click", e => { if (!(e.target as HTMLElement).closest
 export function docMenu(c: Ctx, sr: Source, anchor: HTMLElement) {
   closeMenus(); const live = !["superseded", "withdrawn"].includes(sr.status); const busy = agentBusy(c.room);
   const item = (label: string, on: () => void, disabled = false, title?: string) => h("button", { role: "menuitem", disabled, title, onclick: () => { closeMenus(); on(); } }, label);
-  const m = h("div", { class: "menu", role: "menu" }, item("View details", () => sourceDrawer(c, sr)),
+  const b = anchor.getBoundingClientRect();
+  const holder = document.createElement("div");
+  render(h("div", { class: "menu", role: "menu", style: `top:${b.bottom + window.scrollY + 4}px;left:${Math.max(8, b.right + window.scrollX - 190)}px` }, item("View details", () => sourceDrawer(c, sr)),
     item("Upload new version", () => uploadDrawer(c, sr), !live || busy, busy ? "Wait until the agent finishes." : !live ? "Only the current version can be replaced." : undefined),
-    item("Withdraw document", () => withdrawDrawer(c, sr), !live));
-  const b = anchor.getBoundingClientRect(); m.style.top = `${b.bottom + window.scrollY + 4}px`; m.style.left = `${Math.max(8, b.right + window.scrollX - 190)}px`;
-  document.body.appendChild(m); (m.querySelector("button:not([disabled])") as HTMLElement | null)?.focus();
+    item("Withdraw document", () => withdrawDrawer(c, sr), !live)), holder);
+  const m = holder.firstElementChild as HTMLElement; document.body.appendChild(m); (m.querySelector("button:not([disabled])") as HTMLElement | null)?.focus();
 }
 export function withdrawDrawer(c: Ctx, sr: Source) {
   const r = c.room; const only = r.nodes.filter(n => n.ev.length && n.ev.every(e => e.split("#")[0] === sr.id) && !["rejected", "not_applicable"].includes(n.status));
-  const ta = h("textarea", { rows: 3, placeholder: "Why is this document withdrawn? (required)" }) as HTMLTextAreaElement;
+  const ta = createRef<HTMLTextAreaElement>();
   c.drawer(`Withdraw ${sr.title}`, h("div", {}, h("p", {}, "The document stays on record with its checksum, but stops counting as evidence."),
     only.length ? h("div", { class: "bubble" }, h("b", {}, `${plural(only.length, "item")} rely only on this document and will need re-review:`), h("ul", { style: "margin:6px 0 0;padding-left:18px" }, only.slice(0, 8).map(n => h("li", {}, n.label)))) : h("p", { class: "note" }, "No item relies only on this document."),
-    h("label", { class: "field" }, h("span", {}, "Rationale"), ta)),
-    h("div", { class: "btns" }, btn("Withdraw", async () => { if (await c.act("withdraw_source", { source_id: sr.id, rationale: ta.value })) c.close(); }, "danger"), btn("Cancel", () => c.close(), "quiet")));
+    h("label", { class: "field" }, h("span", {}, "Rationale"), h("textarea", { ref: ta, rows: 3, placeholder: "Why is this document withdrawn? (required)" }))),
+    h("div", { class: "btns" }, btn("Withdraw", async () => { if (await c.act("withdraw_source", { source_id: sr.id, rationale: ta.current!.value })) c.close(); }, "danger"), btn("Cancel", () => c.close(), "quiet")));
 }
 
 // ---------- connectivity example (capture drawer) ----------
@@ -331,20 +295,80 @@ export function panelCollapsed() { return store<boolean>("scd-panel-collapsed", 
 export function setPanelCollapsed(v: boolean) { save("scd-panel-collapsed", v); }
 
 // ---------- voice input for the ask box ----------
-export function micButton(inp: HTMLInputElement, c: Ctx) {
+export function micButton(inp: RefObject<HTMLInputElement | null>, c: Ctx) {
   const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-  const b = h("button", { class: "mic", "aria-label": SR ? "Dictate" : "Voice input is not available in this browser", title: SR ? "Dictate" : "Voice input is not available in this browser", disabled: !SR }, "🎙") as HTMLButtonElement;
-  if (!SR) return b;
+  const label = SR ? "Dictate" : "Voice input is not available in this browser";
+  if (!SR) return h("button", { class: "mic", "aria-label": label, title: label, disabled: true }, "🎙");
   let rec: any = null;
-  b.onclick = () => {
+  const onclick = (ev: Event) => {
+    const b = ev.currentTarget as HTMLButtonElement; const el = inp.current!;
     if (rec) { rec.stop(); return; }
     try { rec = new SR(); } catch { c.toast("Voice input could not start.", true); return; }
     rec.lang = navigator.language || "en-US"; rec.interimResults = true;
-    const start = inp.value;
-    rec.onresult = (e: any) => { inp.value = (start ? start + " " : "") + Array.from(e.results).map((x: any) => x[0].transcript).join(""); };
+    const start = el.value;
+    rec.onresult = (e: any) => { el.value = (start ? start + " " : "") + Array.from(e.results).map((x: any) => x[0].transcript).join(""); };
     rec.onerror = (e: any) => c.toast(e.error === "not-allowed" ? "Microphone access was refused." : "Voice input stopped.", true);
-    rec.onend = () => { rec = null; b.classList.remove("on"); inp.focus(); };
+    rec.onend = () => { rec = null; b.classList.remove("on"); el.focus(); };
     b.classList.add("on"); rec.start();
   };
-  return b;
+  return h("button", { class: "mic", "aria-label": label, title: label, onclick }, "🎙");
+}
+
+function Since({ t, prefix }: { t: string; prefix: string }) {
+  const [, tick] = useState(0);
+  useEffect(() => { const i = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(i); }, []);
+  return h("small", { class: "since" }, prefix + dur(since(t)));
+}
+function PreviewButton({ st }: { st: any }) {
+  const [preview, setPreview] = useState(false); st.setPreviewLabel = setPreview;
+  return btn(preview ? "Edit" : "Preview", () => st.togglePreview(), "quiet");
+}
+function EmailBody({ c, r, files, st }: { c: Ctx; r: Room; files: string[]; st: any }) {
+  const [attach, setAttach] = useState(() => new Set(files.filter(f => !f.endsWith(".jsonl") && f !== "plan.json")));
+  const [preview, setPreview] = useState(false); const [showCc, setShowCc] = useState(false);
+  const [to, setTo] = useState((r.room.participants || []).length ? "project-team@company.example" : ""); const [cc, setCc] = useState(""); const [bcc, setBcc] = useState("");
+  const [subj, setSubj] = useState(`${r.room.name} — COM generation inputs ready`);
+  const ed = createRef<HTMLDivElement>(); const html = st.html ??= null;
+  void html;
+  st.togglePreview = () => { if (ed.current) st.html = ed.current.innerHTML; setPreview(!preview); st.setPreviewLabel?.(!preview); };
+  const inp = (v: string, set: (x: string) => void, label: string) => h("input", { value: v, "aria-label": label, placeholder: label === "To" ? "name@company.example" : "", oninput: (e: Event) => set((e.target as HTMLInputElement).value) });
+  const cmd = (k: string, v?: string) => { ed.current!.focus(); try { document.execCommand(k, false, v); } catch { /* unsupported in this browser */ } };
+  const tool = (label: string, title: string, on: () => void) => h("button", { type: "button", title, "aria-label": title, onmousedown: (e: Event) => e.preventDefault(), onclick: on }, label);
+  const toolbar = h("div", { class: "toolbar" }, tool("B", "Bold", () => cmd("bold")), tool("I", "Italic", () => cmd("italic")), tool("U", "Underline", () => cmd("underline")),
+    tool("•", "Bulleted list", () => cmd("insertUnorderedList")), tool("1.", "Numbered list", () => cmd("insertOrderedList")),
+    tool("🔗", "Link selected address", () => { const sel = (window.getSelection()?.toString() || "").trim(); if (/^https?:\/\/\S+$/.test(sel)) cmd("createLink", sel); else c.toast("Select a web address (https://…) in the message first."); }), tool("⌫", "Clear formatting", () => cmd("removeFormat")));
+  const remove = (f: string) => { const n = new Set(attach); n.delete(f); setAttach(n); };
+  const chips = h("div", { class: "attach" }, files.filter(f => attach.has(f)).map(f => h("span", { class: "chip" }, "📎 ", f, h("button", { "aria-label": `Remove ${f}`, onclick: () => remove(f) }, "×"))),
+    files.some(f => !attach.has(f)) ? h("select", { "aria-label": "Add attachment", value: "", onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; if (v) setAttach(new Set([...attach, v])); } },
+      h("option", { value: "" }, "+ Attach"), files.filter(f => !attach.has(f)).map(f => h("option", { value: f }, f))) : null);
+  const row = (l: string, el: El, extra?: El | null) => h("div", { class: "erow" }, h("span", {}, l), el, extra || null);
+  const valid = () => { const all = [to, cc, bcc].join(",").split(/[,;]/).map(x => x.trim()).filter(Boolean);
+    const bad = all.filter(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); return !to.trim() ? "Add at least one recipient." : bad.length ? `Not an email address: ${bad.join(", ")}` : ""; };
+  st.send = async () => {
+    const err = valid(); if (err) { c.toast(err, true); return; }
+    const text = ed.current ? ed.current.innerText.trim() : (() => { const d = document.createElement("div"); d.innerHTML = st.html || ""; return d.innerText.trim(); })();
+    c.close();
+    if (c.be.mode === "host") { await c.be.ask(`Send this email with my mail connector, after showing me the final draft.\nTo: ${to}${cc ? `\nCc: ${cc}` : ""}${bcc ? `\nBcc: ${bcc}` : ""}\nSubject: ${subj}\nAttachments from project room "${r.room.name}": ${[...attach].join(", ")}\n\n${text}`); c.toast("Draft handed to the assistant — it asks before sending."); }
+    else c.toast("Demo mode: no email is sent.");
+  };
+  const initial = [r.baseline.status === "approved" ? `${r.room.name} has completed input review under plan v${r.plan.version} and baseline v${r.baseline.version}.` : `${r.room.name} has completed plan v${r.plan.version}. The requirement baseline is still awaiting approval, so the attached spec is a draft.`];
+  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  st.html ??= `<p>Project team,</p><p>${esc(initial[0])}</p><p>The attached bundle contains spec.json, the evidence manifest, the validation report and the generation report. COM workspace generation, cartridge builds and deployment remain separate stages.</p><p>${esc(r.user.name)}</p>`;
+  if (preview) return h("div", {}, h("div", { class: "card", style: "padding:10px 14px;margin-bottom:12px" },
+      ([["To", to || "—"], ...(cc ? [["Cc", cc]] : []), ...(bcc ? [["Bcc", bcc]] : []), ["Subject", subj]] as string[][]).map(([k, v]) => h("div", {}, h("span", { class: "meta" }, k + " "), v))),
+    h("div", { class: "report in", style: "padding:16px;border-radius:8px", dangerouslySetInnerHTML: { __html: st.html } }), h("div", { class: "attach" }, [...attach].map(f => h("span", { class: "chip" }, "📎 ", f))));
+  // the editor's content is owned by the browser while editing (contenteditable); Preact sets it once
+  return h("div", {}, row("To", inp(to, setTo, "To"), showCc ? null : h("button", { class: "linkish", onclick: () => setShowCc(true) }, "Cc Bcc")),
+    showCc ? [row("Cc", inp(cc, setCc, "Cc")), row("Bcc", inp(bcc, setBcc, "Bcc"))] : null, row("Subject", inp(subj, setSubj, "Subject")), toolbar,
+    h(Editor, { edRef: ed, html: st.html }), chips);
+}
+function Editor({ edRef, html }: { edRef: RefObject<HTMLDivElement>; html: string }) {
+  const [initial] = useState(html);
+  return h("div", { ref: edRef, class: "editor", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": "Message", dangerouslySetInnerHTML: { __html: initial } });
+}
+function DeleteZone({ c, name }: { c: Ctx; name: string }) {
+  const [typed, setTyped] = useState("");
+  const del = async () => { const res = await c.callRaw("delete_room", { confirm_name: typed }); c.toast(res.message, !res.ok); if (res.ok) c.setRoom(res.room, "home"); };
+  return h("div", { class: "danger-zone" }, h("b", {}, "Delete project"), h("p", { class: "note" }, "The project folder moves to the trash folder and can be restored from there. Only an approver can delete. Type the project name to confirm."),
+    h("input", { placeholder: name, "aria-label": "Type the project name to confirm", value: typed, oninput: (e: Event) => setTyped((e.target as HTMLInputElement).value) }), btn("Delete project", del, "danger", typed.trim() !== name));
 }

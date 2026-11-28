@@ -1,6 +1,6 @@
 import { h, s } from "./vdom";
 import type { El } from "./vdom";
-import { createRef } from "preact";
+import { cloneElement, createRef } from "preact";
 import { CLOSED, Rules } from "./rules";
 import type { GNode, IStep, Interp } from "./rules";
 import { TYPE_LABEL, btn, evidenceBlock, fmt, gated, header, headline, pill, plural, sec } from "./ui";
@@ -118,7 +118,8 @@ export function itemDetail(c: Ctx, n: GNode) {
   const sel = h("select", { ref: selRef }, ([["approve", "Approve"], ["approve_conditions", "Approve with conditions"], ["reject", "Reject"], ["rework", "Return for rework"], ["not_applicable", "Not applicable"], ["annotate", "Add note only"]] as [string, string][]).map(([v, l]) => h("option", { value: v }, l)));
   const ta = h("textarea", { ref: taRef, rows: 3, placeholder: "Rationale, conditions or note (required except for a plain approval)" });
   const canDecide = Rules.has(r, "reviewer") || Rules.has(r, "approver");
-  return sec("Item under review", n.label, `${TYPE_LABEL[n.type]} · ${n.id}`,
+  // keyed by item: picking another item starts a fresh decision form
+  return cloneElement(sec("Item under review", n.label, `${TYPE_LABEL[n.type]} · ${n.id}`,
     h("div", { class: "card" },
       h("div", { style: "display:flex;gap:8px;align-items:center;margin-bottom:8px" }, pill(n.status), n.confidence !== undefined ? h("span", { class: "meta" }, `AI confidence ${Math.round(n.confidence * 100)}%`) : null),
       n.rationale ? h("p", { style: "margin:0 0 10px" }, h("b", {}, "Agent rationale: "), n.rationale) : null,
@@ -132,5 +133,5 @@ export function itemDetail(c: Ctx, n: GNode) {
       h("label", { class: "field" }, sel), h("label", { class: "field" }, h("span", {}, "Rationale"), ta),
       gated("Record decision", canDecide ? [] : ["You need the reviewer or approver role."], async () => { await c.act("review_item", { item_id: n.id, decision: selRef.current!.value, rationale: taRef.current!.value }); }),
       hist.length ? h("div", { style: "margin-top:14px" }, h("div", { class: "sec-label" }, "Review history"), hist.map(a => h("p", { class: "note" }, `${fmt(a.t)} · ${a.actor}: ${a.action} (${a.from} → ${a.to})${a.rationale ? ` — “${a.rationale}”` : ""}`))) : null,
-      h("div", { class: "btns" }, btn("Show in graph", () => c.go("graph", n.id), "quiet"))));
+      h("div", { class: "btns" }, btn("Show in graph", () => c.go("graph", n.id), "quiet")))), { key: n.id });
 }

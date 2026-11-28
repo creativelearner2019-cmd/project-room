@@ -11,7 +11,7 @@ import { screenHome, screenRoom } from "./screens-room";
 import { screenReview } from "./screens-review";
 import { screenGraph, screenNRM, screenSF } from "./screens-model";
 import { screenExplore, screenHandoff, screenPlan } from "./screens-delivery";
-import { panelCollapsed, tickSince } from "./screens-extra";
+import { panelCollapsed } from "./screens-extra";
 
 // App shell (Preact): routing, rendering, drawers and toasts. One bundle serves every screen;
 // each MCP App resource just sets a different starting screen. App holds the state; paint() re-renders.
@@ -46,7 +46,6 @@ export const App = {
     // Live updates: the demo backend pushes changes from its simulated agent; in a host we poll while an agent works.
     this.be.onChange = (room: Room) => this.refresh(room);
     if (this.be.mode === "host") setInterval(() => this.poll(), 2500);
-    setInterval(tickSince, 1000);
   },
   ctx(): Ctx {
     return {
@@ -59,7 +58,7 @@ export const App = {
       },
       toast: (m, err) => this.toast(m, err),
       callRaw: (tool, args) => this.be.call(tool, args),
-      setRoom: (room, screen, keepOverlay) => { this.room = room; if (screen) { this.screen = screen; this.param = undefined; } const ov = keepOverlay ? this.overlay : null; this.render(); if (ov) { this.overlay = ov; this.paint(); } },
+      setRoom: (room, screen, keepOverlay) => { this.room = room; if (screen) { this.screen = screen; this.param = undefined; } if (keepOverlay) { this.stale = false; this.paint(); } else this.render(); },
       drawer: (title, body, footer) => this.showOverlay({ kind: "drawer", title, body, footer }),
       sheet: (title, sub, body, footer) => this.showOverlay({ kind: "sheet", title, sub, body, footer }),
       close: () => this.closeOverlay(),

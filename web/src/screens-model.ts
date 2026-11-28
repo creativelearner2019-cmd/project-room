@@ -1,6 +1,8 @@
+import { h, s } from "./vdom";
+import type { El } from "./vdom";
 import { CLOSED, REQ_TYPES, SETTLED, Rules } from "./rules";
 import type { GNode } from "./rules";
-import { ITEM_STATUS, TYPE_LABEL, btn, color, evidenceBlock, h, header, headline, pill, plural, s, sec } from "./ui";
+import { ITEM_STATUS, TYPE_LABEL, btn, color, evidenceBlock, header, headline, pill, plural, sec } from "./ui";
 import type { Ctx } from "./ui";
 import { sourceDrawer } from "./screens-room";
 import { uploadDrawer } from "./screens-intake";
@@ -48,7 +50,7 @@ export function statusLegend(sts = ["approved", "proposed", "inferred", "incompl
   return h("div", { class: "legend" }, sts.map(st => h("span", {}, h("i", { style: `background:${color(st)}` }), ITEM_STATUS[st][0])), h("span", {}, "Dashed line = not yet approved"));
 }
 
-export function screenGraph(c: Ctx): HTMLElement {
+export function screenGraph(c: Ctx): El {
   const r = c.room; const [selId, mode] = (c.param || "").split("|");
   const withFlow = mode === "flow"; const osm = mode === "osm";
   const L = (n: GNode): LNode => ({ id: n.id, label: n.label, status: n.status, sub: TYPE_LABEL[n.type] });
@@ -94,7 +96,7 @@ export function screenGraph(c: Ctx): HTMLElement {
 }
 
 export const STAGES = ["intake", "validation", "decomposition", "orchestration", "activation", "completion"];
-export function screenSF(c: Ctx): HTMLElement {
+export function screenSF(c: Ctx): El {
   const r = c.room; const [selId, aud] = (c.param || "").split("|"); const impl = aud === "impl";
   const steps = r.nodes.filter(n => n.type === "fulfillment_step" && n.stage !== "exception");
   if (!steps.length) return h("div", {}, header(c), headline("No order flow yet.", "Fulfillment steps appear here once documents are extracted."), h("div", { class: "btns" }, btn("Add documents", () => uploadDrawer(c))));
@@ -164,7 +166,7 @@ export function screenSF(c: Ctx): HTMLElement {
     h("div", { style: "margin-top:34px" }, workspaceCompare(c)));
 }
 
-export function screenNRM(c: Ctx): HTMLElement {
+export function screenNRM(c: Ctx): El {
   const r = c.room; const selId = c.param;
   const L = (n: GNode): LNode => ({ id: n.id, label: n.label, status: n.status, sub: TYPE_LABEL[n.type] });
   const by = (ts: string[]) => r.nodes.filter(n => ts.includes(n.type)).map(L);
