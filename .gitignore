@@ -3,3 +3,5 @@ web/build/
 __pycache__/
 *.pyc
 .index.sqlite
+plugin/server/build/
+*.egg-info/

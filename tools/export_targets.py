@@ -21,7 +21,7 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / "plugin"
 DIST = ROOT / "dist"
-IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
+IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "build", "*.egg-info")
 
 COMMANDS = {
     "room-new": ("Create a project room for a telecom design initiative", "Create a project room for: $ARGUMENTS. Ask for the purpose and scope (OSM COM, SOM, UIM, Network Inventory, ASAP) if missing."),

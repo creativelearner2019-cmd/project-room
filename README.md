@@ -5,6 +5,11 @@ A governed, human-in-the-loop telecom design workspace packaged to the
 raises gaps, plans delivery as an approved task graph and hands off a validated spec.json for
 Oracle SCD Design Studio cartridge generation. It uses the host's AI and embeds no model.
 
+Planning documents (snapshots; the linked Claude Doc and Whiteboard are the live versions):
+
+- [Build plan](docs/build-plan.md): skills, plugin, MCP servers, MCP Apps, ontology, technology stack and packaging.
+- [Build roadmap](docs/build-roadmap.md): the six build phases, their workstreams, exit criteria and decisions.
+
 ## Layout
 
 ```text
