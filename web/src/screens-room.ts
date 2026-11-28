@@ -1,7 +1,10 @@
+import { h, s } from "./vdom";
+import type { El } from "./vdom";
+import { createRef } from "preact";
 import { Model } from "./model";
 import { CLOSED, MODEL_TYPES, REQ_TYPES, Rules } from "./rules";
 import type { Finding, Room, Source } from "./rules";
-import { askBox, btn, fmt, h, header, headline, openQuestions, pill, plural, roomPill, s, sec, time } from "./ui";
+import { askBox, btn, fmt, header, headline, openQuestions, pill, plural, roomPill, sec, time } from "./ui";
 import type { Ctx } from "./ui";
 import { newProjectDrawer, uploadDrawer } from "./screens-intake";
 import { agentBusy, docMenu, progressPanel } from "./screens-extra";
@@ -15,7 +18,7 @@ export const GROUPS: [string, string[], string][] = [
   ["Awaiting approval", ["awaiting_approval", "awaiting_baseline"], "#e08c6a"], ["Complete", ["completed"], "#4cb3b4"],
 ];
 
-export function screenHome(c: Ctx): HTMLElement {
+export function screenHome(c: Ctx): El {
   const r = c.room;
   const pf = r.portfolio.map(p => (p.id === r.room.id ? { ...p, status: r.room.status, updated: r.room.updated.slice(0, 10) } : p));
   const cnt = (sts: string[]) => pf.filter(p => sts.includes(p.status)).length;
@@ -61,7 +64,7 @@ export function roomHeadline(r: Room): [string, string] {
   return ["Your OSM cartridge project is awaiting source specifications.", "Requirements, design context and referenced contracts inform the COM specification."];
 }
 
-export function screenRoom(c: Ctx): HTMLElement {
+export function screenRoom(c: Ctx): El {
   const r = c.room; const [t, sub] = roomHeadline(r);
   const pct = (x: number) => Math.round(x * 100);
   const findingsDone = r.findings.length ? r.findings.filter(f => CLOSED.includes(f.status)).length / r.findings.length : 1;
@@ -109,12 +112,12 @@ export function screenRoom(c: Ctx): HTMLElement {
 }
 
 export function dispositionDrawer(c: Ctx, f: Finding) {
-  const sel = h("select", {}, h("option", { value: "accepted_risk" }, "Accept risk (approver only)"), h("option", { value: "deferred" }, "Defer"), h("option", { value: "not_applicable" }, "Not applicable"), h("option", { value: "rejected" }, "Reject finding")) as HTMLSelectElement;
-  const ta = h("textarea", { rows: 4, placeholder: "Rationale (required)" }) as HTMLTextAreaElement;
+  const sel = createRef<HTMLSelectElement>(), ta = createRef<HTMLTextAreaElement>();
   c.drawer(`Decide ${f.id}`, h("div", {}, h("div", { class: "bubble" }, h("b", {}, f.title), h("p", { style: "margin:6px 0 0" }, f.explanation)),
-    h("label", { class: "field" }, h("span", {}, "Decision"), sel), h("label", { class: "field" }, h("span", {}, "Rationale"), ta),
+    h("label", { class: "field" }, h("span", {}, "Decision"), h("select", { ref: sel }, h("option", { value: "accepted_risk" }, "Accept risk (approver only)"), h("option", { value: "deferred" }, "Defer"), h("option", { value: "not_applicable" }, "Not applicable"), h("option", { value: "rejected" }, "Reject finding"))),
+    h("label", { class: "field" }, h("span", {}, "Rationale"), h("textarea", { ref: ta, rows: 4, placeholder: "Rationale (required)" })),
     h("p", { class: "note" }, "Accepting a risk or deferring keeps the finding visible in the readiness report and the handoff summary.")),
-    h("div", { class: "btns" }, btn("Record decision", async () => { if (await c.act("disposition_finding", { finding_id: f.id, disposition: sel.value, rationale: ta.value })) c.close(); }, "solid")));
+    h("div", { class: "btns" }, btn("Record decision", async () => { if (await c.act("disposition_finding", { finding_id: f.id, disposition: sel.current!.value, rationale: ta.current!.value })) c.close(); }, "solid")));
 }
 
 export function sourceDrawer(c: Ctx, sr: Source) {
