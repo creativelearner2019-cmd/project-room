@@ -155,7 +155,8 @@ def create_room(name: str, purpose: str, scope: list[str], folder: str = "") -> 
 
 @server.tool(description="List the project rooms in the rooms folder.")
 def list_rooms() -> CallToolResult:
-    return _out({"ok": True, "message": f"{len(_portfolio())} project room(s).", "room": _room().snapshot()})
+    room = _room()  # first: on a new rooms folder this creates the sample room, which the count must include
+    return _out({"ok": True, "message": f"{len(_portfolio())} project room(s).", "room": room.snapshot()})
 
 
 @server.tool(description="Make a project room active, by its room id (from list_rooms) or its folder path.")
