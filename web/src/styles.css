@@ -297,7 +297,7 @@ details.adjust ul { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); }
 .attach select { border: 1px dashed var(--line); background: none; color: var(--text-2); border-radius: 999px; padding: 3px 8px; font-size: 11.5px; }
 
 /* ---- edit project (p23) ---- */
-.title-row .edit { margin-left: auto; }
+.title-row .edit { margin-left: auto; display: flex; gap: 8px; }
 .grid2.tight { gap: 12px; margin: 0; }
 .danger-zone { border: 1px solid rgba(216,57,42,.45); border-radius: 8px; padding: 12px; margin-top: 18px; }
 .danger-zone input { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0; }

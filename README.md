@@ -81,7 +81,10 @@ Install the `plugin/` folder with your client's Agent Plugins installer. The cli
 server; rooms are stored in the client's plugin data folder. To keep a room in a git repository,
 ask the assistant to create the room with that folder.
 
-Identity: the server acts as the OS login the client runs under (or `SCD_USER`). Unknown people
+Identity: the server acts as the OS login the client runs under (or `SCD_USER`). New rooms name you, and sign
+your sync commits, with the extension's "Your name" setting (`SCD_USER_NAME`), else your computer account's
+full name, else the login; the sample room's first person takes that name. Names can be edited in Edit project >
+People and roles, and **⟳ Sync with team** sits next to Edit project when the room is in a git repository. Unknown people
 can view but not decide. Roles are in each room's `people` list (`logins`, `roles`): reviewer,
 approver, technical_lead, release_authority. Add a release authority before the first release.
 

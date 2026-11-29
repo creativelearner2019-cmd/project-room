@@ -166,10 +166,13 @@ def claude_desktop(m: dict) -> None:
         "description": "Governed telecom design project rooms with review, planning and spec.json handoff screens.",
         "author": m.get("author", {"name": "Telecom Design Studio maintainers"}), "icon": "icon.png", "license": m.get("license", ""), "keywords": m.get("keywords", []),
         "server": {"type": "uv", "entry_point": "main.py", "mcp_config": {
-            "command": "uv", "args": ["run", "--directory", "${__dirname}", "main.py"], "env": {"SCD_ROOMS_DIR": "${user_config.rooms_dir}"}}},
+            "command": "uv", "args": ["run", "--directory", "${__dirname}", "main.py"], "env": {"SCD_ROOMS_DIR": "${user_config.rooms_dir}", "SCD_USER_NAME": "${user_config.user_name}"}}},
         "user_config": {"rooms_dir": {"type": "directory", "title": "Project rooms folder",
                                       "description": "Where project rooms are stored. Use a git repository to share rooms with your team.",
-                                      "required": False, "default": "${DOCUMENTS}/scd-rooms"}},
+                                      "required": False, "default": "${DOCUMENTS}/scd-rooms"},
+                        "user_name": {"type": "string", "title": "Your name",
+                                      "description": "Your name in new project rooms and on the git commits when you sync. Leave empty to use your computer account's full name.",
+                                      "required": False}},
         "compatibility": {"platforms": ["darwin", "win32", "linux"], "runtimes": {"python": ">=3.11"}}}, indent=2))
     zipdir(b, DIST / "claude-desktop" / f"{m['name']}-{m['version']}.mcpb")
 

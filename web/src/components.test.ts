@@ -1,8 +1,8 @@
 // Component tests for Preact screens and pieces, with a stand-in for the app shell (Ctx).
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { h } from "./vdom";
-import { gated, pill, roomPill } from "./ui";
+import { gated, header, pill, roomPill } from "./ui";
 import type { Ctx } from "./ui";
 import { searchBox, peopleEditor } from "./screens-team";
 import { editProjectDrawer } from "./screens-extra";
@@ -10,6 +10,8 @@ import { uploadDrawer } from "./screens-intake";
 import { screenRoom } from "./screens-room";
 import { taskGraph } from "./screens-delivery";
 import { seed } from "./testing/rooms";
+
+afterEach(() => cleanup());  // each test starts with an empty page
 
 class RO { observe() {} unobserve() {} disconnect() {} }
 (globalThis as any).ResizeObserver ||= RO;
@@ -23,6 +25,30 @@ function ctx(room = seed()) {
   };
   return { c, shown };
 }
+
+describe("team sharing from the project room", () => {
+  it("Sync with team shows in a host for a room in a git repository, and calls sync_room", async () => {
+    const room: any = { ...seed(), git: { repo: true, branch: "main", remote: "origin", ahead: 1, behind: 0 } };
+    const { c } = ctx(room); (c.be as any).mode = "host";
+    render(header(c));
+    const b = screen.getByRole("button", { name: "⟳ Sync with team" });
+    expect(b.getAttribute("title")).toBe("Branch main · remote origin · 1 ahead, 0 behind");
+    fireEvent.click(b);
+    await waitFor(() => expect(c.callRaw).toHaveBeenCalledWith("sync_room", {}));
+  });
+  it("is absent outside a git repository and in demo mode", () => {
+    const { c } = ctx({ ...seed(), git: { repo: false } } as any); (c.be as any).mode = "host";
+    render(header(c)); expect(screen.queryByRole("button", { name: "⟳ Sync with team" })).toBeNull();
+  });
+  it("names in People and roles can be edited", () => {
+    const { c } = ctx(); render(peopleEditor(c));
+    const first = c.room.people[0].name;
+    const input = screen.getByRole("textbox", { name: `Name of ${first}` }) as HTMLInputElement;
+    fireEvent.input(input, { target: { value: "Bhavana Batchu" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save people and roles" }));
+    expect((c.act as any).mock.calls.at(-1)[1].people[0].name).toBe("Bhavana Batchu");
+  });
+});
 
 describe("components", () => {
   it("pills show the status wording and colour", () => {

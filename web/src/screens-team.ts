@@ -20,6 +20,12 @@ export function rolesBanner(c: Ctx): El | null {
 export function peopleEditor(c: Ctx): El { return h(PeopleEditor, { c }); }
 
 export function teamPanel(c: Ctx): El { return h(TeamPanel, { c }); }
+/** Sync with team from the project room header: commit, pull and push. A conflict opens Edit project, where it is resolved. */
+export async function syncFromHeader(c: Ctx, onConflict: () => void) {
+  const res: any = await c.callRaw("sync_room", {});
+  c.toast(res.message, !res.ok); if (res.room) c.setRoom(res.room, undefined, true);
+  if (res.conflict) onConflict();
+}
 
 export let searchQ = "";
 export function searchBox(c: Ctx): El { return h(SearchBox, { c }); }
@@ -32,7 +38,8 @@ function PeopleEditor({ c }: { c: Ctx }) {
     h("div", { class: "sec-label", style: "margin-top:18px" }, "People and roles"),
     h("p", { class: "note" }, rv ? `Approved roles.json version ${rv.version} · ${rv.approvedBy} · ${fmt(rv.approvedAt)} · ${rv.digest}` : "No approved roles file yet."),
     h("table", { class: "t" }, h("thead", {}, h("tr", {}, ["Person", "Logins", "Roles", ""].map(x => h("th", {}, x)))), h("tbody", {}, rows.map((p, i) => h("tr", { key: p.id },
-      h("td", {}, h("b", {}, p.name), h("div", { class: "note" }, `${p.id}${p.id === me.id ? " · you" : ""}`)),
+      h("td", {}, h("input", { defaultValue: p.name, "aria-label": `Name of ${p.name}`, oninput: (e: Event) => (p.name = (e.target as HTMLInputElement).value) }),
+        h("div", { class: "note" }, `${p.id}${p.id === me.id ? " · you" : ""}`)),
       h("td", {}, h("input", { defaultValue: p.logins.join(", "), "aria-label": `Logins of ${p.name}`, disabled: p.id === me.id, oninput: (e: Event) => (p.logins = (e.target as HTMLInputElement).value.split(",").map(x => x.trim()).filter(Boolean)) })),
       h("td", {}, h("div", { class: "chips" }, ROLE_NAMES.map(([k, l]) => h("label", { class: "chip" }, h("input", { type: "checkbox", defaultChecked: (p.roles as string[]).includes(k), disabled: p.id === me.id,
         onchange: (e: Event) => { p.roles = ((e.target as HTMLInputElement).checked ? [...p.roles, k] : p.roles.filter(x => x !== k)) as typeof p.roles; } }), ` ${l}`)))),

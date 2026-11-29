@@ -60,7 +60,7 @@ def walk():
         team.get_by_placeholder("Name").fill("Priya Nair")
         team.get_by_placeholder("Login (as the AI host signs in)").fill("priya")
         team.get_by_role("button", name="Add person").click()
-        expect(team.locator("tr", has_text="Priya Nair")).to_contain_text("u-priya")
+        expect(team.locator("tr").filter(has=page.get_by_role("textbox", name="Name of Priya Nair"))).to_contain_text("u-priya")
         team.get_by_role("button", name="Save people and roles").click()
         toast(page, "Say why the people or roles change.")
         team.get_by_placeholder("Why do people or roles change? (required)").fill("Priya joins as reviewer")

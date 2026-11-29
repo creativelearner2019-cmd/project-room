@@ -21,7 +21,7 @@ from mcp.types import CallToolResult, TextContent
 
 from . import model as M
 from . import rules as R
-from .room import Room, who
+from .room import Room, display_name, who
 
 UI_DIR = pathlib.Path(__file__).parent / "ui"
 MIME = "text/html;profile=mcp-app"
@@ -60,7 +60,12 @@ def _room() -> Room:
         folder.mkdir(parents=True, exist_ok=True)
         seed = json.loads((pathlib.Path(__file__).parent / "seed" / "room-northstar.json").read_text(encoding="utf-8"))
         if not os.environ.get("SCD_USER"):
-            seed["people"][0].setdefault("logins", []).append(who(None))
+            me = who(None)
+            seed["people"][0].setdefault("logins", []).append(me)
+            name = display_name(me)
+            if name != me:  # the sample's first person is you: use your name for it throughout the sample
+                old = seed["people"][0]["name"]
+                seed = json.loads(json.dumps(seed).replace(json.dumps(old)[1:-1], json.dumps(name)[1:-1]))
         (folder / "room.json").write_text(json.dumps(seed, indent=2), encoding="utf-8", newline="\n")
     return Room(folder)
 
@@ -136,8 +141,8 @@ def create_room(name: str, purpose: str, scope: list[str], folder: str = "") -> 
     target.mkdir(parents=True, exist_ok=True)
     me = who(None)
     data = {"schemaVersion": "0.1.0",
-            "room": {"id": f"room-{slug}", "name": name, "owner": me, "status": "capturing", "updated": "", "scope": scope, "purpose": purpose},
-            "user": {}, "people": [{"id": f"u-{me}", "name": me, "logins": [me], "roles": ["reviewer", "approver"]}],
+            "room": {"id": f"room-{slug}", "name": name, "owner": display_name(me), "status": "capturing", "updated": "", "scope": scope, "purpose": purpose},
+            "user": {}, "people": [{"id": f"u-{me}", "name": display_name(me), "logins": [me], "roles": ["reviewer", "approver"]}],
             "portfolio": [], "sources": [], "nodes": [], "edges": [], "findings": [],
             "interpretations": [],
             "plan": {"version": 0, "status": "draft", "approvedBy": None, "approvedAt": None, "goal": "", "tasks": []},

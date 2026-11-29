@@ -68,6 +68,36 @@ def who(user: str | None) -> str:
     return user or os.environ.get("SCD_USER") or getpass.getuser()
 
 
+def display_name(login: str | None = None) -> str:
+    """The name a new room gives the local person, shown in the room and on their git commits: SCD_USER_NAME if
+    set (the extension's "Your name" setting), otherwise the full name of the computer account the server runs
+    under, otherwise the login itself."""
+    login = login or who(None)
+    if (os.environ.get("SCD_USER_NAME") or "").strip():
+        return os.environ["SCD_USER_NAME"].strip()
+    if login == getpass.getuser():
+        full = _os_full_name()
+        if full:
+            return full
+    return login
+
+
+def _os_full_name() -> str:
+    try:
+        if os.name == "nt":
+            import ctypes
+            n = ctypes.c_ulong(0)
+            ctypes.windll.secur32.GetUserNameExW(3, None, ctypes.byref(n))  # 3 = NameDisplay
+            buf = ctypes.create_unicode_buffer(n.value or 256)
+            if ctypes.windll.secur32.GetUserNameExW(3, buf, ctypes.byref(n)):
+                return buf.value.strip()
+            return ""
+        import pwd
+        return pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].strip()  # macOS and Linux account full name
+    except Exception:  # no full name available: the caller falls back to the login
+        return ""
+
+
 class Room:
     def __init__(self, folder: pathlib.Path, user: str | None = None):
         self.folder = folder

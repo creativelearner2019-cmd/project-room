@@ -7,7 +7,7 @@ import type { Result, Room } from "./rules";
 import type { Backend } from "./bridge";
 import { newProjectDrawer, uploadDrawer } from "./screens-intake";
 import { agentBusy, dismiss, editProjectDrawer, emailEditor, isDismissed, micButton, panelCollapsed, setPanelCollapsed, undismissAll } from "./screens-extra";
-import { rolesBanner } from "./screens-team";
+import { rolesBanner, syncFromHeader } from "./screens-team";
 
 // Small DOM helpers and the shared page chrome (header, Ask box, actions panel, drawers).
 
@@ -46,12 +46,21 @@ export interface Ctx {
   drawer(title: string, body: VKid, footer?: VKid): void; sheet(title: string, sub: string, body: VKid, footer?: VKid): void; close(): void;
 }
 
+/** "Branch main · remote origin · 2 ahead, 0 behind", as Team sharing in Edit project shows it. */
+function gitLine(g: any): string {
+  return `Branch ${g.branch}${g.remote ? ` · remote ${g.remote}` : " · no remote"}${g.uncommitted ? " · uncommitted changes" : ""}${g.ahead != null ? ` · ${g.ahead} ahead, ${g.behind} behind` : ""}`;
+}
+
 export function header(c: Ctx, opts: { crumb?: string; title?: string; pill?: HTMLElement | null; meta?: string } = {}) {
   const r = c.room;
   return h("div", {},
     h("div", { class: "crumb" }, opts.crumb ?? "Projects"),
     h("div", { class: "title-row" }, h("h1", {}, opts.title ?? r.room.name), opts.pill === undefined ? roomPill(r.room.status) : opts.pill,
-      c.screen === "room" ? h("button", { class: "btn quiet edit", onclick: () => editProjectDrawer(c), "aria-label": "Edit project" }, "✎ Edit project") : null),
+      c.screen === "room" ? h("span", { class: "edit" },
+        // shown only in a host, for a room inside a git repository: share without opening Edit project
+        c.be.mode === "host" && (r as any).git?.repo ? h("button", { class: "btn quiet", onclick: () => syncFromHeader(c, () => editProjectDrawer(c)),
+          title: gitLine((r as any).git) }, "⟳ Sync with team") : null,
+        h("button", { class: "btn quiet", onclick: () => editProjectDrawer(c), "aria-label": "Edit project" }, "✎ Edit project")) : null),
     h("div", { class: "meta" }, opts.meta ?? `Owner: ${r.room.owner} · Last updated: ${fmt(r.room.updated)}`),
     rolesBanner(c),
     askBox(c));
