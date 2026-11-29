@@ -79,10 +79,10 @@ def keyboard():
         assert page.locator(".live[role=status] .toast").count() == 0
 
     # a screen that isn't on a split page says where it opens, without the ↗ in its name
-    with browser_page("web/dist/room.html") as page:
+    with browser_page("web/dist/handoff.html") as page:
         nav = page.get_by_role("navigation", name="Screens")
         expect(nav.get_by_role("button", name="Graph, opens in the dashboard", exact=True)).to_be_visible()
-        expect(nav.get_by_role("button", name="Handoff", exact=True)).to_be_visible()
+        expect(nav.get_by_role("button", name="Project room", exact=True)).to_be_visible()
         expect(page.get_by_role("navigation", name="Shortcuts").get_by_role("button", name="Explore, opens in the dashboard", exact=True)).to_be_visible()
 
 

@@ -71,7 +71,8 @@ def walk():
     assert vis("open_project_room") == ["model", "app"] and (tools["open_project_room"].meta["ui"]["resourceUri"] == "ui://scd-studio/room")
 
     site = tmp / "site"; site.mkdir()
-    shutil.copy(ROOT / "plugin" / "server" / "scd_studio" / "ui" / "room.html", site / "room.html")
+    for name in ("room", "handoff"):
+        shutil.copy(ROOT / "plugin" / "server" / "scd_studio" / "ui" / f"{name}.html", site / f"{name}.html")
     (site / "host.html").write_text(HOST)
     errors = Errors()
     with serve(site) as base, sync_playwright() as p:
@@ -118,15 +119,27 @@ def walk():
         assert msg and msg[-1]["params"]["role"] == "user", msg
         assert msg[-1]["params"]["content"][0]["text"] == "[Northstar Systems · room] What blocks the plan?", msg[-1]
 
-        # the room page is built without the diagram libraries: the Graph tab asks the host to open that screen
-        app.get_by_role("navigation", name="Screens").get_by_role("button", name="Graph, opens through the assistant", exact=True).click()
+        # the project room carries every view: the Graph tab opens in place
+        nav = app.get_by_role("navigation", name="Screens")
+        nav.get_by_role("button", name="Graph", exact=True).click()
+        expect(nav.get_by_role("button", name="Graph", exact=True)).to_have_attribute("aria-current", "page")
+        assert not [x for x in page.evaluate("hostLog") if x["method"] == "ui/message" and "open_knowledge_graph" in json.dumps(x)]
+        nav.get_by_role("button", name="Project room", exact=True).click()
+
+        # a split page (Handoff carries no diagram library): its Graph tab asks the host to open that screen
+        page.evaluate("document.getElementById('app').src = 'handoff.html'")
+        app = page.frame_locator("#app")
+        nav = app.get_by_role("navigation", name="Screens")
+        nav.get_by_role("button", name="Graph, opens through the assistant", exact=True).click()
         expect(app.locator(".live[role=status] .toast").filter(has_text="Asked the assistant to open the knowledge graph.")).to_be_visible()
         msg = [x for x in page.evaluate("hostLog") if x["method"] == "ui/message"]
         assert msg[-1]["params"]["content"][0]["text"] == "Open the knowledge graph (open_knowledge_graph).", msg[-1]
-        expect(app.get_by_role("navigation", name="Screens").get_by_role("button", name="Project room")).to_have_attribute("aria-current", "page")  # the page stays where it was
-        app.get_by_role("navigation", name="Screens").get_by_role("button", name="Handoff").click()  # a screen this page carries still opens in place
-        expect(app.get_by_role("navigation", name="Screens").get_by_role("button", name="Handoff")).to_have_attribute("aria-current", "page")
-        app.get_by_role("navigation", name="Screens").get_by_role("button", name="Project room").click()
+        expect(nav.get_by_role("button", name="Handoff", exact=True)).to_have_attribute("aria-current", "page")  # the page stays where it was
+        nav.get_by_role("button", name="Project room", exact=True).click()  # a screen this page carries still opens in place
+        expect(nav.get_by_role("button", name="Project room", exact=True)).to_have_attribute("aria-current", "page")
+        page.evaluate("document.getElementById('app').src = 'room.html'")
+        app = page.frame_locator("#app")
+        expect(app.get_by_role("navigation", name="Screens").get_by_role("button", name="Project room", exact=True)).to_have_attribute("aria-current", "page")
 
         # host polling while the assistant works: progress reported over MCP appears without any click
         call("report_progress", {"kind": "extracting", "label": "Extracting sources", "done": 0, "total": 3,

@@ -133,8 +133,12 @@ def claude(m: dict) -> None:
     keep = {k: m[k] for k in ("name", "version", "description", "license", "keywords", "homepage", "repository", "author") if k in m}
     (p / ".claude-plugin" / "plugin.json").write_text(json.dumps(keep, indent=2))
     sub = lambda v: v.replace("${PLUGIN_ROOT}", "${CLAUDE_PLUGIN_ROOT}").replace("${PLUGIN_DATA}", "${CLAUDE_PLUGIN_DATA}")  # noqa: E731
+    # SCD_LAUNCHER marks the Claude plugin's scd-studio, which steps aside inside Claude Desktop when the
+    # Telecom Design Studio extension is installed (scd_studio/coexist.py), so the app has one copy of the tools
+    claude_env = {"scd-studio": {"SCD_LAUNCHER": "claude-plugin"}}
     (p / ".mcp.json").write_text(json.dumps({"mcpServers": {n: {"command": s["command"], "args": [sub(a) for a in s.get("args", [])],
-        **({"env": {k: sub(v) for k, v in s["env"].items()}} if s.get("env") else {})} for n, s in servers().items()}}, indent=2))
+        **({"env": {**{k: sub(v) for k, v in s.get("env", {}).items()}, **claude_env.get(n, {})}} if s.get("env") or n in claude_env else {})}
+        for n, s in servers().items()}}, indent=2))
     (p / "commands").mkdir()
     for name, (desc, body) in COMMANDS.items():
         (p / "commands" / f"{name}.md").write_text(f"---\ndescription: {desc}\n---\n\n{body}\n")

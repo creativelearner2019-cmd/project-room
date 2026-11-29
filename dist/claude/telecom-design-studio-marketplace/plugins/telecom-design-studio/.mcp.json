@@ -8,7 +8,8 @@
         "scd-studio"
       ],
       "env": {
-        "SCD_ROOMS_DIR": "${CLAUDE_PLUGIN_DATA}/rooms"
+        "SCD_ROOMS_DIR": "${CLAUDE_PLUGIN_DATA}/rooms",
+        "SCD_LAUNCHER": "claude-plugin"
       }
     },
     "scd-docparse": {

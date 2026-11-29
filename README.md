@@ -70,6 +70,13 @@ The Claude export adds what Claude supports beyond the standard: `.claude-plugin
 Prerequisite: [uv](https://github.com/astral-sh/uv) on the PATH (MIT/Apache-2.0). On first start,
 uv installs the `mcp` Python package into its cache; after that the server runs offline.
 
+Claude Desktop: install the extension (`dist/claude-desktop/*.mcpb`, which brings its own uv). If you
+also add the Claude plugin for its skills and commands, its scd-studio server steps aside inside Claude
+Desktop while the extension is installed and enabled, so the app has one copy of the tools and one rooms
+folder (`scd_studio/coexist.py`). It still runs in Claude Code in a terminal, and `SCD_PLUGIN_SERVER=on`
+or `=off` overrides the choice. The plugin's scd-docparse and scd-workspace are not in the extension and
+always run.
+
 Install the `plugin/` folder with your client's Agent Plugins installer. The client starts the
 server; rooms are stored in the client's plugin data folder. To keep a room in a git repository,
 ask the assistant to create the room with that folder.
@@ -132,6 +139,11 @@ Open `web/dist/dashboard.html` for the demo-mode dashboard (no host needed).
 - `tools/validate_plugin.py` uses a transcribed `mcp.schema.json` and a rebuilt
   `plugin.schema.json`; also run the official schemas.
 - `web/src/rules.ts` (demo mode) and `rules.py` (authoritative) must stay in step; `tests/test_parity.py` checks the model and the validation.
-- Each screen is one self-contained HTML file, as MCP App resources must be, carrying only the diagram library it draws: Project room and Handoff about 0.75 MB (no diagram library), Review, Service Fulfillment and Plan about 1.05 MB (React Flow + dagre), Graph and Network & Resource about 1.2 MB (Cytoscape.js), Explore and the static dashboard about 1.5 MB (both). Inside a host, a tab for a screen the page doesn't carry asks the assistant to open that screen (its open_* tool), so the item selected on the first page isn't carried over automatically; outside a host it opens in the static dashboard.
+- Each screen is one self-contained HTML file, as MCP App resources must be, carrying only the diagram
+  libraries it draws: Handoff about 0.75 MB (none), Review, Service Fulfillment and Plan about 1.05 MB
+  (React Flow + dagre), Graph and Network & Resource about 1.2 MB (Cytoscape.js). The Project room,
+  Explore and the static dashboard carry every view (about 1.5 MB), so "Open the project room" gives the
+  whole room in one app. Inside a host, a tab for a screen a page doesn't carry asks the assistant to open
+  that screen; outside a host it opens in the static dashboard.
 - Accessibility: every screen passes axe-core (WCAG 2.2 A/AA) in both themes with no issues, and a
   keyboard-only walk-through runs in CI. Dialogs and drawers are not scanned yet.

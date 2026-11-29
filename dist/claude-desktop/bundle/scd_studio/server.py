@@ -12,6 +12,7 @@ Tool visibility (MCP Apps):
 from __future__ import annotations
 
 import json
+import sys
 import os
 import pathlib
 
@@ -436,6 +437,15 @@ def save_view(spec: dict) -> CallToolResult:
 
 
 def main() -> None:
+    from . import coexist
+    aside, why = coexist.should_step_aside()
+    if aside:
+        # The Claude Desktop extension serves this session: run with no tools, so the app shows one copy of
+        # each tool and one rooms folder. SCD_PLUGIN_SERVER=on runs this copy anyway.
+        print(f"scd-studio (plugin): stepping aside, {why}. Set SCD_PLUGIN_SERVER=on to run this copy.", file=sys.stderr)
+        MCPServer(name="scd-studio", version="0.1.0",
+                  instructions=f"Inactive: {why}. Use the Telecom Design Studio extension's tools.").run("stdio")
+        return
     server.run("stdio")
 
 

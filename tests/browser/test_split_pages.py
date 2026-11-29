@@ -13,14 +13,14 @@ UI = ROOT / "plugin" / "server" / "scd_studio" / "ui"
 
 def libraries():
     """Which diagram library each page carries."""
-    want = {"room": (False, False), "handoff": (False, False), "graph": (True, False), "nrm": (True, False),
+    want = {"room": (True, True), "handoff": (False, False), "graph": (True, False), "nrm": (True, False),
             "review": (False, True), "sf": (False, True), "plan": (False, True), "explore": (True, True), "dashboard": (True, True)}
     for name, (cy, rf) in want.items():
         text = (UI / f"{name}.html").read_text()
         got = ("cytoscape" in text, "graphlib" in text)  # Cytoscape.js; dagre (always with React Flow)
         assert got == (cy, rf), f"{name}.html carries Cytoscape={got[0]}, React Flow+dagre={got[1]}; expected {(cy, rf)}"
     sizes = {p.stem: p.stat().st_size for p in UI.glob("*.html")}
-    assert sizes["room"] < sizes["review"] < sizes["dashboard"] and sizes["room"] < sizes["graph"] < sizes["dashboard"], sizes
+    assert sizes["handoff"] < sizes["review"] < sizes["dashboard"] and sizes["handoff"] < sizes["graph"] < sizes["dashboard"], sizes
 
 
 def walk():

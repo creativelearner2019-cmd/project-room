@@ -21,9 +21,10 @@ import shutil
 
 ROOT = pathlib.Path(__file__).parent
 WEB = ROOT / "web"
-# screen -> bundle (web/vite.config.ts): core has no diagram library, graph has Cytoscape.js,
+# screen -> bundle (web/vite.config.ts). The project room is the starting point, so it carries every view.
+# core has no diagram library, graph has Cytoscape.js,
 # flow has React Flow + dagre, full has both
-BUNDLE = {"room": "core", "handoff": "core", "graph": "graph", "nrm": "graph", "review": "flow", "sf": "flow", "plan": "flow", "explore": "full"}
+BUNDLE = {"room": "full", "handoff": "core", "graph": "graph", "nrm": "graph", "review": "flow", "sf": "flow", "plan": "flow", "explore": "full"}
 APP_SCREENS = {
     "room": "Project room — readiness & gaps",
     "review": "Review queue",
