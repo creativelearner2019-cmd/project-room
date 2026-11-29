@@ -29,7 +29,7 @@ def _audited_digest(folder: pathlib.Path) -> str | None:
     f = folder / "audit.jsonl"
     last = None
     if f.exists():
-        for line in f.read_text().splitlines():
+        for line in f.read_text(encoding="utf-8").splitlines():
             try:
                 e = json.loads(line)
             except json.JSONDecodeError:
@@ -45,7 +45,7 @@ def load(folder: pathlib.Path) -> tuple[dict | None, str | None]:
     if not f.exists():
         return None, None
     try:
-        doc = json.loads(f.read_text())
+        doc = json.loads(f.read_text(encoding="utf-8"))
         people, version = doc["people"], int(doc["version"])
     except (json.JSONDecodeError, KeyError, TypeError, ValueError):
         return None, "roles.json cannot be read."
@@ -93,5 +93,5 @@ def write(folder: pathlib.Path, people: list[dict], version: int, by: str) -> di
     doc = {"format": "scd-roles/1.0", "version": version, "approvedBy": by, "approvedAt": dt.datetime.now().replace(microsecond=0).isoformat(),
            "people": clean, "digest": digest(clean, version)}
     doc = RolesDoc.model_validate(doc).model_dump()  # the roles.json contract
-    (folder / FILE).write_text(json.dumps(doc, indent=2) + "\n")
+    (folder / FILE).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
     return doc

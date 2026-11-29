@@ -16,8 +16,8 @@ import networkx as nx
 from . import validation as V
 
 HERE = pathlib.Path(__file__).parent
-ONTOLOGY = json.loads((HERE / "ontology" / "scd-ontology.json").read_text())
-SPEC_SCHEMA = json.loads((HERE / "schemas" / "studio-model-spec.v2.schema.json").read_text())
+ONTOLOGY = json.loads((HERE / "ontology" / "scd-ontology.json").read_text(encoding="utf-8"))
+SPEC_SCHEMA = json.loads((HERE / "schemas" / "studio-model-spec.v2.schema.json").read_text(encoding="utf-8"))
 CLASSES = {c["id"]: c for c in ONTOLOGY["classes"]}
 RELATIONS = {r["id"]: r for r in ONTOLOGY["relations"]}
 GOVERNANCE = {"requirement", "decision", "assumption"}

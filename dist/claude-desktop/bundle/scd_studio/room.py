@@ -60,7 +60,7 @@ def sniff(ext: str, head: bytes) -> str | None:
     return None
 ITEM_TYPES = R.REQ_TYPES | R.MODEL_TYPES
 UPLOAD_MAX_BYTES = 20 * 1024 * 1024
-CATALOG = json.loads((pathlib.Path(__file__).parent / "catalog.json").read_text())["capabilities"]
+CATALOG = json.loads((pathlib.Path(__file__).parent / "catalog.json").read_text(encoding="utf-8"))["capabilities"]
 
 
 def who(user: str | None) -> str:
@@ -73,7 +73,7 @@ class Room:
         self.folder = folder
         self.path = folder / "room.json"
         self.audit_path = folder / "audit.jsonl"
-        self.r = json.loads(self.path.read_text())
+        self.r = json.loads(self.path.read_text(encoding="utf-8"))
         VAL.warn_if_invalid("room", self.r, str(self.path))  # room.schema.json; a mismatch is reported on stderr, not fatal
         R.normalize(self.r)
         self._merge_audit()
@@ -92,7 +92,7 @@ class Room:
         if not self.audit_path.exists():
             return
         have = {e.get("hash") for e in self.r["audit"]}
-        for line in self.audit_path.read_text().splitlines():
+        for line in self.audit_path.read_text(encoding="utf-8").splitlines():
             try:
                 e = json.loads(line)
             except json.JSONDecodeError:
@@ -120,7 +120,7 @@ class Room:
         self.r["room"]["status"] = R.room_status(self.r)
         self.r["room"]["updated"] = _now()
         fd, tmp = tempfile.mkstemp(dir=self.folder, suffix=".tmp")
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             json.dump(self.r, f, indent=2)
         os.replace(tmp, self.path)
 
@@ -131,7 +131,7 @@ class Room:
         e["hash"] = hashlib.sha256(json.dumps(e, sort_keys=True).encode()).hexdigest()[:16]
         e = AuditEntry.model_validate(e).model_dump(by_alias=True)  # the audit-entry contract; same fields, same order
         self.r["audit"].append(e)
-        with self.audit_path.open("a") as f:
+        with self.audit_path.open("a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(e) + "\n")
 
     def _log(self, text: str) -> None:
@@ -328,7 +328,7 @@ class Room:
              "approvedAt": _now(), "digest": M.manifest_digest(inputs), "inputs": inputs}
         m = Manifest.model_validate(m).model_dump(by_alias=True)  # the manifest contract; written once, never changed
         d = self.folder / "manifests"; d.mkdir(exist_ok=True)
-        (d / f"{mid}.json").write_text(json.dumps(m, indent=2))
+        (d / f"{mid}.json").write_text(json.dumps(m, indent=2), encoding="utf-8", newline="\n")
         self.r.setdefault("manifestLog", []).append({"id": mid, "task": t["id"], "digest": m["digest"], "at": m["approvedAt"]})
         t["package"] = "approved"; t["manifest"] = m
 
@@ -410,7 +410,7 @@ class Room:
         b.update(status="approved", version=(b["version"] or 0) + 1, approvedBy=self.r["user"]["name"], approvedAt=_now())
         spec, _ = R.build_spec(self.r)
         d = self.folder / "specs"; d.mkdir(exist_ok=True)
-        (d / f"v{b['version']}.json").write_text(json.dumps(spec, indent=2))
+        (d / f"v{b['version']}.json").write_text(json.dumps(spec, indent=2), encoding="utf-8", newline="\n")
         self.r["specHistory"].append({"version": b["version"], "approvedBy": b["approvedBy"], "approvedAt": b["approvedAt"],
                                       "fingerprint": "sha256:" + hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16], "spec": spec})
         for x in self.r["artifacts"]:
@@ -433,11 +433,11 @@ class Room:
             return self.result(False, "spec.json no longer passes validation: " + "; ".join(errs[:3]))
         bundle = self.folder / "handoff" / self.r["handoff"]["bundleId"]
         bundle.mkdir(parents=True, exist_ok=True)
-        (bundle / "spec.json").write_text(json.dumps(spec, indent=2))
+        (bundle / "spec.json").write_text(json.dumps(spec, indent=2), encoding="utf-8", newline="\n")
         x = spec["x-scd"]
         (bundle / "evidence-manifest.json").write_text(json.dumps({"sources": [{k: s[k] for k in ("id", "title", "version", "checksum", "status")} for s in self.r["sources"]],
                                                                    "items": x["traceability"], "manifests": self.r.get("manifestLog", [])}, indent=2))
-        (bundle / "validation-report.json").write_text(json.dumps(rep, indent=2))
+        (bundle / "validation-report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8", newline="\n")
         prev = self.r["specHistory"][-2]["spec"] if len(self.r["specHistory"]) > 1 else None
         if prev:
             (bundle / "changes-since-previous.json").write_text(json.dumps(M.diff_spec(prev, spec), indent=2))
@@ -447,7 +447,7 @@ class Room:
             f"Workspace mode: {x['initiative']['workspaceMode']}. Ontology {x['ontology']}.\n\n"
             f"Domains {c['domains']}, product specifications {c['productSpecifications']}, CFS {c['customerFacingServices']}, fulfillment patterns {c['fulfillmentPatterns']}.\n"
             f"Included items: {len(x['traceability'])}. Excluded: {', '.join(n['label'] for n in excluded) or 'none'}.\n"
-            f"Validation: {'passed' if rep['passed'] else 'FAILED'}; ontology warnings: {len(rep['checks']['ontology']['warnings'])}.\n")
+            f"Validation: {'passed' if rep['passed'] else 'FAILED'}; ontology warnings: {len(rep['checks']['ontology']['warnings'])}.\n", encoding="utf-8", newline="\n")
         h = self.r["handoff"]
         h.update(released=True, status="released", releasedBy=self.r["user"]["name"], releasedAt=_now())
         for x in self.r["artifacts"]:
@@ -739,7 +739,7 @@ class Room:
         self.r["workspace"] = {"path": inv["path"], "fingerprint": inv["fingerprint"], "importedAt": _now(), "importedBy": self.r["user"]["name"],
                                "families": inv["families"], "projects": [{k: p[k] for k in ("name", "kind", "family", "dependencies", "domain")} for p in inv["projects"]],
                                "entities": [{k: e[k] for k in keep if k in e} for e in inv["entities"]], "problems": inv["problems"], "counts": inv["counts"]}
-        (self.folder / "workspace-inventory.json").write_text(json.dumps(inv, indent=2))
+        (self.folder / "workspace-inventory.json").write_text(json.dumps(inv, indent=2), encoding="utf-8", newline="\n")
         sid = None
         title = f"Design Studio workspace ({pathlib.Path(inv['path']).parent.name if pathlib.Path(inv['path']).name == 'workspace' else pathlib.Path(inv['path']).name})"
         old = next((s for s in self.r["sources"] if s["title"] == title and s["status"] not in ("superseded", "withdrawn")), None)
@@ -806,7 +806,7 @@ class Room:
         wid = f"RW-{len(r['reworks']) + 1}"
         snap = {k: r[k] for k in ("nodes", "edges", "findings", "plan", "baseline", "handoff", "artifacts", "interpretations")}
         d = self.folder / "rework" / wid; d.mkdir(parents=True, exist_ok=True)
-        (d / "baseline-copy.json").write_text(json.dumps(snap, indent=2))
+        (d / "baseline-copy.json").write_text(json.dumps(snap, indent=2), encoding="utf-8", newline="\n")
         r["reworks"].append({"id": wid, "status": "open", "reason": reason.strip(), "tasks": sorted(scope), "openedBy": r["user"]["name"], "openedAt": _now(),
                              "baselineVersion": r["baseline"]["version"], "copy": f"rework/{wid}/baseline-copy.json",
                              "copySha": "sha256:" + hashlib.sha256(json.dumps(snap, sort_keys=True).encode()).hexdigest()[:16]})
@@ -838,7 +838,7 @@ class Room:
             r["handoff"].update(released=False, status="draft")
             msg = "Rework accepted. Approve the baseline again to publish a new spec version."
         else:
-            snap = json.loads((self.folder / w["copy"]).read_text())
+            snap = json.loads((self.folder / w["copy"]).read_text(encoding="utf-8"))
             r.update(snap)
             w.update(status="discarded", closedBy=r["user"]["name"], closedAt=_now(), rationale=rationale.strip())
             msg = f"Rework discarded; the room is back to baseline v{w['baselineVersion']} exactly as approved."

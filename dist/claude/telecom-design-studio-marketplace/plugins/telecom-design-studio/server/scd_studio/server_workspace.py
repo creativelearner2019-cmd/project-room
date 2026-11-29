@@ -31,7 +31,8 @@ def read_workspace(path: str, entity_class: str = "", limit: int = 500) -> CallT
         return _out({"ok": False, "message": str(e)})
     ents = [e for e in inv["entities"] if not entity_class or e["class"] == entity_class or e["native"] == entity_class]
     inv["entities"] = ents[:max(1, limit)]
-    return _out({"ok": True, "message": f"{inv['counts']['projects']} projects, {inv['counts']['entities']} entities ({', '.join(f'{v} {M.CLASSES[k]['label'].lower()}' for k, v in inv['counts']['byClass'].items())})"
+    by_class = ", ".join(f"{v} {M.CLASSES[k]['label'].lower()}" for k, v in inv["counts"]["byClass"].items())  # Python 3.11: no nested same quotes
+    return _out({"ok": True, "message": f"{inv['counts']['projects']} projects, {inv['counts']['entities']} entities ({by_class})"
                  + (f"; {len(inv['problems'])} structural problem(s)." if inv["problems"] else "; structure is valid."), **inv})
 
 

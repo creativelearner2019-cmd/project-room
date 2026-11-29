@@ -50,6 +50,32 @@ jobs:
           claude plugin validate dist/claude/telecom-design-studio-marketplace
           claude plugin validate dist/claude/telecom-design-studio-marketplace/plugins/telecom-design-studio
 
+  # Install and start the servers the way users' apps do, on every kind of machine: the Claude Desktop
+  # bundle with `uv run` and the plugins' console commands with `uvx`. Dependencies must come from wheels
+  # (nothing is compiled on a user's machine), screens must read as UTF-8 and the audit log stay LF-only.
+  install-matrix:
+    name: install · ${{ matrix.machine }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { machine: "macOS Intel", os: macos-15-intel, python: "3.11" }
+          - { machine: "macOS Intel", os: macos-15-intel, python: "3.14" }
+          - { machine: "macOS Apple silicon", os: macos-15, python: "3.11" }
+          - { machine: "macOS Apple silicon", os: macos-15, python: "3.14" }
+          - { machine: "Windows x64", os: windows-latest, python: "3.11" }
+          - { machine: "Windows x64", os: windows-latest, python: "3.14" }
+          - { machine: "Linux x64", os: ubuntu-latest, python: "3.11" }
+          - { machine: "Linux x64", os: ubuntu-latest, python: "3.14" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Bundle and console commands install from wheels and run
+        env:
+          UV_NO_BUILD_PACKAGE: "cryptography lxml pydantic-core rpds-py pillow pypdfium2 charset-normalizer"
+        run: uv run --no-project --python ${{ matrix.python }} python tests/smoke_install.py --python ${{ matrix.python }}
+
   governance:
     runs-on: ubuntu-latest
     steps:
@@ -63,6 +89,10 @@ jobs:
         run: |
           python -m pip install ./plugin/server "pypdf>=4" pip-licenses cyclonedx-bom
           npm ci --prefix web
+      - name: Every dependency has wheels for macOS (Intel, Apple silicon), Windows and Linux, Python 3.11–3.14
+        run: |
+          python -m pip install uv
+          python tools/check_wheels.py
       - name: Licence policy (pip-licenses for Python, license-checker for npm; copyleft refused)
         run: python tools/governance/licenses.py
       - name: CycloneDX SBOM (cyclonedx-bom for Python, cyclonedx-npm for the screens)

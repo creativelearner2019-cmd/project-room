@@ -78,6 +78,20 @@ Identity: the server acts as the OS login the client runs under (or `SCD_USER`).
 can view but not decide. Roles are in each room's `people` list (`logins`, `roles`): reviewer,
 approver, technical_lead, release_authority. Add a release authority before the first release.
 
+## Supported computers
+
+macOS on Intel and Apple silicon, Windows (x64 and Arm) and Linux (x64 and Arm), with Python 3.11 to 3.14.
+Claude Desktop supplies its own `uv` and Python; elsewhere install [uv](https://docs.astral.sh/uv/) once.
+
+- **No compiler needed:** every dependency installs from a ready-made wheel. `tools/check_wheels.py` checks
+  each platform and Python version; `[tool.uv] no-build-package` stops uv from ever compiling the native
+  ones, and `cryptography` stays below 49 on Intel Macs, which newer releases no longer ship wheels for.
+- **Same files everywhere:** rooms, the audit log and roles are read and written as UTF-8 with LF line
+  endings, so teams on mixed systems share rooms through git without changing a byte.
+- **Tested for real:** CI installs the Claude Desktop bundle and the three console commands, and creates a
+  room, on macOS Intel (`macos-15-intel`), macOS Apple silicon, Windows and Linux, with Python 3.11 and 3.14
+  (`tests/smoke_install.py`).
+
 ## Build and check
 
 ```bash

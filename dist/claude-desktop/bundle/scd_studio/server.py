@@ -49,7 +49,7 @@ def _active_folder() -> pathlib.Path:
         return pathlib.Path(os.environ["SCD_ROOM"]).expanduser()
     pointer = _rooms_dir() / ".active"
     if pointer.exists():
-        return pathlib.Path(pointer.read_text().strip())
+        return pathlib.Path(pointer.read_text(encoding="utf-8").strip())
     return _rooms_dir() / "northstar"
 
 
@@ -57,10 +57,10 @@ def _room() -> Room:
     folder = _active_folder()
     if not (folder / "room.json").exists():  # first run: seed the demo room, with the local user as its reviewer/approver
         folder.mkdir(parents=True, exist_ok=True)
-        seed = json.loads((pathlib.Path(__file__).parent / "seed" / "room-northstar.json").read_text())
+        seed = json.loads((pathlib.Path(__file__).parent / "seed" / "room-northstar.json").read_text(encoding="utf-8"))
         if not os.environ.get("SCD_USER"):
             seed["people"][0].setdefault("logins", []).append(who(None))
-        (folder / "room.json").write_text(json.dumps(seed, indent=2))
+        (folder / "room.json").write_text(json.dumps(seed, indent=2), encoding="utf-8", newline="\n")
     return Room(folder)
 
 
@@ -74,7 +74,7 @@ def _portfolio() -> list[dict]:
             if key in seen or not (f / "room.json").exists():
                 continue
             seen.add(key)
-            d = json.loads((f / "room.json").read_text())
+            d = json.loads((f / "room.json").read_text(encoding="utf-8"))
             st = Room(f).snapshot()["room"]["status"] if f.resolve() == _active_folder().resolve() else _quick_status(d)
             out.append({"id": d["room"]["id"], "name": d["room"]["name"], "status": st, "updated": (d["room"].get("updated") or "")[:10], "folder": key})
         except (OSError, ValueError, KeyError):
@@ -106,7 +106,7 @@ def _register_screen(screen: str, tool: str, desc: str) -> None:
     @server.resource(uri, name=f"scd-{screen}", mime_type=MIME, description=desc,
                      meta={"ui": {"csp": {"connectDomains": [], "resourceDomains": []}, "prefersBorder": False}})
     def _html() -> str:
-        return (UI_DIR / f"{screen}.html").read_text()
+        return (UI_DIR / f"{screen}.html").read_text(encoding="utf-8")
 
     @server.tool(name=tool, description=desc, meta={"ui": {"resourceUri": uri, "visibility": ["model", "app"]}})
     def _open() -> CallToolResult:
@@ -143,12 +143,12 @@ def create_room(name: str, purpose: str, scope: list[str], folder: str = "") -> 
             "baseline": {"status": "not_approved", "version": None, "approvedBy": None, "approvedAt": None},
             "handoff": {"status": "draft", "bundleId": None, "checksum": None, "validation": "not_run", "released": False},
             "artifacts": [], "activity": [], "audit": [], "views": []}
-    (target / "room.json").write_text(json.dumps(data, indent=2))
+    (target / "room.json").write_text(json.dumps(data, indent=2), encoding="utf-8", newline="\n")
     from . import gitsync
     if gitsync.repo_root(target):  # inside a team repository: add the merge rules that keep the audit log append-only
         gitsync.prepare(target)
     _rooms_dir().mkdir(parents=True, exist_ok=True)
-    (_rooms_dir() / ".active").write_text(str(target))
+    (_rooms_dir() / ".active").write_text(str(target), encoding="utf-8", newline="\n")
     return _out({"ok": True, "message": f"Created room {name} in {target}. Add a release authority to its people list before release.", "room": Room(target).snapshot()})
 
 
@@ -168,7 +168,7 @@ def select_room(folder: str = "", room_id: str = "") -> CallToolResult:
     if not (target / "room.json").exists():
         return _out({"ok": False, "message": "No room.json in that folder.", "room": _room().snapshot()})
     _rooms_dir().mkdir(parents=True, exist_ok=True)
-    (_rooms_dir() / ".active").write_text(str(target))
+    (_rooms_dir() / ".active").write_text(str(target), encoding="utf-8", newline="\n")
     return _out({"ok": True, "message": f"Active room: {target}.", "room": Room(target).snapshot()})
 
 
@@ -228,7 +228,7 @@ def propose_plan(goal: str, tasks: list[dict]) -> CallToolResult:
 
 @server.tool(description="Read the capability catalog that plan tasks must map to.", meta={"ui": {"visibility": ["model"]}})
 def get_capability_catalog() -> CallToolResult:
-    cat = json.loads((pathlib.Path(__file__).parent / "catalog.json").read_text())
+    cat = json.loads((pathlib.Path(__file__).parent / "catalog.json").read_text(encoding="utf-8"))
     return CallToolResult(content=[TextContent(type="text", text=json.dumps(cat, indent=2))], structured_content=cat)
 
 
@@ -355,7 +355,7 @@ def delete_room(confirm_name: str) -> CallToolResult:
     (_rooms_dir() / ".active").unlink(missing_ok=True)
     others = [p for p in _portfolio() if pathlib.Path(p["folder"]).resolve() != dest.resolve()]
     if others:
-        (_rooms_dir() / ".active").write_text(others[0]["folder"])
+        (_rooms_dir() / ".active").write_text(others[0]["folder"], encoding="utf-8", newline="\n")
     nxt = Room(pathlib.Path(others[0]["folder"])) if others else _room()
     return _out({"ok": True, "message": f"Moved {r['room']['name']} to the trash folder ({dest}). It can be restored from there.", "room": nxt.snapshot()})
 

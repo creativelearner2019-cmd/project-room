@@ -26,7 +26,7 @@ class GitError(Exception):
 
 
 def _git(folder: pathlib.Path, *args: str, check: bool = True, env: dict | None = None) -> subprocess.CompletedProcess:
-    res = subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True, timeout=120, env={**os.environ, **(env or {})})
+    res = subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, env={**os.environ, **(env or {})})
     if check and res.returncode != 0:
         raise GitError((res.stderr or res.stdout).strip().splitlines()[-1] if (res.stderr or res.stdout).strip() else f"git {args[0]} failed")
     return res
@@ -41,8 +41,8 @@ def repo_root(folder: pathlib.Path) -> pathlib.Path | None:
 
 def prepare(folder: pathlib.Path) -> None:
     """Write the merge rules and ignore list for the room folder."""
-    (folder / ".gitattributes").write_text(ATTRS)
-    (folder / ".gitignore").write_text(IGNORE)
+    (folder / ".gitattributes").write_text(ATTRS, encoding="utf-8", newline="\n")
+    (folder / ".gitignore").write_text(IGNORE, encoding="utf-8", newline="\n")
 
 
 def verify_audit(lines: list[str]) -> list[str]:
@@ -68,7 +68,7 @@ def verify_audit(lines: list[str]) -> list[str]:
 
 def append_only(folder: pathlib.Path) -> list[str]:
     """Compare audit.jsonl with the last commit: nothing removed or changed, and every hash verifies."""
-    now = (folder / "audit.jsonl").read_text().splitlines() if (folder / "audit.jsonl").exists() else []
+    now = (folder / "audit.jsonl").read_text(encoding="utf-8").splitlines() if (folder / "audit.jsonl").exists() else []
     problems = verify_audit(now)
     res = _git(folder, "show", "HEAD:./audit.jsonl", check=False)
     if res.returncode == 0:
@@ -152,7 +152,7 @@ def sync(folder: pathlib.Path, person: dict, resolve: str = "") -> dict:
                 continue
             _git(folder, "checkout", f"--{resolve}", "--", rel)
             _git(folder, "add", "--", rel)
-        problems = verify_audit((folder / "audit.jsonl").read_text().splitlines()) if (folder / "audit.jsonl").exists() else []
+        problems = verify_audit((folder / "audit.jsonl").read_text(encoding="utf-8").splitlines()) if (folder / "audit.jsonl").exists() else []
         if problems:
             raise GitError("Audit log check failed after the merge: " + "; ".join(problems[:3]))
         _git(folder, "commit", "--no-edit", env=_identity(folder, person))
@@ -170,7 +170,7 @@ def sync(folder: pathlib.Path, person: dict, resolve: str = "") -> dict:
             if conflicted:
                 return {"state": "conflict", "files": conflicted}
             raise GitError((pull.stderr or pull.stdout).strip().splitlines()[-1])
-        problems = verify_audit((folder / "audit.jsonl").read_text().splitlines()) if (folder / "audit.jsonl").exists() else []
+        problems = verify_audit((folder / "audit.jsonl").read_text(encoding="utf-8").splitlines()) if (folder / "audit.jsonl").exists() else []
         if problems:
             raise GitError("Audit log check failed after pulling: " + "; ".join(problems[:3]))
     push = _git(folder, "push", *([] if has_upstream else ["-u", st["remote"], st["branch"]]), check=False)

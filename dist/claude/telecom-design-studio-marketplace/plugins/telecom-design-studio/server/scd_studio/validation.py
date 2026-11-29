@@ -28,7 +28,7 @@ FILES = {"spec": "studio-model-spec.v2.schema.json", "room": "room.schema.json",
 
 @lru_cache(maxsize=None)
 def schema(name: str) -> dict:
-    return json.loads((SCHEMAS / FILES[name]).read_text())
+    return json.loads((SCHEMAS / FILES[name]).read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=None)
