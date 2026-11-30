@@ -44,13 +44,14 @@ describe("next actions: automatic where possible, a button where a person or the
     render(actionsPanel(c));
     expect(screen.getByText("1 document awaiting extraction")).toBeTruthy();
     expect(screen.getByText("1 document to read with vision")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Ask the assistant to propose items" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ask the assistant to extract and analyse" }));
     await waitFor(() => expect((c.be as any).ask).toHaveBeenCalled());
     expect((c.be as any).ask.mock.calls[0][0]).toContain("documents S9");
+    expect((c.be as any).ask.mock.calls[0][0]).toContain("check_model");
   });
   it("in the static dashboard the assistant's buttons are disabled and say why", () => {
     const { c } = ctx(withDocs()); render(actionsPanel(c));
-    const b = screen.getByRole("button", { name: "Ask the assistant to propose items" }) as HTMLButtonElement;
+    const b = screen.getByRole("button", { name: "Ask the assistant to extract and analyse" }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
     expect(b.title).toContain("inside Claude");
   });

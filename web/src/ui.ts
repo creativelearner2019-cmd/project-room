@@ -112,7 +112,7 @@ export function actionsPanel(c: Ctx) {
   if (work.unread.length) askAct("Documents", `${plural(work.unread.length, "document")} to read with vision`,
     `${work.unread.map(s => s.title).join(", ")}: no text the server could read (scans or images).`, "Ask the assistant to read them", () => promptReadDocuments(r));
   if (work.unproposed.length) askAct("Documents", `${plural(work.unproposed.length, "document")} awaiting extraction`,
-    `${work.unproposed.map(s => s.title).join(", ")}: sections are read; the assistant proposes items with evidence from them.`, "Ask the assistant to propose items", () => promptProposeItems(r));
+    `${work.unproposed.map(s => s.title).join(", ")}: sections are read. The assistant extracts the requirements and model, finds the gaps and proposes the interpretation; the review queue, graph and views fill as it works.`, "Ask the assistant to extract and analyse", () => promptProposeItems(r));
   if (r.nodes.length && !r.interpretations.length && !work.unproposed.length)
     askAct("Interpretation", "No interpretation yet", "The assistant proposes the service flow and decisions from the items, for you to confirm.", "Ask the assistant to propose it", () => promptInterpretation(r));
   const qs = Rules.openFindings(r);

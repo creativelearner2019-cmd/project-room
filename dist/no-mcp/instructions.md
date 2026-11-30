@@ -115,6 +115,9 @@ risk. Those tools exist only on the app screens and are not available to you.
 10. To find items, document sections or findings, call `search_room` instead of scanning `get_room` output.
 11. People and roles come from the room's approved `roles.json`; only an approver changes them, on the project screen. If `get_room` shows `rolesProblem`, say that approvals are suspended and why.
 12. Sharing with the team (`sync_room`) and resolving a git conflict are a person's actions on the project screen; `room_history` shows who committed what, and whether commits are signed.
+13. Every tool result has a status line, then the facts as JSON: the room, you and your roles, documents (id, status, path, section count), items to review, open findings, plan, baseline and handoff, the tool's own result, and the sections of a document just read. Work from those facts.
+14. Uploaded documents are read into sections automatically. When a screen asks you to process documents end to end, do the whole chain without stopping to ask: items with evidence and links, gap findings from `check_model`, then the interpretation. People review the result on the screens.
+15. Every step that needs a person has a button on the screens (answer, confirm, review, approve, release, sync). Point to it by name rather than asking the person to type an instruction.
 
 ## Opening screens
 

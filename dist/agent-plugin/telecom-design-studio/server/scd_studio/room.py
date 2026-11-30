@@ -762,7 +762,8 @@ class Room:
             return self.result(False, f"Unknown source {source_id}.")
         f = self.folder / src.get("path", "") if src.get("path") and not pathlib.Path(src["path"]).is_absolute() else pathlib.Path(src.get("path", ""))
         if not f.is_file():
-            return self.result(False, f"The stored file for {source_id} is missing; register the document again.")
+            return self.result(False, f"The file for {source_id} is not on this computer: uploaded documents are not shared through git, so the person who "
+                                      f"uploaded it has it. Its sections are in the room; extract_sections only needs the file to read it again.")
         out = docparse.parse(f)
         if not out["sections"]:
             return self.result(False, f"No text found in {src['title']}. " + " ".join(out["warnings"]) + " Read it with the host AI and call add_source_sections.", parsed=out)

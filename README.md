@@ -93,6 +93,12 @@ approver, technical_lead, release_authority. Add a release authority before the 
 - **Automatic (no AI):** a document with text is read into anchored sections the moment it is uploaded or
   registered (documents registered by an older version are read once when the server starts). Validation,
   readiness, impact and the audit check are always computed by the server.
+- **Uploaded documents stay on the computer they were uploaded on:** sync never commits a room's `sources/`
+  folder (and stops sharing any upload committed by an earlier version). The room, with each document's
+  record, checksum and extracted sections, is what the team shares.
+- **After an upload** the screen asks the assistant to process the documents end to end in one go:
+  requirements and the SCD model with links (review queue, graph, Service Fulfillment, Network & Resource),
+  gap findings from the ontology checks (review pointers and questions), then the interpretation.
 - **The assistant's steps** (judgment: proposing items, the interpretation and the plan; reading scans and
   images with vision; running plan tasks) start from the room's priority cards with an **Ask the assistant…**
   button, and an upload sends its request automatically. The app embeds no AI, so these requests go to the AI

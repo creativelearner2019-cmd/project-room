@@ -18,7 +18,9 @@ import pathlib
 import subprocess
 
 ATTRS = "audit.jsonl merge=union\nroom.json -merge\nroles.json -merge\n"
-IGNORE = ".index.sqlite\n*.tmp\n"
+# Uploaded documents stay on the computer they were uploaded on: only the room (its items, findings, audit log and
+# each document's record with checksum and extracted sections) is shared through git.
+IGNORE = ".index.sqlite\n*.tmp\n# uploaded documents stay with the person who uploaded them\nsources/\n"
 
 
 class GitError(Exception):
@@ -97,12 +99,21 @@ def commit(folder: pathlib.Path, message: str, person: dict, sign: bool | None =
     problems = append_only(folder)
     if problems:
         raise GitError("Audit log check failed: " + "; ".join(problems[:3]))
+    _git(folder, "rm", "-r", "--cached", "--ignore-unmatch", "--quiet", "--", "sources")  # stop sharing uploads committed before this rule; the files stay on disk
     _git(folder, "add", "--", ".")
     if _git(folder, "diff", "--cached", "--quiet", "--", ".", check=False).returncode == 0:
         return None
     sign = (os.environ.get("SCD_GIT_SIGN") == "1") if sign is None else sign
     env = _identity(folder, person)
-    _git(folder, "commit", *(["-S"] if sign else []), "-m", message, "--", ".", env=env)
+    # Commit what is staged, so the removal of uploads from git above is kept (a commit with a pathspec would take
+    # files as they are on disk and share them again). If something outside this room is staged too, leave it out.
+    outside = [f for f in _git(folder, "diff", "--cached", "--name-only", "--relative", check=False).stdout.splitlines() if f.startswith("../")]
+    others = _git(folder, "diff", "--cached", "--name-only", check=False).stdout.splitlines()
+    mine = set(_git(folder, "diff", "--cached", "--name-only", "--", ".", check=False).stdout.splitlines())
+    if outside or any(f not in mine for f in others):
+        _git(folder, "commit", *(["-S"] if sign else []), "-m", message, "--", ".", env=env)
+    else:
+        _git(folder, "commit", *(["-S"] if sign else []), "-m", message, env=env)
     return _git(folder, "rev-parse", "--short", "HEAD").stdout.strip()
 
 

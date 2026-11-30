@@ -7,7 +7,7 @@ this folder is also a local marketplace (`.agents/plugins/marketplace.json`).
    start, installs their Python dependencies into its cache; after that they run offline), and the Codex CLI
    (`npm i -g @openai/codex`) or the Codex app.
 2. Copy or unzip this folder somewhere permanent, for example `~/plugins/telecom-design-studio/`
-   (`telecom-design-studio-0.1.1.zip` holds the plugin folder; keep `.agents/` next to it).
+   (`telecom-design-studio-0.1.2.zip` holds the plugin folder; keep `.agents/` next to it).
 3. Register the folder as a marketplace:
 
        codex plugin marketplace add ~/plugins/telecom-design-studio
@@ -16,7 +16,7 @@ this folder is also a local marketplace (`.agents/plugins/marketplace.json`).
 
        codex plugin add telecom-design-studio@telecom-design-studio-marketplace
 
-   Codex copies it to `~/.codex/plugins/cache/telecom-design-studio-marketplace/telecom-design-studio/0.1.1/` and enables it in `~/.codex/config.toml`.
+   Codex copies it to `~/.codex/plugins/cache/telecom-design-studio-marketplace/telecom-design-studio/0.1.2/` and enables it in `~/.codex/config.toml`.
    In the CLI, `/plugins` shows it under the marketplace's tab.
 5. Check the MCP servers: `codex mcp list` shows `scd-studio`, `scd-docparse` and `scd-workspace` started with
    `uvx --from <plugin cache>/server …`. Rooms are kept in Codex's plugin data folder (`SCD_ROOMS_DIR`).

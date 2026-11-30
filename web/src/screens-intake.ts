@@ -57,7 +57,7 @@ export function uploadDrawer(c: Ctx, replaces?: Source) {
     if (!added.length) return;
     if (c.be.mode === "host") {
       await c.be.ask(promptProposeItems(room, added));
-      c.toast(`Uploaded ${added.length} document${added.length > 1 ? "s" : ""}. The assistant is extracting them.`);
+      c.toast(`Uploaded ${added.length} document${added.length > 1 ? "s" : ""} and read their sections. The assistant is extracting requirements and gaps; the tabs fill as it works.`);
     } else c.toast(`Uploaded ${added.length} document${added.length > 1 ? "s" : ""}. In an AI host the assistant now extracts them; demo mode stops here.`);
   };
   c.drawer(replaces ? `Upload new version · ${replaces.title}` : "Capture documents", h(UploadBody, { st, replaces }),
