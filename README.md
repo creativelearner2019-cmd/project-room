@@ -9,6 +9,8 @@ Planning documents (snapshots; the linked Claude Doc and Whiteboard are the live
 
 - [Build plan](docs/build-plan.md): skills, plugin, MCP servers, MCP Apps, ontology, technology stack and packaging.
 - [Build roadmap](docs/build-roadmap.md): the six build phases, their workstreams, exit criteria and decisions.
+- [Design and implementation guide](docs/design-and-implementation.md): what the skills, plugin, MCP servers and
+  MCP Apps do, how they are built, the end-to-end flow, installation, standards and supported platforms.
 
 ## Layout
 
