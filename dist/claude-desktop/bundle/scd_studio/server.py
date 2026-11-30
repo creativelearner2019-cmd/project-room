@@ -287,6 +287,12 @@ def report_progress(kind: str, label: str, done: int, total: int, steps: list[di
     return _out(_room().apply("report_progress", {"kind": kind, "label": label, "done": done, "total": total, "steps": steps or [], "detail": detail}))
 
 
+@server.tool(description="Start processing documents end to end (sections, requirements and model, gaps, interpretation). Shows the run on the screens at once and "
+                         "returns the steps to do next. source_ids: optional; default is every document no item cites yet.")
+def start_processing(source_ids: list[str] | None = None) -> CallToolResult:
+    return _out(_room().apply("start_processing", {"source_ids": source_ids or []}))
+
+
 @server.tool(description="Mark the current reported activity as finished, with a one-line summary.")
 def finish_progress(summary: str = "") -> CallToolResult:
     return _out(_room().apply("finish_progress", {"summary": summary}))

@@ -1,7 +1,7 @@
 import { promptProposeItems } from "./prompts";
 import { UPLOAD } from "./rules";
 import type { Room, Source } from "./rules";
-import { btn } from "./ui";
+import { btn, EXTRACT_LABEL, sendAsk } from "./ui";
 import { h } from "./vdom";
 import { createRef } from "preact";
 import { useRef, useState } from "preact/hooks";
@@ -56,8 +56,7 @@ export function uploadDrawer(c: Ctx, replaces?: Source) {
     c.setRoom(room, "room", true);
     if (!added.length) return;
     if (c.be.mode === "host") {
-      await c.be.ask(promptProposeItems(room, added));
-      c.toast(`Uploaded ${added.length} document${added.length > 1 ? "s" : ""} and read their sections. The assistant is extracting requirements and gaps; the tabs fill as it works.`);
+      await sendAsk(c, EXTRACT_LABEL, promptProposeItems(room, added), `Uploaded ${added.length} document${added.length > 1 ? "s" : ""} and read their sections. Sent the extraction request to the assistant: allow it or press Enter if Claude asks.`);
     } else c.toast(`Uploaded ${added.length} document${added.length > 1 ? "s" : ""}. In an AI host the assistant now extracts them; demo mode stops here.`);
   };
   c.drawer(replaces ? `Upload new version · ${replaces.title}` : "Capture documents", h(UploadBody, { st, replaces }),

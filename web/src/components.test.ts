@@ -2,17 +2,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { h } from "./vdom";
-import { actionsPanel, gated, header, pill, roomPill } from "./ui";
+import { actionsPanel, clearAwaiting, gated, header, nextStepBanner, pill, roomPill } from "./ui";
 import { extractionWork } from "./prompts";
 import type { Ctx } from "./ui";
 import { searchBox, peopleEditor } from "./screens-team";
-import { editProjectDrawer } from "./screens-extra";
+import { editProjectDrawer, progressPanel } from "./screens-extra";
 import { uploadDrawer } from "./screens-intake";
 import { screenRoom } from "./screens-room";
 import { taskGraph } from "./screens-delivery";
 import { seed } from "./testing/rooms";
 
-afterEach(() => cleanup());  // each test starts with an empty page
+const localNow = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
+afterEach(() => { cleanup(); clearAwaiting(); });  // each test starts with an empty page
 
 class RO { observe() {} unobserve() {} disconnect() {} }
 (globalThis as any).ResizeObserver ||= RO;
@@ -40,17 +41,39 @@ describe("next actions: automatic where possible, a button where a person or the
     expect(w.unproposed.map(s => s.id)).toEqual(["S9"]);  // S1 and S2 are cited by items already
   });
   it("in a host, the cards ask the assistant, at High priority", async () => {
-    const { c } = ctx(withDocs()); (c.be as any).mode = "host"; (c.be as any).ask = vi.fn(async () => {});
+    const { c } = ctx(withDocs()); (c as any).screen = "review"; (c.be as any).mode = "host"; (c.be as any).ask = vi.fn(async () => {});
     render(actionsPanel(c));
     expect(screen.getByText("1 document awaiting extraction")).toBeTruthy();
     expect(screen.getByText("1 document to read with vision")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Ask the assistant to extract and analyse" }));
     await waitFor(() => expect((c.be as any).ask).toHaveBeenCalled());
     expect((c.be as any).ask.mock.calls[0][0]).toContain("documents S9");
-    expect((c.be as any).ask.mock.calls[0][0]).toContain("check_model");
+    expect((c.be as any).ask.mock.calls[0][0]).toContain("call start_processing");
+    expect((c.be as any).ask.mock.calls[0][0].length).toBeLessThan(300);  // short: it may land in the message box
+  });
+  it("on the project room screen the assistant's step is a banner at the top, not only in the side panel", () => {
+    const { c } = ctx(withDocs()); (c.be as any).mode = "host";
+    render(h("div", {}, nextStepBanner(c), actionsPanel(c)));
+    expect(screen.getAllByRole("button", { name: "Ask the assistant to extract and analyse" })).toHaveLength(1);
+    expect(screen.getByRole("region", { name: "Next step" })).toBeTruthy();
+  });
+  it("after the click it shows a spinner until the assistant starts, with a way to send again", async () => {
+    const { c } = ctx(withDocs()); (c.be as any).mode = "host"; (c.be as any).ask = vi.fn(async () => {});
+    render(nextStepBanner(c)!);
+    fireEvent.click(screen.getByRole("button", { name: "Ask the assistant to extract and analyse" }));
+    await waitFor(() => expect((c.be as any).ask).toHaveBeenCalled());
+    cleanup(); render(nextStepBanner(c)!);
+    expect(screen.getByText("Waiting for the assistant to start…")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Send again" })).toBeTruthy();
+    // once the assistant reports progress, the progress panel (with its spinner) takes the banner's place
+    (c.room as any).progress = { kind: "extracting", label: "Processing S9", done: 1, total: 4, status: "running", steps: [], started: localNow(), updated: localNow() };
+    expect(nextStepBanner(c)).toBeNull();
+    cleanup(); render(progressPanel(c)!);
+    expect(screen.getByText("Processing S9")).toBeTruthy();
+    expect(document.querySelector(".spin.on")).toBeTruthy();
   });
   it("in the static dashboard the assistant's buttons are disabled and say why", () => {
-    const { c } = ctx(withDocs()); render(actionsPanel(c));
+    const { c } = ctx(withDocs()); render(nextStepBanner(c)!);
     const b = screen.getByRole("button", { name: "Ask the assistant to extract and analyse" }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
     expect(b.title).toContain("inside Claude");

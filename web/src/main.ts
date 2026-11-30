@@ -2,7 +2,7 @@ import "./styles.css";
 import type { Room } from "./rules";
 import { DemoBackend, HostBackend, applyTheme } from "./bridge";
 import type { Backend } from "./bridge";
-import { actionsPanel } from "./ui";
+import { actionsPanel, awaitingAssistant } from "./ui";
 import { h } from "./vdom";
 import type { El, Kid } from "./vdom";
 import { render } from "preact";
@@ -114,7 +114,7 @@ export const App = {
   },
   polling: false, stale: false,
   async poll() {
-    const r = this.room; const busy = r.progress?.status === "running" || r.plan.run?.status === "running";
+    const r = this.room; const busy = r.progress?.status === "running" || r.plan.run?.status === "running" || awaitingAssistant(r);
     if (!busy || this.polling || document.hidden) return;
     this.polling = true;
     try { const res = await this.be.call("get_room", {}); if (res?.room) this.refresh(res.room); } catch { /* keep the last state; try again next tick */ } finally { this.polling = false; }

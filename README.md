@@ -100,9 +100,14 @@ approver, technical_lead, release_authority. Add a release authority before the 
   requirements and the SCD model with links (review queue, graph, Service Fulfillment, Network & Resource),
   gap findings from the ontology checks (review pointers and questions), then the interpretation.
 - **The assistant's steps** (judgment: proposing items, the interpretation and the plan; reading scans and
-  images with vision; running plan tasks) start from the room's priority cards with an **Ask the assistant…**
-  button, and an upload sends its request automatically. The app embeds no AI, so these requests go to the AI
-  in your chat; in the static dashboard the buttons are disabled.
+  images with vision; running plan tasks) start from an **Ask the assistant…** button: in the **Next step**
+  banner at the top of the project room, and in the priority cards on the other screens. An upload sends its
+  request automatically. The app embeds no AI, so these requests go to the AI in your chat. Claude decides how
+  an app's request is delivered: it may send it, ask you to allow it, or place it in your message box for you
+  to send with Enter. The request is one short line; the assistant's first call (`start_processing`) shows the
+  run on the screens. Until then the button shows a spinner, **Waiting for the assistant to start…**, with
+  **Send again**; after that the progress panel shows each step with its spinner. In the static dashboard the
+  buttons are disabled.
 - **Your steps** (answering questions, confirming, reviewing, approving, releasing, syncing) are buttons on
   the screens; the AI cannot call them.
 - Every tool result gives the assistant a status line and the facts it needs as JSON (documents with paths,

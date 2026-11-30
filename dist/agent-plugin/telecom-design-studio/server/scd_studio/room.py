@@ -1001,6 +1001,45 @@ class Room:
                               "started": prev.get("started") if prev.get("status") == "running" and prev.get("kind") == kind else _now(), "updated": _now()}
         return self.result(True, f"{label}: {done} of {total}.")
 
+    # The steps of "process the documents end to end". The screen button sends one short request; the
+    # assistant calls start_processing, which shows the run on the screens at once and returns these steps.
+    PROCESS_STEPS = ["Read the documents", "Requirements and model", "Gap analysis", "Interpretation"]
+
+    def t_start_processing(self, source_ids: list | None = None) -> dict:
+        r = self.r
+        current = [s for s in r["sources"] if s["status"] not in ("superseded", "withdrawn")]
+        cited = {e.split("#")[0] for n in r["nodes"] for e in n.get("ev", [])}
+        ids = [str(x) for x in (source_ids or [])]
+        unknown = [x for x in ids if x not in {s["id"] for s in current}]
+        if unknown:
+            return self.result(False, f"Unknown or withdrawn source {', '.join(unknown)}.")
+        todo = [s for s in current if s["id"] in ids] if ids else [s for s in current if s["id"] not in cited]
+        if not todo:
+            return self.result(False, "Every document already has proposed items. Pass source_ids to process one again.")
+        unread = [s["id"] for s in todo if s["status"] == "registered"]
+        names = ", ".join(s["id"] for s in todo)
+        self.r["progress"] = {"kind": "extracting", "label": f"Processing {names}", "done": 0, "total": len(self.PROCESS_STEPS), "status": "running",
+                              "detail": "The assistant has started.", "started": _now(), "updated": _now(),
+                              "steps": [{"label": l, "state": "active" if i == 0 else "pending"} for i, l in enumerate(self.PROCESS_STEPS)]}
+        steps = [
+            (f"First read {', '.join(unread)} with vision (no readable text): add their sections with add_source_sections. " if unread else "")
+            + f"Call extract_sections for each of {names} to get the anchored sections; if a result is cut, use search_room for the rest.",
+            "Requirements and model (scd-source-extraction, scd-service-modelling): get_ontology for allowed links, then propose_items with the "
+            "requirements, decisions, assumptions and the Oracle SCD entities (product specifications, CFS, RFS, resources, fulfillment patterns, "
+            "functions and systems) and the links between them. Every item cites its evidence as SOURCE#loc, copied exactly from the sections. "
+            "Do not invent entities the documents do not name.",
+            "Gap analysis (scd-gap-analysis): check_model, then propose_items(findings=...) for each ontology gap, conflict, ambiguity, missing "
+            "mandatory setting and ownership gap: title, category, severity, plain-language explanation, owner (the room owner if nobody else fits), "
+            "blocks, question, a suggested answer, evidence and affected items.",
+            "Interpretation: propose_interpretation with the service flow and the decisions behind it.",
+        ]
+        guide = " ".join(f"{i + 1}) {t}" for i, t in enumerate(steps))
+        guide += (f" After each step call report_progress(kind='extracting', label='Processing {names}', done=<steps finished>, total={len(steps)}, "
+                  "steps=[...]) so the screens follow along; call finish_progress at the end. Do not stop to ask the person: they review "
+                  "everything on the screens. Finish with two lines on what waits for their review.")
+        self._log(f"Assistant started processing {names}.")
+        return self.result(True, f"Started processing {names}. Do these steps now: {guide}", sources=[s["id"] for s in todo], steps=steps)
+
     def t_finish_progress(self, summary: str = "") -> dict:
         p = self.r.get("progress")
         if not p or p.get("status") != "running":

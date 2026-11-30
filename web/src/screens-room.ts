@@ -4,7 +4,7 @@ import { createRef } from "preact";
 import { Model } from "./model";
 import { CLOSED, MODEL_TYPES, REQ_TYPES, Rules } from "./rules";
 import type { Finding, Room, Source } from "./rules";
-import { askBox, btn, fmt, header, headline, openQuestions, pill, plural, roomPill, sec, time } from "./ui";
+import { askBox, btn, fmt, header, headline, nextStepBanner, openQuestions, pill, plural, roomPill, sec, time } from "./ui";
 import type { Ctx } from "./ui";
 import { newProjectDrawer, uploadDrawer } from "./screens-intake";
 import { agentBusy, docMenu, progressPanel } from "./screens-extra";
@@ -107,7 +107,7 @@ export function screenRoom(c: Ctx): El {
   const activity = sec("Agent activity", `The latest activity records the project state at ${time(r.activity[0]?.t ?? r.room.updated)}.`, undefined,
     h("div", { class: "timeline" }, r.activity.slice(0, 8).map(a => h("div", { class: "ev" }, h("small", {}, time(a.t)), h("span", {}, a.text)))),
     h("div", { class: "btns" }, btn("View audit log", () => auditDrawer(c), "quiet")));
-  return h("div", {}, header(c), progressPanel(c), headline(t, sub), h("div", { class: "grid2" }, findings, docs, readiness, activity),
+  return h("div", {}, header(c), progressPanel(c), nextStepBanner(c), headline(t, sub), h("div", { class: "grid2" }, findings, docs, readiness, activity),
     r.nodes.length ? h("div", { style: "margin-top:28px" }, ontologyPanel(c)) : null);
 }
 

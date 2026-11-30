@@ -76,6 +76,14 @@ def main():
             # search results reach the assistant
             line, facts, _ = s.tool("search_room", {"query": "validated", "kinds": ["section"]})
             assert facts["result"], facts.keys()
+
+            # the screen button's short request: start_processing shows the run at once and hands back the steps
+            line, facts, structured = s.tool("start_processing", {})
+            assert line.startswith("OK: Started processing ") and sid in line and "propose_items" in line and "finish_progress" in line, line
+            p = structured["room"]["progress"]
+            assert p["status"] == "running" and p["kind"] == "extracting" and p["total"] == 4 and p["steps"][0]["state"] == "active"
+            line, _, _ = s.tool("start_processing", {"source_ids": ["S99"]})
+            assert line.startswith("Refused") or "Unknown" in line, line
         finally:
             s.close()
     print("test_ai_results: PASS")

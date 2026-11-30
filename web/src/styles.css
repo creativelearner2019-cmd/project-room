@@ -346,3 +346,13 @@ ol.flow li:not(:last-child)::after { content: "→"; position: absolute; right: 
 .live { position: static; }
 main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:focus { outline: none; }
 .tabs .away { opacity: .75; }
+
+/* Next step banner (room screen) and the waiting state of assistant requests */
+.nextstep { padding: 14px 16px; margin: 16px 0 4px; border-left: 3px solid var(--teal); }
+.nextstep .ns { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.nextstep .ns + .ns { border-top: 1px solid var(--line-soft); margin-top: 12px; padding-top: 12px; }
+.nextstep b { display: block; margin: 4px 0 2px; }
+.nextstep p { margin: 0; color: var(--text-2); font-size: 12.5px; }
+.nextstep .ns-act { flex: 0 0 auto; max-width: 320px; }
+.waiting { display: flex; align-items: center; gap: 8px; font-size: 12.5px; min-height: 32px; }
+.hint { margin: 4px 0 6px; color: var(--text-2); font-size: 11.5px; white-space: normal; }

@@ -88,6 +88,63 @@ export function gated(label: string, why: string[], on: () => void, cls = "solid
   return h("div", {}, btn(label, on, cls, why.length > 0, why.join(" ")), why.length ? h("div", { class: "why" }, "Not available yet: " + why.join(" ")) : null);
 }
 
+// ---------- steps only the assistant can do ----------
+// The button sends the request (ui/message). Claude may send it at once, ask the person to allow it, or put it in
+// the message box for them to send: the screen can't tell which, so it shows "waiting for the assistant" with a
+// spinner until the assistant reports progress (or changes the room), and keeps polling meanwhile.
+export const AWAIT_MS = 15 * 60 * 1000;
+export let awaiting: { key: string; at: number; prompt: string; mark: string } | null = null;
+export function clearAwaiting() { awaiting = null; }
+const roomMark = (r: Room) => `${r.progress?.started ?? ""}|${r.nodes.length}|${r.interpretations.length}|${r.plan.version}`;
+/** Polling keeps going while a request waits for the assistant; it stops once the assistant picks it up. */
+export function awaitingAssistant(r: Room): boolean {
+  if (!awaiting) return false;
+  if (Date.now() - awaiting.at > AWAIT_MS || roomMark(r) !== awaiting.mark) { awaiting = null; return false; }
+  return true;
+}
+export async function sendAsk(c: Ctx, key: string, prompt: string, sent = "Sent to the assistant. If Claude asks to allow it, or places it in your message box, allow it or press Enter.") {
+  awaiting = { key, at: Date.now(), prompt, mark: roomMark(c.room) };
+  c.go(c.screen, c.param);
+  try { await c.be.ask(prompt); c.toast(sent); }
+  catch (e: any) { awaiting = null; c.go(c.screen, c.param); c.toast(String(e?.message || e), true); }
+}
+export const EXTRACT_LABEL = "Ask the assistant to extract and analyse";
+export interface AiStep { kind: string; title: string; text: string; label: string; prompt: () => string }
+export function aiSteps(r: Room): AiStep[] {
+  const out: AiStep[] = []; const work = extractionWork(r);
+  if (work.unread.length) out.push({ kind: "Documents", title: `${plural(work.unread.length, "document")} to read with vision`,
+    text: `${work.unread.map(s => s.title).join(", ")}: no text the server could read (scans or images).`, label: "Ask the assistant to read them", prompt: () => promptReadDocuments(r) });
+  if (work.unproposed.length) out.push({ kind: "Documents", title: `${plural(work.unproposed.length, "document")} awaiting extraction`,
+    text: `${work.unproposed.map(s => s.title).join(", ")}: sections are read. The assistant extracts the requirements and model, finds the gaps and proposes the interpretation; the review queue, graph and views fill as it works.`,
+    label: EXTRACT_LABEL, prompt: () => promptProposeItems(r) });
+  if (r.nodes.length && !r.interpretations.length && !work.unproposed.length)
+    out.push({ kind: "Interpretation", title: "No interpretation yet", text: "The assistant proposes the service flow and decisions from the items, for you to confirm.", label: "Ask the assistant to propose it", prompt: () => promptInterpretation(r) });
+  const qs = Rules.openFindings(r);
+  if (!r.plan.tasks.length && r.interpretations.length && Rules.interpsConfirmed(r) && !qs.length)
+    out.push({ kind: "Plan", title: "No execution plan yet", text: "The interpretation is confirmed; the assistant proposes the task plan for your approval.", label: "Ask the assistant to propose a plan", prompt: () => promptPlan(r) });
+  if (r.plan.run?.status === "running")
+    out.push({ kind: "Execution", title: "Plan run in progress", text: "The assistant takes the next ready task, does it and submits the output for review.", label: "Ask the assistant to continue", prompt: () => promptContinueRun(r) });
+  return out;
+}
+/** The send button, or a spinner while the request waits for the assistant or the assistant works on it. */
+function aiButton(c: Ctx, st: AiStep): El {
+  const r = c.room; const host = c.be.mode === "host";
+  if (agentBusy(r)) return h("div", { class: "waiting", role: "status" }, h("span", { class: "spin on", "aria-hidden": "true" }), h("span", {}, `The assistant is working: ${r.progress!.done} of ${r.progress!.total} steps`));
+  if (awaitingAssistant(r) && awaiting!.key === st.label)
+    return h("div", {}, h("div", { class: "waiting", role: "status" }, h("span", { class: "spin on", "aria-hidden": "true" }), h("span", {}, "Waiting for the assistant to start…")),
+      h("p", { class: "hint" }, "If Claude asks to allow the request, allow it; if it is in your message box, press Enter."),
+      h("button", { class: "linkish", onclick: () => sendAsk(c, st.label, st.prompt()) }, "Send again"));
+  return btn(st.label, () => sendAsk(c, st.label, st.prompt()), "", !host, host ? undefined : "The assistant does this step inside Claude; the static dashboard has no assistant.");
+}
+/** The room screen's top banner: what the assistant should do next, so it is visible without the side panel. */
+export function nextStepBanner(c: Ctx): El | null {
+  if (agentBusy(c.room)) return null;  // the progress panel above it shows the run, with its spinner
+  const steps = aiSteps(c.room).filter(st => !isDismissed(c.room, st.title)); if (!steps.length) return null;
+  return h("section", { class: "nextstep card", "aria-label": "Next step" }, steps.map(st => h("div", { class: "ns" },
+    h("div", { style: "flex:1;min-width:0" }, h("div", { class: "sec-label" }, `Next step · ${st.kind}`), h("b", {}, st.title), h("p", {}, st.text)),
+    h("div", { class: "ns-act" }, aiButton(c, st)))));
+}
+
 // Priority actions derived from room state (wireframe: "Actions and communications").
 export function actionsPanel(c: Ctx) {
   const r = c.room; const acts: El[] = []; let hidden = 0;
@@ -96,34 +153,20 @@ export function actionsPanel(c: Ctx) {
     acts.push(h("div", { class: "act" }, h("div", { class: "row" }, h("span", {}, kind), h("span", {}, h("span", { class: `pill ${prio === "High" ? "orange" : "teal"}` }, `${prio} Priority`),
       h("button", { class: "x", "aria-label": `Dismiss: ${title}`, title: "Dismiss", onclick: () => { dismiss(r, title); c.go(c.screen, c.param); } }, "×"))),
       h("b", {}, title), h("p", { title: text }, text), btn(label, on))); };
-  // A step only the assistant can do: in an AI host the button sends it the request; in the static dashboard
-  // there is no assistant, so the button is disabled and says so.
-  const askAct = (kind: string, title: string, text: string, label: string, prompt: () => string) => {
-    if (isDismissed(r, title)) { hidden++; return; }
-    const host = c.be.mode === "host";
-    acts.push(h("div", { class: "act" }, h("div", { class: "row" }, h("span", {}, kind), h("span", {}, h("span", { class: "pill orange" }, "High Priority"),
-      h("button", { class: "x", "aria-label": `Dismiss: ${title}`, title: "Dismiss", onclick: () => { dismiss(r, title); c.go(c.screen, c.param); } }, "×"))),
-      h("b", {}, title), h("p", { title: text }, text),
-      btn(label, async () => { await c.be.ask(prompt()); c.toast("Sent to the assistant. It works in the chat and the room updates as it goes."); }, "", !host,
-        host ? undefined : "The assistant does this step inside Claude; the static dashboard has no assistant.")));
+  // Steps only the assistant can do; on the room screen they are in the banner at the top instead.
+  const askAct = (st: AiStep) => {
+    if (isDismissed(r, st.title)) { hidden++; return; }
+    acts.push(h("div", { class: "act" }, h("div", { class: "row" }, h("span", {}, st.kind), h("span", {}, h("span", { class: "pill orange" }, "High Priority"),
+      h("button", { class: "x", "aria-label": `Dismiss: ${st.title}`, title: "Dismiss", onclick: () => { dismiss(r, st.title); c.go(c.screen, c.param); } }, "×"))),
+      h("b", {}, st.title), h("p", { title: st.text }, st.text), aiButton(c, st)));
   };
-  const work = extractionWork(r);
   if (!r.sources.length) act("Documents", "High", "No documents captured", "Nothing can start until the project has source documents.", "Capture documents", () => uploadDrawer(c));
-  if (work.unread.length) askAct("Documents", `${plural(work.unread.length, "document")} to read with vision`,
-    `${work.unread.map(s => s.title).join(", ")}: no text the server could read (scans or images).`, "Ask the assistant to read them", () => promptReadDocuments(r));
-  if (work.unproposed.length) askAct("Documents", `${plural(work.unproposed.length, "document")} awaiting extraction`,
-    `${work.unproposed.map(s => s.title).join(", ")}: sections are read. The assistant extracts the requirements and model, finds the gaps and proposes the interpretation; the review queue, graph and views fill as it works.`, "Ask the assistant to extract and analyse", () => promptProposeItems(r));
-  if (r.nodes.length && !r.interpretations.length && !work.unproposed.length)
-    askAct("Interpretation", "No interpretation yet", "The assistant proposes the service flow and decisions from the items, for you to confirm.", "Ask the assistant to propose it", () => promptInterpretation(r));
+  if (c.screen !== "room") aiSteps(r).forEach(askAct);
   const qs = Rules.openFindings(r);
   if (qs.length) act("Specialist input required", "High", `${plural(qs.length, "question")} remain${qs.length === 1 ? "s" : ""} unanswered`, qs.map(f => f.title).join("; "), "Answer questions", () => openQuestions(c));
   else if (r.interpretations.length && !Rules.interpsConfirmed(r)) act("Interpretation confirmation required", "High", "Interpretations awaiting confirmation", "All questions are answered; the interpretation awaits confirmation.", "Review interpretations", () => c.go("review"));
   const queue = r.nodes.filter(n => ["proposed", "inferred", "conflict", "incomplete", "rework"].includes(n.status));
   if (queue.length) act("Review queue", qs.length ? "Low" : "High", `${plural(queue.length, "item")} to review`, "Proposed, inferred and incomplete items stay out of the spec until reviewed.", "Open review queue", () => c.go("review"));
-  if (!r.plan.tasks.length && r.interpretations.length && Rules.interpsConfirmed(r) && !qs.length)
-    askAct("Plan", "No execution plan yet", "The interpretation is confirmed; the assistant proposes the task plan for your approval.", "Ask the assistant to propose a plan", () => promptPlan(r));
-  if (r.plan.run?.status === "running")
-    askAct("Execution", "Plan run in progress", "The assistant takes the next ready task, does it and submits the output for review.", "Ask the assistant to continue", () => promptContinueRun(r));
   if (r.plan.status !== "approved" && r.plan.tasks.length && Rules.interpsConfirmed(r)) act("Your approval required", "High", `Execution plan v${r.plan.version} awaits approval`, "The cartridge preparation scope is ready. Execution awaits your approval.", "Review resolution plan", () => c.go("plan"));
   if (r.plan.status === "approved" && r.plan.run?.status !== "running" && r.plan.tasks.some(t => ["needs_package", "ready", "output_review"].includes(Rules.taskState(r, t).state)))
     act("Execution", "High", "Tasks need your input", "Approve input packages or task outputs to continue.", "Open plan board", () => c.go("plan"));

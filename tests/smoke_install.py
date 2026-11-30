@@ -7,7 +7,7 @@
 2. The three console commands through `uvx --from plugin/server`, as the Agent Plugin and Claude plugin
    start them.
 
-For scd-studio it checks the 56 tools, reads a screen (UTF-8 on every OS), creates a room and records a
+For scd-studio it checks the 57 tools, reads a screen (UTF-8 on every OS), creates a room and records a
 change (audit hash chain intact, LF line endings). Usage: python tests/smoke_install.py [--python 3.12]
 """
 import json
@@ -73,7 +73,7 @@ def check_studio(cmd: list[str], label: str):
         info = c.start()
         assert info["serverInfo"]["name"] == "scd-studio", info
         tools = c.call("tools/list")["tools"]
-        assert len(tools) == 56, f"{len(tools)} tools"
+        assert len(tools) == 57, f"{len(tools)} tools"
         html = c.call("resources/read", {"uri": "ui://scd-studio/room"})["contents"][0]["text"]
         assert "<html" in html and "—" in html, "screen did not load as UTF-8"
         rooms_listed = c.tool("list_rooms", {})
@@ -90,7 +90,7 @@ def check_studio(cmd: list[str], label: str):
         raw = audits[0].read_bytes()
         assert b"\r\n" not in raw, "audit log has Windows line endings"
         raw.decode("utf-8")
-        print(f"{label}: OK — 56 tools, screen read, room written ({len(raw)} bytes of audit), rooms={type(rooms_listed).__name__}")
+        print(f"{label}: OK — 57 tools, screen read, room written ({len(raw)} bytes of audit), rooms={type(rooms_listed).__name__}")
     finally:
         c.close()
         shutil.rmtree(rooms, ignore_errors=True)
