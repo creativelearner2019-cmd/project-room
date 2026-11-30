@@ -112,12 +112,20 @@ export const App = {
       close: () => this.closeOverlay(),
     };
   },
-  polling: false, stale: false,
+  polling: false, stale: false, stamp: "",
+  // Keeps every open screen current, whoever changes the room (the assistant in the chat, another screen, a sync).
+  // While something runs it reloads the room each tick; otherwise it asks the server only when the room file last
+  // changed (room_stamp, a few bytes) and reloads when that moves.
   async poll() {
     const r = this.room; const busy = r.progress?.status === "running" || r.plan.run?.status === "running" || awaitingAssistant(r);
-    if (!busy || this.polling || document.hidden) return;
+    if (this.polling || document.hidden) return;
     this.polling = true;
-    try { const res = await this.be.call("get_room", {}); if (res?.room) this.refresh(res.room); } catch { /* keep the last state; try again next tick */ } finally { this.polling = false; }
+    try {
+      let reload = busy;
+      // the first tick also reloads: a screen reopened from an older message starts from that message's copy
+      if (!busy) { const st: any = await this.be.call("room_stamp", {}); if (st?.stamp && st.stamp !== this.stamp) { reload = true; this.stamp = st.stamp; } }
+      if (reload) { const res = await this.be.call("get_room", {}); if (res?.room) this.refresh(res.room); }
+    } catch { /* keep the last state; try again next tick */ } finally { this.polling = false; }
   },
   // Re-render with new room state without losing an open drawer, the scroll position or text being typed.
   // An open drawer is its own subtree, so the screen behind it updates; text being typed on the screen defers the update.

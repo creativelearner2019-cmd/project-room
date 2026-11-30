@@ -154,8 +154,16 @@ def walk():
         expect(app.locator(".progress").filter(has_text="Completed · 3 steps")).to_be_visible(timeout=10000)
         n_after = len([c for c in page.evaluate("hostLog") if c["method"] == "tools/call" and c["params"]["name"] == "get_room"])
         assert n_after > n_before, "the screen did not poll get_room while the agent worked"
-        page.wait_for_timeout(6000)  # idle again: polling stops
-        assert len([c for c in page.evaluate("hostLog") if c["method"] == "tools/call" and c["params"]["name"] == "get_room"]) == n_after
+        count = lambda name: len([c for c in page.evaluate("hostLog") if c["method"] == "tools/call" and c["params"]["name"] == name])
+        page.wait_for_timeout(6000)  # idle again: the screen only checks room_stamp and stops reloading the room
+        n_idle, s_idle = count("get_room"), count("room_stamp")
+        page.wait_for_timeout(6000)
+        assert count("get_room") == n_idle and count("room_stamp") > s_idle, "idle: cheap stamp checks only"
+        # a change by the assistant while nothing runs still reaches the open screen
+        call("propose_items", {"findings": [{"id": "FD-POLL", "title": "Polling check finding", "category": "Ambiguity", "severity": "low", "blocks": "handoff",
+                                             "explanation": "x", "owner": "Bhavana Batchu", "question": "y"}]})
+        page.wait_for_timeout(6000)
+        assert count("get_room") > n_idle, "the screen did not reload after the room changed"
 
         # the host switches theme
         page.evaluate("""document.getElementById('app').contentWindow.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { theme: 'dark' } }, '*')""")

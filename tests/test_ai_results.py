@@ -77,11 +77,18 @@ def main():
             line, facts, _ = s.tool("search_room", {"query": "validated", "kinds": ["section"]})
             assert facts["result"], facts.keys()
 
+            # screens poll room_stamp (a few bytes) and reload only when the room changed
+            def stamp():
+                s.n += 1
+                return s.send({"jsonrpc": "2.0", "id": s.n, "method": "tools/call", "params": {"name": "room_stamp", "arguments": {}}}, wait=s.n)["result"]["structuredContent"]["stamp"]
+            a = stamp(); assert a == stamp(), "no change, same stamp"
+
             # the screen button's short request: start_processing shows the run at once and hands back the steps
             line, facts, structured = s.tool("start_processing", {})
             assert line.startswith("OK: Started processing ") and sid in line and "propose_items" in line and "finish_progress" in line, line
             p = structured["room"]["progress"]
             assert p["status"] == "running" and p["kind"] == "extracting" and p["total"] == 4 and p["steps"][0]["state"] == "active"
+            assert stamp() != a, "a change by the assistant moves the stamp, so open screens reload"
             line, _, _ = s.tool("start_processing", {"source_ids": ["S99"]})
             assert line.startswith("Refused") or "Unknown" in line, line
         finally:

@@ -353,6 +353,13 @@ def check_model() -> CallToolResult:
                  "room": rm.snapshot(), "ontologyFindings": onto, "validationReport": rep})
 
 
+@server.tool(description="When the active room last changed (screens poll this, then reload the room only if it changed).", meta=APP_ONLY)
+def room_stamp() -> CallToolResult:
+    f = _active_folder() / "room.json"
+    stamp = f"{f.parent}:{f.stat().st_mtime_ns if f.exists() else 0}"
+    return CallToolResult(content=[TextContent(type="text", text=stamp)], structured_content={"ok": True, "message": "", "stamp": stamp}, is_error=False)
+
+
 @server.tool(description="Read the room's current state summary.", meta={"ui": {"visibility": ["model", "app"]}})
 def get_room() -> CallToolResult:
     rm = _room()
