@@ -9,6 +9,8 @@ Planning documents (snapshots; the linked Claude Doc and Whiteboard are the live
 
 - [Build plan](docs/build-plan.md): skills, plugin, MCP servers, MCP Apps, ontology, technology stack and packaging.
 - [Build roadmap](docs/build-roadmap.md): the six build phases, their workstreams, exit criteria and decisions.
+- [Design and implementation guide](docs/design-and-implementation.md): what the skills, plugin, MCP servers and
+  MCP Apps do, how they are built, the end-to-end flow, installation, standards and supported platforms.
 
 ## Layout
 
@@ -113,6 +115,14 @@ approver, technical_lead, release_authority. Add a release authority before the 
 - Every tool result gives the assistant a status line and the facts it needs as JSON (documents with paths,
   items, findings, and the sections of the document it just read). Text of documents classified Restricted is
   never included.
+
+## Screen layout
+
+The screens fit the window they are shown in, including a narrow chat column: long paths, item IDs and
+titles wrap, tables and status pills wrap instead of widening the page, and the summary tiles and two-column
+sections reflow to fewer columns below 1100px and 760px. The rules are at the end of `web/src/styles.css`;
+after changing them, run `python3 build.py` and `python3 tools/export_targets.py` so the built screens and
+every package in `dist/` pick them up.
 
 ## Supported computers
 
