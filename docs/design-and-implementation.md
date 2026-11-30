@@ -305,7 +305,40 @@ spec.json uses the cartridge generator's format, `oracle-communications-studio-m
 
 Pick the package for your app: Claude Desktop users install one `.mcpb` file; every other app installs a folder from `dist/`. All packages start the same three servers.
 
-**Prerequisite:** [uv](https://github.com/astral-sh/uv) on the PATH (Claude Desktop brings its own). On first start uv installs the `mcp` Python package and the parsers into its cache, which takes about a minute; after that the servers run offline. No compiler is needed: every dependency installs from a ready-made wheel.
+### Prerequisites
+
+Install these before the skills, plugin, MCP servers and screens; the Claude Desktop extension is the exception, because it brings its own uv and Python. Every item below installs without access to GitHub.
+
+| Prerequisite | Why it is needed | Check it works |
+| --- | --- | --- |
+| Python 3.11 to 3.14 | The three MCP servers are Python. Install it yourself: if uv finds no suitable Python it tries to download one, and that download may come from GitHub | `python3 --version` (Windows: `py --version`) |
+| pip | Installs uv | `python3 -m pip --version` (Windows: `py -m pip --version`) |
+| uv | Starts the servers and installs their Python packages | `uv --version` |
+| Access to PyPI on first start (`pypi.org`, `files.pythonhosted.org`) | uv downloads the `mcp` package and the document parsers once, about a minute; after that the servers run offline | The first `codex mcp list` shows all three servers |
+| An AI app | Codex CLI or app, Claude Code, VS Code, Cursor, GitHub Copilot or another MCP client | The app starts |
+| An app that shows MCP Apps screens | Approvals, answers and releases are made only on the screens | "Open the project room" shows the screen |
+| git (optional) | Sharing rooms with your team | `git --version` |
+
+#### Install Python and uv
+
+| Computer | Python 3.11+ | uv |
+| --- | --- | --- |
+| macOS | `brew install python@3.12`, or the installer from python.org; if `python3` is "not found", accept the offer to install the Command Line Tools | `python3 -m pip install uv`, or `brew install uv` |
+| Windows | The installer from python.org (tick "Add python.exe to PATH") or the Microsoft Store | `py -m pip install uv`, or `winget install --id=astral-sh.uv -e` |
+| Linux (Debian, Ubuntu) | `sudo apt install python3 python3-pip` | `python3 -m pip install --user uv` |
+
+After installing, open a new terminal so it picks up the new PATH, then run `uv --version`.
+
+#### If a command is not found
+
+- **`pip: command not found`:** pip has a different name on that computer. Use `pip3`, `python3 -m pip` or, on Windows, `py -m pip`.
+- **`python3: command not found`:** Python is not installed; install it as in the table above.
+- **`uv: command not found` right after installing:** open a new terminal. If it is still missing, run `python3 -m uv --version`; pip may have put uv in a folder that is not on your PATH (pip prints that folder as a warning).
+- **Avoid uv's one-line installer script** (`curl … astral.sh/uv/install.sh`) where GitHub is blocked: it may download uv from GitHub.
+
+#### Computers with no internet
+
+If PyPI is also blocked, prepare an offline package on a computer that has access: the uv program and a folder of every Python package the servers need (wheels for the target operating system and chip), copied next to the plugin. The servers then start with no network at all.
 
 ### Claude Desktop (recommended for the screens)
 
