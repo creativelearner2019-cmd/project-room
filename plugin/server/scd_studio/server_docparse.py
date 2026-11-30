@@ -10,9 +10,10 @@ import pathlib
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent
 
+from . import __version__
 from . import docparse
 
-server = MCPServer(name="scd-docparse", version="0.1.0",
+server = MCPServer(name="scd-docparse", version=__version__,
                    instructions="Extracts text with page, section, slide, sheet-row or diagram-element anchors from local documents. Pass the sections to scd-studio register_source or add_source_sections.")
 
 

@@ -19,6 +19,7 @@ import pathlib
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent
 
+from . import __version__
 from . import model as M
 from . import rules as R
 from .room import Room, display_name, who
@@ -37,7 +38,7 @@ SCREENS = {
 }
 APP_ONLY = {"ui": {"visibility": ["app"]}}
 
-server = MCPServer(name="scd-studio", version="0.1.0",
+server = MCPServer(name="scd-studio", version=__version__,
                    instructions="Telecom design project room. Proposals come from the assistant; approvals only from people on the App screens.")
 
 
@@ -67,7 +68,29 @@ def _room() -> Room:
                 old = seed["people"][0]["name"]
                 seed = json.loads(json.dumps(seed).replace(json.dumps(old)[1:-1], json.dumps(name)[1:-1]))
         (folder / "room.json").write_text(json.dumps(seed, indent=2), encoding="utf-8", newline="\n")
-    return Room(folder)
+    room = Room(folder)
+    _read_waiting_sources(room)
+    return room
+
+
+_TRIED: set[tuple[str, str]] = set()  # (room folder, source id): read at most once per server start
+
+
+def _read_waiting_sources(room: Room) -> None:
+    """Documents registered before sections were read automatically (or whose reading failed) get one try with the
+    local parser when the server first sees them. Scans and images keep waiting for the assistant's vision."""
+    for src in room.r.get("sources", []):
+        key = (str(room.folder), src["id"])
+        if src.get("status") != "registered" or key in _TRIED:
+            continue
+        _TRIED.add(key)
+        p = src.get("path", "")
+        f = room.folder / p if p and not pathlib.Path(p).is_absolute() else pathlib.Path(p)
+        if p and f.is_file():
+            note = room._auto_extract(src["id"], f)
+            if src["status"] == "extracted":
+                room._save()
+                print(f"scd-studio: {src['id']} {note}", file=sys.stderr)
 
 
 def _portfolio() -> list[dict]:
@@ -93,12 +116,56 @@ def _quick_status(d: dict) -> str:
     return R.room_status(d)
 
 
-def _out(res: dict) -> CallToolResult:
-    """Structured result for the screens; short text for the assistant (no restricted content)."""
+AI_TEXT_LIMIT = 40_000  # characters of facts for the assistant per result; search_room reaches the rest
+
+
+def _ai_facts(res: dict, sections_of: str | None = None) -> dict:
+    """What the assistant needs from a result, as plain data: the room's state in brief, anything the tool returned
+    besides the room, and, for the document it just read, its sections. Section text of documents classified
+    Restricted is never included; the screens apply the same rule when they show sources to the assistant."""
+    r = res["room"]
+    folder = _active_folder()
+    def src_path(x: dict) -> str:
+        p = x.get("path", "")
+        return str(folder / p) if p and not pathlib.Path(p).is_absolute() else p
+    by_status: dict[str, int] = {}
+    for n in r.get("nodes", []):
+        by_status[n["status"]] = by_status.get(n["status"], 0) + 1
+    facts = {
+        "room": {k: r["room"].get(k) for k in ("id", "name", "status", "owner", "scope", "purpose")},
+        "you": {"name": r.get("user", {}).get("name"), "roles": r.get("user", {}).get("roles", [])},
+        "sources": [{"id": x["id"], "title": x["title"], "type": x.get("type"), "status": x["status"], "classification": x.get("classification"),
+                     "sections": len(x.get("sections", [])), "path": src_path(x)} for x in r.get("sources", [])],
+        "items": {"total": len(r.get("nodes", [])), "byStatus": by_status,
+                  "toReview": [{"id": n["id"], "type": n["type"], "label": n["label"], "status": n["status"]} for n in r.get("nodes", [])
+                               if n["status"] in ("proposed", "inferred", "conflict", "incomplete", "rework", "impacted")][:40]},
+        "openFindings": [{"id": f["id"], "title": f["title"], "severity": f.get("severity"), "owner": f.get("owner"), "status": f["status"]}
+                         for f in r.get("findings", []) if f.get("status") not in ("resolved", "closed", "dismissed")][:30],
+        "plan": {k: r.get("plan", {}).get(k) for k in ("version", "status", "goal")},
+        "baseline": r.get("baseline", {}).get("status"), "handoff": r.get("handoff", {}).get("status"),
+    }
+    extra = {k: v for k, v in res.items() if k not in ("ok", "message", "room")}
+    if extra:
+        facts["result"] = extra
+    if sections_of:
+        src = next((x for x in r.get("sources", []) if x["id"] == sections_of), None)
+        if src and str(src.get("classification", "")).lower() == "restricted":
+            facts["sections"] = f"{src['title']} is classified Restricted: its text is not shared with the assistant."
+        elif src:
+            facts["sections"] = [{"ref": f"{src['id']}#{x['loc']}", "text": x["text"]} for x in src.get("sections", [])]
+    return facts
+
+
+def _out(res: dict, sections_of: str | None = None) -> CallToolResult:
+    """Structured result for the screens (unchanged), and text for the assistant: a one-line status, then the facts
+    it needs as JSON (MCP: a tool that returns structured content should also return it as text)."""
     room = res["room"]
     room["portfolio"] = _portfolio() or room.get("portfolio", [])
     text = f"{'OK' if res['ok'] else 'Refused'}: {res['message']} (room status: {room['room']['status']})"
-    return CallToolResult(content=[TextContent(type="text", text=text)], structured_content=res, is_error=False)
+    facts = json.dumps(_ai_facts(res, sections_of), ensure_ascii=False, default=str)
+    if len(facts) > AI_TEXT_LIMIT:
+        facts = facts[:AI_TEXT_LIMIT] + ' … [cut here: use search_room to find specific sections, items or findings]'
+    return CallToolResult(content=[TextContent(type="text", text=text), TextContent(type="text", text=facts)], structured_content=res, is_error=False)
 
 
 def _app_tool_early(name: str, desc: str):
@@ -181,7 +248,8 @@ def select_room(folder: str = "", room_id: str = "") -> CallToolResult:
 
 @server.tool(description="Register a source document (path to a local file). Pass the text sections you extracted, each with a precise location (loc) and text. Old binary Office formats, macro-enabled files and executables are refused.")
 def register_source(path: str, title: str = "", classification: str = "Internal", sections: list[dict] | None = None) -> CallToolResult:
-    return _out(_room().apply("register_source", {"path": path, "title": title, "classification": classification, "sections": sections or []}))
+    res = _room().apply("register_source", {"path": path, "title": title, "classification": classification, "sections": sections or []})
+    return _out(res, sections_of=res.get("sourceId"))
 
 
 @server.tool(description="Propose extracted items, links and findings. Everything is stored as proposed (or inferred when there is no evidence) and waits for human review. Evidence refs use 'SOURCE_ID#loc'. "
@@ -193,12 +261,13 @@ def propose_items(items: list[dict] | None = None, edges: list[dict] | None = No
 
 @_app_tool_early("upload_source", "Upload a document from a screen (base64 content). The file is stored in the room and registered; the assistant then extracts it.")
 def upload_source(filename: str, content_base64: str, classification: str = "Internal", replaces: str = "") -> CallToolResult:
-    return _out(_room().apply("upload_source", {"filename": filename, "content_base64": content_base64, "classification": classification, "replaces": replaces}))
+    res = _room().apply("upload_source", {"filename": filename, "content_base64": content_base64, "classification": classification, "replaces": replaces})
+    return _out(res, sections_of=res.get("sourceId"))
 
 
 @server.tool(description="Add the sections you extracted from a registered source (each with loc and text). Use after a person uploads a document; read the file at the source's path in get_room.")
 def add_source_sections(source_id: str, sections: list[dict]) -> CallToolResult:
-    return _out(_room().apply("add_source_sections", {"source_id": source_id, "sections": sections}))
+    return _out(_room().apply("add_source_sections", {"source_id": source_id, "sections": sections}), sections_of=source_id)
 
 
 @server.tool(description="Attach evidence from another registered source (refs 'SOURCE_ID#loc') to an existing item or finding. Use when a second source confirms something already proposed.")
@@ -246,7 +315,7 @@ def submit_task_output(task_id: str, output_ref: str, succeeded: bool = True, de
 
 @server.tool(description="Parse a registered source's stored file locally (PDF, Word, Excel, PowerPoint, Visio, draw.io, Markdown, HTML, CSV, JSON, YAML) and add its sections with location anchors. Images and scanned PDFs still need the host AI.")
 def extract_sections(source_id: str) -> CallToolResult:
-    return _out(_room().apply("extract_sections", {"source_id": source_id}))
+    return _out(_room().apply("extract_sections", {"source_id": source_id}), sections_of=source_id)
 
 
 @server.tool(description="Import an existing Oracle Communications Design Studio workspace (output root, workspace folder or one project) as the project's starting baseline. "
@@ -445,11 +514,13 @@ def save_view(spec: dict) -> CallToolResult:
 def main() -> None:
     from . import coexist
     aside, why = coexist.should_step_aside()
+    if os.environ.get("SCD_LAUNCHER"):  # the Claude plugin's copy: always say which way it decided, in Claude's server log
+        print(f"scd-studio {__version__} (plugin): {'stepping aside' if aside else 'running'}: {why}.", file=sys.stderr)
     if aside:
         # The Claude Desktop extension serves this session: run with no tools, so the app shows one copy of
         # each tool and one rooms folder. SCD_PLUGIN_SERVER=on runs this copy anyway.
-        print(f"scd-studio (plugin): stepping aside, {why}. Set SCD_PLUGIN_SERVER=on to run this copy.", file=sys.stderr)
-        MCPServer(name="scd-studio", version="0.1.0",
+        print("scd-studio (plugin): set SCD_PLUGIN_SERVER=on to run this copy.", file=sys.stderr)
+        MCPServer(name="scd-studio", version=__version__,
                   instructions=f"Inactive: {why}. Use the Telecom Design Studio extension's tools.").run("stdio")
         return
     server.run("stdio")

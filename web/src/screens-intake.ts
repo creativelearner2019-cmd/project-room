@@ -1,3 +1,4 @@
+import { promptProposeItems } from "./prompts";
 import { UPLOAD } from "./rules";
 import type { Room, Source } from "./rules";
 import { btn } from "./ui";
@@ -55,7 +56,7 @@ export function uploadDrawer(c: Ctx, replaces?: Source) {
     c.setRoom(room, "room", true);
     if (!added.length) return;
     if (c.be.mode === "host") {
-      await c.be.ask(`New sources ${added.join(", ")} were uploaded to project room "${room.room.name}". Read each file at its path from get_room, add its sections with add_source_sections, then run scd-source-extraction and scd-gap-analysis.`);
+      await c.be.ask(promptProposeItems(room, added));
       c.toast(`Uploaded ${added.length} document${added.length > 1 ? "s" : ""}. The assistant is extracting them.`);
     } else c.toast(`Uploaded ${added.length} document${added.length > 1 ? "s" : ""}. In an AI host the assistant now extracts them; demo mode stops here.`);
   };

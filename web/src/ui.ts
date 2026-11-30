@@ -8,6 +8,7 @@ import type { Backend } from "./bridge";
 import { newProjectDrawer, uploadDrawer } from "./screens-intake";
 import { agentBusy, dismiss, editProjectDrawer, emailEditor, isDismissed, micButton, panelCollapsed, setPanelCollapsed, undismissAll } from "./screens-extra";
 import { rolesBanner, syncFromHeader } from "./screens-team";
+import { extractionWork, promptContinueRun, promptInterpretation, promptPlan, promptProposeItems, promptReadDocuments } from "./prompts";
 
 // Small DOM helpers and the shared page chrome (header, Ask box, actions panel, drawers).
 
@@ -95,13 +96,34 @@ export function actionsPanel(c: Ctx) {
     acts.push(h("div", { class: "act" }, h("div", { class: "row" }, h("span", {}, kind), h("span", {}, h("span", { class: `pill ${prio === "High" ? "orange" : "teal"}` }, `${prio} Priority`),
       h("button", { class: "x", "aria-label": `Dismiss: ${title}`, title: "Dismiss", onclick: () => { dismiss(r, title); c.go(c.screen, c.param); } }, "×"))),
       h("b", {}, title), h("p", { title: text }, text), btn(label, on))); };
-  if (!r.sources.length) act("Documents", "Low", "No documents captured", "Validation has not started because the project has no source records.", "Capture documents", () => uploadDrawer(c));
-  else if (!r.nodes.length) act("Documents", "Low", `${plural(r.sources.length, "document")} awaiting extraction`, "The assistant reads each document and proposes items with evidence.", "Add more documents", () => uploadDrawer(c));
+  // A step only the assistant can do: in an AI host the button sends it the request; in the static dashboard
+  // there is no assistant, so the button is disabled and says so.
+  const askAct = (kind: string, title: string, text: string, label: string, prompt: () => string) => {
+    if (isDismissed(r, title)) { hidden++; return; }
+    const host = c.be.mode === "host";
+    acts.push(h("div", { class: "act" }, h("div", { class: "row" }, h("span", {}, kind), h("span", {}, h("span", { class: "pill orange" }, "High Priority"),
+      h("button", { class: "x", "aria-label": `Dismiss: ${title}`, title: "Dismiss", onclick: () => { dismiss(r, title); c.go(c.screen, c.param); } }, "×"))),
+      h("b", {}, title), h("p", { title: text }, text),
+      btn(label, async () => { await c.be.ask(prompt()); c.toast("Sent to the assistant. It works in the chat and the room updates as it goes."); }, "", !host,
+        host ? undefined : "The assistant does this step inside Claude; the static dashboard has no assistant.")));
+  };
+  const work = extractionWork(r);
+  if (!r.sources.length) act("Documents", "High", "No documents captured", "Nothing can start until the project has source documents.", "Capture documents", () => uploadDrawer(c));
+  if (work.unread.length) askAct("Documents", `${plural(work.unread.length, "document")} to read with vision`,
+    `${work.unread.map(s => s.title).join(", ")}: no text the server could read (scans or images).`, "Ask the assistant to read them", () => promptReadDocuments(r));
+  if (work.unproposed.length) askAct("Documents", `${plural(work.unproposed.length, "document")} awaiting extraction`,
+    `${work.unproposed.map(s => s.title).join(", ")}: sections are read; the assistant proposes items with evidence from them.`, "Ask the assistant to propose items", () => promptProposeItems(r));
+  if (r.nodes.length && !r.interpretations.length && !work.unproposed.length)
+    askAct("Interpretation", "No interpretation yet", "The assistant proposes the service flow and decisions from the items, for you to confirm.", "Ask the assistant to propose it", () => promptInterpretation(r));
   const qs = Rules.openFindings(r);
   if (qs.length) act("Specialist input required", "High", `${plural(qs.length, "question")} remain${qs.length === 1 ? "s" : ""} unanswered`, qs.map(f => f.title).join("; "), "Answer questions", () => openQuestions(c));
   else if (r.interpretations.length && !Rules.interpsConfirmed(r)) act("Interpretation confirmation required", "High", "Interpretations awaiting confirmation", "All questions are answered; the interpretation awaits confirmation.", "Review interpretations", () => c.go("review"));
   const queue = r.nodes.filter(n => ["proposed", "inferred", "conflict", "incomplete", "rework"].includes(n.status));
   if (queue.length) act("Review queue", qs.length ? "Low" : "High", `${plural(queue.length, "item")} to review`, "Proposed, inferred and incomplete items stay out of the spec until reviewed.", "Open review queue", () => c.go("review"));
+  if (!r.plan.tasks.length && r.interpretations.length && Rules.interpsConfirmed(r) && !qs.length)
+    askAct("Plan", "No execution plan yet", "The interpretation is confirmed; the assistant proposes the task plan for your approval.", "Ask the assistant to propose a plan", () => promptPlan(r));
+  if (r.plan.run?.status === "running")
+    askAct("Execution", "Plan run in progress", "The assistant takes the next ready task, does it and submits the output for review.", "Ask the assistant to continue", () => promptContinueRun(r));
   if (r.plan.status !== "approved" && r.plan.tasks.length && Rules.interpsConfirmed(r)) act("Your approval required", "High", `Execution plan v${r.plan.version} awaits approval`, "The cartridge preparation scope is ready. Execution awaits your approval.", "Review resolution plan", () => c.go("plan"));
   if (r.plan.status === "approved" && r.plan.run?.status !== "running" && r.plan.tasks.some(t => ["needs_package", "ready", "output_review"].includes(Rules.taskState(r, t).state)))
     act("Execution", "High", "Tasks need your input", "Approve input packages or task outputs to continue.", "Open plan board", () => c.go("plan"));

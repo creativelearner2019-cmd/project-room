@@ -10,10 +10,11 @@ import json
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent
 
+from . import __version__
 from . import model as M
 from . import workspace as WS
 
-server = MCPServer(name="scd-workspace", version="0.1.0",
+server = MCPServer(name="scd-workspace", version=__version__,
                    instructions="Reads Design Studio workspaces (OSM, UIM, Network Inventory, ASAP). To use one as a project's baseline, call scd-studio import_workspace with the same path.")
 
 

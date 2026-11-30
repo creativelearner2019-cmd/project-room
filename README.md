@@ -88,6 +88,21 @@ People and roles, and **⟳ Sync with team** sits next to Edit project when the 
 can view but not decide. Roles are in each room's `people` list (`logins`, `roles`): reviewer,
 approver, technical_lead, release_authority. Add a release authority before the first release.
 
+## What runs automatically, and what asks you or the assistant
+
+- **Automatic (no AI):** a document with text is read into anchored sections the moment it is uploaded or
+  registered (documents registered by an older version are read once when the server starts). Validation,
+  readiness, impact and the audit check are always computed by the server.
+- **The assistant's steps** (judgment: proposing items, the interpretation and the plan; reading scans and
+  images with vision; running plan tasks) start from the room's priority cards with an **Ask the assistant…**
+  button, and an upload sends its request automatically. The app embeds no AI, so these requests go to the AI
+  in your chat; in the static dashboard the buttons are disabled.
+- **Your steps** (answering questions, confirming, reviewing, approving, releasing, syncing) are buttons on
+  the screens; the AI cannot call them.
+- Every tool result gives the assistant a status line and the facts it needs as JSON (documents with paths,
+  items, findings, and the sections of the document it just read). Text of documents classified Restricted is
+  never included.
+
 ## Supported computers
 
 macOS on Intel and Apple silicon, Windows (x64 and Arm) and Linux (x64 and Arm), with Python 3.11 to 3.14.

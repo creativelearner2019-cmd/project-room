@@ -535,7 +535,21 @@ class Room:
         if used:
             self._invalidate(f"Source {title}")
         msg = f"Registered {title} as {sid} {version}." + (f" {len(used)} item(s) that used the previous version are marked impacted." if used else "")
+        if not secs:
+            msg += " " + self._auto_extract(sid, f)
         return self.result(True, msg, sourceId=sid)
+
+    def _auto_extract(self, sid: str, f: pathlib.Path) -> str:
+        """Read a newly registered document into anchored sections straight away, with the local parser: no AI and
+        no chat request needed. Images and scanned PDFs have no text and stay registered for the host AI's vision."""
+        try:
+            out = docparse.parse(f)
+        except Exception as e:  # a parser failure never blocks registration
+            return f"Sections were not read automatically ({type(e).__name__}); the assistant can read the file."
+        if not out["sections"]:
+            return "No text found to read automatically" + (f" ({' '.join(out['warnings'])})" if out["warnings"] else "") + "; the assistant reads it with vision."
+        res = self.t_add_source_sections(sid, out["sections"])
+        return f"Read {len(out['sections'])} sections automatically." if res["ok"] else ""
 
     def _ref_ok(self, ref: str) -> bool:
         sid, _, loc = ref.partition("#")
@@ -752,7 +766,11 @@ class Room:
         out = docparse.parse(f)
         if not out["sections"]:
             return self.result(False, f"No text found in {src['title']}. " + " ".join(out["warnings"]) + " Read it with the host AI and call add_source_sections.", parsed=out)
-        res = self.t_add_source_sections(source_id, out["sections"])
+        have = {x["loc"] for x in src["sections"]}
+        if src["sections"] and all(str(x["loc"]) in have for x in out["sections"]):  # already read when it was registered
+            res = self.result(True, f"{src['title']} is already read: {len(src['sections'])} sections. Propose items that cite them as {source_id}#<loc>.")
+        else:
+            res = self.t_add_source_sections(source_id, out["sections"])
         res.update(parsed={"type": out["type"], "sections": len(out["sections"]), "links": out["links"], "warnings": out["warnings"]})
         return res
 

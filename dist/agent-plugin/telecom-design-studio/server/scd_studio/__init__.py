@@ -1,2 +1,2 @@
 """Telecom Design Studio: project-room MCP server and MCP App screens."""
-__version__ = "0.1.0"
+__version__ = "0.1.1"

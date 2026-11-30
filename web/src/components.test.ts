@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { h } from "./vdom";
-import { gated, header, pill, roomPill } from "./ui";
+import { actionsPanel, gated, header, pill, roomPill } from "./ui";
+import { extractionWork } from "./prompts";
 import type { Ctx } from "./ui";
 import { searchBox, peopleEditor } from "./screens-team";
 import { editProjectDrawer } from "./screens-extra";
@@ -25,6 +26,35 @@ function ctx(room = seed()) {
   };
   return { c, shown };
 }
+
+describe("next actions: automatic where possible, a button where a person or the assistant is needed", () => {
+  const withDocs = () => {
+    const r: any = seed();
+    r.sources.push({ id: "S8", title: "scan.pdf", type: "PDF", status: "registered", sections: [], classification: "Internal" },
+                   { id: "S9", title: "notes.md", type: "Markdown", status: "extracted", sections: [{ loc: "§A", text: "x" }], classification: "Internal" });
+    return r;
+  };
+  it("counts documents by what they still need", () => {
+    const w = extractionWork(withDocs());
+    expect(w.unread.map(s => s.id)).toEqual(["S8"]);
+    expect(w.unproposed.map(s => s.id)).toEqual(["S9"]);  // S1 and S2 are cited by items already
+  });
+  it("in a host, the cards ask the assistant, at High priority", async () => {
+    const { c } = ctx(withDocs()); (c.be as any).mode = "host"; (c.be as any).ask = vi.fn(async () => {});
+    render(actionsPanel(c));
+    expect(screen.getByText("1 document awaiting extraction")).toBeTruthy();
+    expect(screen.getByText("1 document to read with vision")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ask the assistant to propose items" }));
+    await waitFor(() => expect((c.be as any).ask).toHaveBeenCalled());
+    expect((c.be as any).ask.mock.calls[0][0]).toContain("documents S9");
+  });
+  it("in the static dashboard the assistant's buttons are disabled and say why", () => {
+    const { c } = ctx(withDocs()); render(actionsPanel(c));
+    const b = screen.getByRole("button", { name: "Ask the assistant to propose items" }) as HTMLButtonElement;
+    expect(b.disabled).toBe(true);
+    expect(b.title).toContain("inside Claude");
+  });
+});
 
 describe("team sharing from the project room", () => {
   it("Sync with team shows in a host for a room in a git repository, and calls sync_room", async () => {
