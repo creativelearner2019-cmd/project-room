@@ -114,6 +114,14 @@ approver, technical_lead, release_authority. Add a release authority before the 
   items, findings, and the sections of the document it just read). Text of documents classified Restricted is
   never included.
 
+## Screen layout
+
+The screens fit the window they are shown in, including a narrow chat column: long paths, item IDs and
+titles wrap, tables and status pills wrap instead of widening the page, and the summary tiles and two-column
+sections reflow to fewer columns below 1100px and 760px. The rules are at the end of `web/src/styles.css`;
+after changing them, run `python3 build.py` and `python3 tools/export_targets.py` so the built screens and
+every package in `dist/` pick them up.
+
 ## Supported computers
 
 macOS on Intel and Apple silicon, Windows (x64 and Arm) and Linux (x64 and Arm), with Python 3.11 to 3.14.
