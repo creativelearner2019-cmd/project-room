@@ -41,7 +41,7 @@ Actions and communications
 ⇥
 ◎
 New project
-Provide source context for OSM cartridge creation
+Add source context for SCD development
 ›
 Priority actions (3)
 Projects

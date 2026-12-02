@@ -4,7 +4,7 @@ description: Reads telecom project sources (PDF, Word, Excel, CSV, PowerPoint, d
 license: Apache-2.0
 compatibility: Uses the scd-studio MCP server tools register_source, extract_sections, add_source_sections and propose_items (optionally the scd-docparse server's parse_document). Images and scanned PDFs use the host's vision.
 metadata:
-  plugin: telecom-design-studio
+  plugin: scd-developer-assistant
   version: "0.1.0"
 ---
 

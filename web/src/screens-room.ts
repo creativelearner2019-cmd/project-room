@@ -6,7 +6,7 @@ import { CLOSED, MODEL_TYPES, REQ_TYPES, Rules } from "./rules";
 import type { Finding, Room, Source } from "./rules";
 import { askBox, btn, fmt, header, headline, nextStepBanner, openQuestions, pill, plural, roomPill, sec, time } from "./ui";
 import type { Ctx } from "./ui";
-import { createUntitled, uploadDrawer } from "./screens-intake";
+import { createProject, uploadDrawer } from "./screens-intake";
 import { agentBusy, artifactFiles, deleteProject, docMenu, downloadBlob, emailEditor, progressPanel, zip } from "./screens-extra";
 import { interpretationCard } from "./screens-review";
 import { diffTable, ontologyPanel } from "./screens-model2";
@@ -51,13 +51,13 @@ export function screenHome(c: Ctx): El {
     h("div", { class: "meta" }, `${pf.length} projects`), askBox(c), c.inlineCard ?? null,
     h("div", { class: "card plist" }, h("div", { class: "sec-label" }, "Projects"), h("h3", { style: "font:400 19px var(--serif);margin:0 0 14px" }, `${pf.length} projects with saved review and execution status.`),
       h("div", { class: "by meta", style: "margin-bottom:10px" }, `Showing the ${rows.length} most recently updated projects.`), table),
-    h("div", { class: "btns", style: "margin-top:24px" }, btn("New project", () => createUntitled(c))));
+    h("div", { class: "btns", style: "margin-top:24px" }, btn("New project", () => createProject(c))));
   return h("div", {},
-    h("h1", {}, "Developer Assist"), h("div", { class: "meta" }, `Welcome, ${r.user.name}`), askBox(c), c.inlineCard ?? null,
+    h("h1", {}, "SCD Developer Assistant"), h("div", { class: "meta" }, `Welcome, ${r.user.name}`), askBox(c), c.inlineCard ?? null,
     headline(`${waiting} projects are waiting on answers, interpretation confirmation, or plan approval.`, subline),
     h("div", { class: "grid2" },
       sec("Projects", `${pf.length} projects with saved review and execution status.`, "Showing the 5 most recently updated projects.", table,
-        h("div", { class: "btns" }, btn("View all projects", () => c.go("home", "all")), btn("New project", () => createUntitled(c)))),
+        h("div", { class: "btns" }, btn("View all projects", () => c.go("home", "all")), btn("New project", () => createProject(c)))),
       sec("Project status", chartTitle, `${needs} of ${waitAll} waiting projects are awaiting specialist answers. Source questions are awaiting answers for the cartridge scope.`,
         h("div", { style: "display:flex;justify-content:center;margin-top:14px" }, pie),
         h("div", { class: "legend", style: "justify-content:center" }, parts.map(p => h("span", {}, h("i", { style: `background:${p.col}` }), p.l))))));
@@ -101,7 +101,7 @@ export function screenRoom(c: Ctx): El {
     h("div", { class: "btns" }, btn("View audit log", () => auditDrawer(c), "quiet")));
   const findings = sec("Validation findings", `${plural(r.findings.length, "finding")} across ${plural(new Set(r.findings.flatMap(f => (f.ev || []).map(e => e.split("#")[0]))).size || r.sources.length, "source document")}`,
     "Source review agent · Architecture and service requirements are compared for sequencing, activation prerequisites, and ownership exceptions.",
-    h("div", { class: "flist" }, r.findings.map(f => { const open = !CLOSED.includes(f.status); const doc = srcName((f.ev || [])[0]?.split("#")[0]);
+    h("div", { class: "flist scroll", role: "region", "aria-label": "Validation findings list", tabindex: 0 }, r.findings.map(f => { const open = !CLOSED.includes(f.status); const doc = srcName((f.ev || [])[0]?.split("#")[0]);
       return h("div", { class: "fitem" },
         h("div", { style: "flex:1;min-width:0" }, h("b", {}, f.title + (doc ? ` · ${doc}` : "")), h("p", {}, f.explanation),
           f.answer ? h("p", {}, "Answer: " + f.answer) : f.rationale ? h("p", {}, "Rationale: " + f.rationale) : null,

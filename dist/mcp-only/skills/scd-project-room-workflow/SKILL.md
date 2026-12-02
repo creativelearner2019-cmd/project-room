@@ -4,7 +4,7 @@ description: Runs a telecom design project room end to end with the scd-studio M
 license: Apache-2.0
 compatibility: Requires the scd-studio MCP server from this plugin (Python 3.11+ and uv). MCP Apps support in the host is optional; without it, use the static dashboard.
 metadata:
-  plugin: telecom-design-studio
+  plugin: scd-developer-assistant
   version: "0.1.0"
 ---
 

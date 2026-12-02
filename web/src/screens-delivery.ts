@@ -52,7 +52,7 @@ export function screenPlan(c: Ctx): El {
   const goal = r.plan.goal || "Prepare the OSM cartridge engineering handoff.";
   const title = allDone ? `Resolution plan v${r.plan.version} completed` : running ? `Executing approved plan v${r.plan.version}.` : approved ? `Plan v${r.plan.version} is approved and ready to run.`
     : why.length ? `The cartridge preparation plan v${r.plan.version} is waiting on ${plural(why.length, "condition")}.` : "The OSM cartridge preparation plan is ready for execution.";
-  const bar = h("div", { class: "ptop" }, h("h1", {}, r.room.name), h("div", { class: "ptools" }, h("span", { class: "meta" }, "Developer Assist"),
+  const bar = h("div", { class: "ptop" }, h("h1", {}, r.room.name), h("div", { class: "ptools" }, h("span", { class: "meta" }, "SCD Developer Assistant"),
     h("button", { class: "iconb boxed", "aria-label": "Project room", title: "Project room", onclick: () => c.go("room") }, "ⓘ"),
     h("button", { class: "iconb boxed", "aria-label": "Adjust plan details", title: "Adjust plan details", onclick: () => planChangeDrawer(c) }, "⋯"),
     h("button", { class: "iconb boxed", "aria-label": "Report", title: "Report", onclick: () => c.go("handoff") }, "🗀")));

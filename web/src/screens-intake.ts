@@ -12,37 +12,52 @@ import { agentBusy, connectivityExampleFile } from "./screens-extra";
 
 export const SCOPES = ["OSM COM", "OSM SOM", "UIM", "Network Inventory", "ASAP"];
 
-// New project (wireframe p1 → p2, p22): one click creates "Untitled project" in Capturing documents, owned by you,
-// and opens its project room; the name and details are set later with Edit Project.
-export async function createUntitled(c: Ctx) {
-  const taken = new Set(c.room.portfolio.map(p => p.name.toLowerCase()));
-  let name = "Untitled project"; for (let i = 2; taken.has(name.toLowerCase()); i++) name = `Untitled project ${i}`;
-  const res = await c.callRaw("create_room", { name, purpose: "Prepare the OSM cartridge engineering handoff.", scope: ["OSM COM"] }).catch((e: any) => ({ ok: false, message: String(e?.message || e) } as any));
-  if (!res.ok) return c.toast(res.message, true);
-  c.setRoom(res.room, "room"); c.toast(`Created ${name}. Add documents, or rename it with Edit project.`);
-}
-
-/** The older form (name, purpose, scope, folder) — kept for tests and for a folder outside the rooms folder. */
-export function newProjectDrawer(c: Ctx) {
-  const name = createRef<HTMLInputElement>(), purpose = createRef<HTMLTextAreaElement>(), folder = createRef<HTMLInputElement>(), err = createRef<HTMLDivElement>();
+// New project (wireframe "Create your project"): an inline card with Basic Info, Related Context and Additional settings.
+// Save creates the room, records the details, opens its project room and starts Capture documents.
+export function createProject(c: Ctx) {
+  const R = { name: createRef<HTMLInputElement>(), owner: createRef<HTMLInputElement>(), desc: createRef<HTMLTextAreaElement>(), life: createRef<HTMLSelectElement>(),
+    parts: createRef<HTMLInputElement>(), jira: createRef<HTMLInputElement>(), rel: createRef<HTMLInputElement>(), base: createRef<HTMLInputElement>(),
+    folder: createRef<HTMLInputElement>(), err: createRef<HTMLDivElement>() };
   const boxes = SCOPES.map(sc => ({ sc, ref: createRef<HTMLInputElement>() }));
-  const create = async () => {
+  const v = (k: "name" | "owner" | "desc" | "life" | "parts" | "jira" | "rel" | "base" | "folder") => ((R[k].current as any)?.value ?? "").trim() as string;
+  const split = (x: string) => x.split(",").map(y => y.trim()).filter(Boolean);
+  const fail = (m: string) => { R.err.current!.textContent = m; };
+  const save = async () => {
+    fail("");
+    if (!v("name")) return fail("Give the project a name.");
     const scope = boxes.filter(b => b.ref.current!.checked).map(b => b.sc);
-    err.current!.textContent = "";
-    const f = folder.current?.value.trim() || "";
-    const res = await c.callRaw("create_room", { name: name.current!.value, purpose: purpose.current!.value, scope, ...(f ? { folder: f } : {}) }).catch(e => ({ ok: false, message: String(e?.message || e) } as any));
-    if (!res.ok) { err.current!.textContent = res.message; return; }
-    c.setRoom(res.room, "room"); c.toast(res.message); uploadDrawer(c);
+    if (!scope.length) return fail("Choose at least one product in scope under Additional settings.");
+    const badJira = split(v("jira")).filter(j => !/^[A-Z][A-Z0-9]+-\d+$/.test(j));
+    if (badJira.length) return fail(`Not a Jira key: ${badJira.join(", ")} (expected e.g. SCD-104).`);
+    const res: any = await c.callRaw("create_room", { name: v("name"), purpose: v("desc") || "Prepare the OSM cartridge engineering handoff.", scope, ...(v("folder") ? { folder: v("folder") } : {}) })
+      .catch((e: any) => ({ ok: false, message: String(e?.message || e) }));
+    if (!res.ok) return fail(res.message);
+    let room = res.room;
+    const details: Record<string, any> = { owner: v("owner"), description: v("desc"), lifecycle: v("life"), release: v("rel"), workspace_baseline: v("base") };
+    for (const k of Object.keys(details)) if (!details[k]) delete details[k];
+    if (v("parts")) details.participants = split(v("parts"));
+    if (v("jira")) details.jira_refs = split(v("jira"));
+    if (Object.keys(details).length) { const up: any = await c.callRaw("update_room", details).catch(() => null); if (up?.room) room = up.room; if (up && !up.ok) c.toast(up.message, true); }
+    c.close(); c.setRoom(room, "room"); c.toast(`Created ${room.room.name}. Add documents to start.`); uploadDrawer(c);
   };
-  c.drawer("New project", h("div", {},
-    h("p", { class: "meta" }, "Provide source context for OSM cartridge creation. You can add documents straight after."),
-    h("label", { class: "field" }, h("span", {}, "Project name"), h("input", { ref: name, placeholder: "e.g. Northstar Systems", "aria-label": "Project name" })),
-    h("label", { class: "field" }, h("span", {}, "Purpose"), h("textarea", { ref: purpose, rows: 3, placeholder: "What the cartridge must deliver", "aria-label": "Purpose" })),
-    h("div", { class: "field" }, h("span", {}, "In scope"), h("div", { class: "chips" }, boxes.map(b => h("label", { class: "chip" }, h("input", { ref: b.ref, type: "checkbox", value: b.sc, defaultChecked: b.sc === "OSM COM" }), " ", b.sc)))),
-    c.be.mode === "host" ? h("label", { class: "field" }, h("span", {}, "Store in folder"), h("input", { ref: folder, placeholder: "Optional: a folder such as a git repository", "aria-label": "Folder" })) : null,
-    h("p", { class: "note" }, "You become the project's reviewer and approver. Add a release authority before the first release."), h("div", { ref: err, class: "why" })),
-    h("div", { class: "btns" }, btn("Create project", create, "solid"), btn("Cancel", () => c.close(), "quiet")));
-  name.current?.focus();
+  const f = (label: string, el: any) => h("label", { class: "field" }, h("span", {}, label), el);
+  c.inline("Create your project", "Add the project details. Save to open its workspace and start capturing documents.", h("div", { class: "createp" },
+    h("h3", { class: "ulh" }, "Basic Info"),
+    h("div", { class: "grid2 tight" }, f("Project name", h("input", { ref: R.name, "aria-label": "Project name" })),
+      f("Project owner", h("input", { ref: R.owner, defaultValue: c.room.user.name, "aria-label": "Project owner" }))),
+    f("Project description", h("textarea", { ref: R.desc, rows: 3, "aria-label": "Project description" })),
+    h("div", { class: "grid2 tight" }, f("Lifecycle state", h("select", { ref: R.life, "aria-label": "Lifecycle state" }, ["Draft", "Active", "On hold", "Closed"].map(x => h("option", { value: x }, x)))),
+      f("Participants", h("input", { ref: R.parts, placeholder: "Names separated by commas", "aria-label": "Participants" }))),
+    h("h3", { class: "ulh" }, "Related Context"),
+    h("div", { class: "grid2 tight" }, f("Jira references", h("input", { ref: R.jira, placeholder: "e.g. SCD-104, SCD-108", "aria-label": "Jira references" })),
+      f("Release", h("input", { ref: R.rel, "aria-label": "Release" })), f("Workspace baseline", h("input", { ref: R.base, "aria-label": "Workspace baseline" }))),
+    h("details", { class: "addl" }, h("summary", {}, "Additional settings"),
+      h("div", { class: "field" }, h("span", {}, "Products in scope"), h("div", { class: "chips" }, boxes.map(b => h("label", { class: "chip" }, h("input", { ref: b.ref, type: "checkbox", value: b.sc, defaultChecked: b.sc === "OSM COM" }), " ", b.sc)))),
+      c.be.mode === "host" ? f("Store in folder", h("input", { ref: R.folder, placeholder: "Optional: a folder such as a git repository", "aria-label": "Folder" })) : null),
+    h("p", { class: "note" }, "Owner and participant names describe this project. Access is managed through Project roles."),
+    h("div", { ref: R.err, class: "why", role: "alert" })),
+    h("div", { class: "btns", style: "justify-content:flex-end;width:100%" }, btn("Cancel", () => c.close()), btn("Save project", save, "solid")));
+  setTimeout(() => R.name.current?.focus(), 0);
 }
 
 export interface UploadPick { file: File; problem: string | null; state: "ready" | "uploading" | "done" | "refused"; note?: string }

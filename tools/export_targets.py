@@ -82,11 +82,11 @@ this folder is also a local marketplace (`.agents/plugins/marketplace.json`).
 1. Install the prerequisites: [uv](https://github.com/astral-sh/uv) on the PATH (it starts the MCP servers and, on first
    start, installs their Python dependencies into its cache; after that they run offline), and the Codex CLI
    (`npm i -g @openai/codex`) or the Codex app.
-2. Copy or unzip this folder somewhere permanent, for example `~/plugins/telecom-design-studio/`
+2. Copy or unzip this folder somewhere permanent, for example `~/plugins/scd-developer-assistant/`
    (`{name}-{version}.zip` holds the plugin folder; keep `.agents/` next to it).
 3. Register the folder as a marketplace:
 
-       codex plugin marketplace add ~/plugins/telecom-design-studio
+       codex plugin marketplace add ~/plugins/scd-developer-assistant
 
 4. Install and enable the plugin:
 
@@ -115,7 +115,7 @@ def agent_plugin(m: dict) -> None:
     zipdir(out, DIST / "agent-plugin" / f"{m['name']}-{m['version']}.zip", m["name"])
     # a local marketplace around the plugin, for clients that install from marketplaces (Codex: codex plugin marketplace add)
     mk = DIST / "agent-plugin" / ".agents" / "plugins"; mk.mkdir(parents=True, exist_ok=True)
-    (mk / "marketplace.json").write_text(json.dumps({"name": f"{m['name']}-marketplace", "interface": {"displayName": "Telecom Design Studio"},
+    (mk / "marketplace.json").write_text(json.dumps({"name": f"{m['name']}-marketplace", "interface": {"displayName": "SCD Developer Assistant"},
         "plugins": [{"name": m["name"], "source": {"source": "local", "path": f"./{m['name']}"}, "description": m["description"],
                      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}, indent=2) + "\n")
     (DIST / "agent-plugin" / "INSTALL-codex.md").write_text(CODEX_INSTALL.format(name=m["name"], version=m["version"]))
@@ -134,7 +134,7 @@ def claude(m: dict) -> None:
     (p / ".claude-plugin" / "plugin.json").write_text(json.dumps(keep, indent=2))
     sub = lambda v: v.replace("${PLUGIN_ROOT}", "${CLAUDE_PLUGIN_ROOT}").replace("${PLUGIN_DATA}", "${CLAUDE_PLUGIN_DATA}")  # noqa: E731
     # SCD_LAUNCHER marks the Claude plugin's scd-studio, which steps aside inside Claude Desktop when the
-    # Telecom Design Studio extension is installed (scd_studio/coexist.py), so the app has one copy of the tools
+    # SCD Developer Assistant extension is installed (scd_studio/coexist.py), so the app has one copy of the tools
     claude_env = {"scd-studio": {"SCD_LAUNCHER": "claude-plugin"}}
     (p / ".mcp.json").write_text(json.dumps({"mcpServers": {n: {"command": s["command"], "args": [sub(a) for a in s.get("args", [])],
         **({"env": {**{k: sub(v) for k, v in s.get("env", {}).items()}, **claude_env.get(n, {})}} if s.get("env") or n in claude_env else {})}
@@ -149,7 +149,7 @@ def claude(m: dict) -> None:
         "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/guard.py\""}]}]}}, indent=2))
     (mk / ".claude-plugin").mkdir(parents=True)
     (mk / ".claude-plugin" / "marketplace.json").write_text(json.dumps({
-        "name": f"{m['name']}-marketplace", "description": "Telecom design workspace plugins", "owner": {"name": "Telecom Design Studio maintainers"},
+        "name": f"{m['name']}-marketplace", "description": "Telecom design workspace plugins", "owner": {"name": "SCD Developer Assistant maintainers"},
         "plugins": [{"name": m["name"], "source": f"./plugins/{m['name']}", "description": m["description"][:160]}]}, indent=2))
     zipdir(p, DIST / "claude" / f"{m['name']}-{m['version']}-claude-upload.zip")
 
@@ -162,9 +162,9 @@ def claude_desktop(m: dict) -> None:
     shutil.copy(SRC / "assets" / "icon.png", b / "icon.png")
     (b / "main.py").write_text("from scd_studio.server import main\n\nmain()\n")
     (b / "manifest.json").write_text(json.dumps({
-        "manifest_version": "0.4", "name": m["name"], "display_name": "Telecom Design Studio", "version": m["version"],
+        "manifest_version": "0.4", "name": m["name"], "display_name": "SCD Developer Assistant", "version": m["version"],
         "description": "Governed telecom design project rooms with review, planning and spec.json handoff screens.",
-        "author": m.get("author", {"name": "Telecom Design Studio maintainers"}), "icon": "icon.png", "license": m.get("license", ""), "keywords": m.get("keywords", []),
+        "author": m.get("author", {"name": "SCD Developer Assistant maintainers"}), "icon": "icon.png", "license": m.get("license", ""), "keywords": m.get("keywords", []),
         "server": {"type": "uv", "entry_point": "main.py", "mcp_config": {
             "command": "uv", "args": ["run", "--directory", "${__dirname}", "main.py"], "env": {"SCD_ROOMS_DIR": "${user_config.rooms_dir}", "SCD_USER_NAME": "${user_config.user_name}"}}},
         "user_config": {"rooms_dir": {"type": "directory", "title": "Project rooms folder",

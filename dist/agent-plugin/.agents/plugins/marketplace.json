@@ -1,14 +1,14 @@
 {
-  "name": "telecom-design-studio-marketplace",
+  "name": "scd-developer-assistant-marketplace",
   "interface": {
-    "displayName": "Telecom Design Studio"
+    "displayName": "SCD Developer Assistant"
   },
   "plugins": [
     {
-      "name": "telecom-design-studio",
+      "name": "scd-developer-assistant",
       "source": {
         "source": "local",
-        "path": "./telecom-design-studio"
+        "path": "./scd-developer-assistant"
       },
       "description": "Governed, human-in-the-loop telecom design workspace: analyse project evidence, review gaps and interpretations, plan delivery as an approved task graph, and hand off a validated spec.json for Oracle SCD Design Studio cartridge generation. Uses the host's AI; embeds no model.",
       "policy": {

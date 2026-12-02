@@ -1,4 +1,4 @@
-# telecom-design-studio — instructions for AI agents
+# scd-developer-assistant — instructions for AI agents
 
 This project uses the scd-studio MCP server (see mcp-servers.json; scd-docparse and scd-workspace are optional read-only companions) and the skills in `skills/`.
 Read the skill whose description matches the task before acting.

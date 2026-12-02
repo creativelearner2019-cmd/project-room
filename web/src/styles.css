@@ -1,4 +1,4 @@
-/* Telecom Design Studio — design tokens taken from the Developer Assist wireframes */
+/* SCD Developer Assistant — design tokens taken from the Developer Assist wireframes */
 :root {
   --bg-top: #234569; --bg-bottom: #12243b; --rail: #0e1d31;
   --panel: #13283f; --panel-2: #172f4a; --panel-border: rgba(255,255,255,.09);
@@ -372,6 +372,14 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:
 .inline-card > header b { display: block; font-size: 13px; margin-top: 8px; }
 .inline-card > header .x { border: 0; background: none; color: var(--text-2); font-size: 18px; cursor: pointer; }
 .inline-card .body { padding: 6px 18px 12px; }
+.inline-card.lead > header { padding: 26px 26px 6px; } .inline-card.lead > header b { font-size: 21px; margin-top: 0; }
+.inline-card.lead .lead-sub { margin: 8px 0 0; font-size: 11.5px; } .inline-card.lead .body { padding: 10px 26px 12px; } .inline-card.lead > footer { padding: 0 26px 24px; }
+.createp .ulh { font-size: 15px; font-weight: 600; margin: 22px 0 16px; padding-bottom: 8px; position: relative; }
+.createp .ulh::after { content: ""; position: absolute; left: 0; bottom: 0; width: 30px; border-bottom: 2px solid var(--teal); }
+.createp .field > span { font-size: 11px; font-weight: 600; }
+.createp .addl { border-top: 1px solid var(--line-soft); margin-top: 22px; padding-top: 16px; }
+.createp .addl summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.createp .note { border-bottom: 1px solid var(--line-soft); padding-bottom: 18px; margin: 18px 0 0; }
 .inline-card > footer { padding: 0 18px 16px; }
 .inline-card .dropzone { background: rgba(5,12,22,.35); border-style: solid; border-color: var(--line-soft); }
 .iconb { border: 0; background: none; color: var(--text-2); cursor: pointer; font-size: 13px; padding: 2px 6px; border-radius: 4px; }
@@ -380,6 +388,9 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:
 /* validation findings, compact (wireframe p6) */
 .flist .fitem { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
 .flist .fitem:last-child { border-bottom: 0; }
+/* the findings list scrolls inside the section, so a long list does not push the rest of the room down */
+.flist.scroll { max-height: 420px; overflow-y: auto; padding-right: 8px; overscroll-behavior: contain; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.flist.scroll:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .flist .fitem b { font-size: 12px; } .flist .fitem p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-2); }
 .flist .links { display: flex; gap: 14px; margin-top: 4px; }
 .flist .fitem > .pill { margin-top: 18px; }
@@ -396,8 +407,21 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:
 .pslim .bar { width: 180px; margin: 0; } .pslim .pct { font-size: 11.5px; color: var(--text-2); } .pslim .lbl { font-weight: 500; }
 .pslim .meta { margin-left: 4px; }
 .pslim .linkish { font-weight: 600; color: var(--text); }
-.progress.inline-card .psteps li { border-top: 0; color: var(--text); font-weight: 600; }
-.progress.inline-card .psteps li.pending { color: var(--text-2); font-weight: 400; }
+/* the open card follows wireframe p5: agent line, title, summary, "Working for", a step tree with sub-lines, queued count, Resume */
+.progress.inline-card .ptitle { display: block; font-size: 14px; margin-top: 10px; }
+.progress.inline-card .pline { margin: 6px 0 0; font-size: 12px; color: var(--text-2); }
+.progress.inline-card .working { margin: 18px 0 8px; font-size: 12.5px; color: var(--text); }
+.progress.inline-card .working .since { margin: 0; font-size: 12.5px; color: var(--text); }
+.psteps.tree li { border-top: 0; align-items: flex-start; padding: 4px 0 6px; position: relative; color: var(--text); }
+.psteps.tree li .tick { border: 0; background: none; width: 16px; height: 18px; font-size: 13px; color: var(--green); }
+.psteps.tree li.done .tick { background: none; color: var(--green); }
+.psteps.tree li.active .tick { box-shadow: none; }
+.psteps.tree li.failed .tick { background: none; color: var(--red); font-weight: 700; }
+.psteps.tree li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 24px; bottom: -2px; border-left: 1px solid var(--line); }
+.psteps.tree .pst b { display: block; font-size: 12.5px; font-weight: 600; }
+.psteps.tree .pst .sub { display: block; font-size: 11.5px; color: var(--text-2); margin-top: 3px; padding-left: 8px; }
+.psteps.tree .pst .sub::before { content: "•"; margin-right: 6px; }
+.progress.inline-card .queued { margin: 10px 0 12px; font-size: 11.5px; color: var(--text-2); }
 /* plan execution view (wireframe p16–p18) */
 .ptop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .ptop h1 { font-size: 18px; } .ptools { display: flex; align-items: center; gap: 6px; }

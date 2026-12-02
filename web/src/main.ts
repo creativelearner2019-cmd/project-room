@@ -157,8 +157,10 @@ export const App = {
   // edit project. Not modal: the page stays usable around them.
   inlineView(o: Overlay): El {
     const close = () => this.closeOverlay();
-    return h("section", { class: "inline-card", "aria-label": o.title },
-      h("header", {}, h("div", { style: "flex:1;min-width:0" }, o.sub ? h("div", { class: "meta" }, o.sub) : null, h("b", {}, o.title)),
+    // a sub-line with "·" names the agent (above the title); any other sub-line describes the card (below a larger title)
+    const lead = !!o.sub && !o.sub.includes("·");
+    return h("section", { class: `inline-card${lead ? " lead" : ""}`, "aria-label": o.title },
+      h("header", {}, h("div", { style: "flex:1;min-width:0" }, o.sub && !lead ? h("div", { class: "meta" }, o.sub) : null, h("b", {}, o.title), lead ? h("p", { class: "meta lead-sub" }, o.sub) : null),
         h("button", { class: "x", onclick: close, "aria-label": `Close ${o.title}` }, "×")),
       h("div", { class: "body" }, o.body), o.footer ? h("footer", {}, o.footer) : null);
   },

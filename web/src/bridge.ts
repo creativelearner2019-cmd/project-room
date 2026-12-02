@@ -19,7 +19,7 @@ export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: 
 // rule), sends ui/message, and reports size changes to the host itself (autoResize).
 export class HostBackend implements Backend {
   mode: "host" = "host"; theme?: string; initialView?: any;
-  private app = new App({ name: "scd-studio-ui", version: "0.2.2" }, {}, { autoResize: true });
+  private app = new App({ name: "scd-studio-ui", version: "0.3.0" }, {}, { autoResize: true });
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
   constructor() {
     this.first = new Promise(res => (this.resolveFirst = res));
@@ -57,16 +57,22 @@ export class DemoBackend implements Backend {
   async load() { return this.copy(); }
   private push() { this.r.room.status = Rules.roomStatus(this.r); this.syncPortfolio(); this.onChange?.(this.copy()); }
   // Demo stand-in for the assistant: walks a list of steps on a timer, reporting progress like report_progress does.
-  private simulate(kind: Progress["kind"], label: string, steps: string[], each: () => void, end: () => void, ms = 900) {
+  // A step is a label, or a label with the sub-lines shown while it runs and once it is done; `summary` writes the card's line.
+  private simulate(kind: Progress["kind"], label: string, steps: (string | { label: string; doing?: string; did?: string })[], each: () => void, end: () => void, ms = 900,
+    summary?: (done: number, total: number) => string) {
     clearInterval(this.timer); let i = 0;
-    this.r.progress = { kind, label, done: 0, total: steps.length, status: "running", steps: steps.map((l, j) => ({ label: l, state: j ? "pending" : "active" })), started: this.now(), updated: this.now() };
+    const S = steps.map(x => typeof x === "string" ? { label: x } : x);
+    const sub = (j: number, st: string) => (st === "active" ? S[j].doing : st === "done" ? S[j].did : undefined);
+    const mark = (p: Progress) => { p.steps.forEach((x, j) => { const d = sub(j, x.state); if (d) x.detail = d; else delete x.detail; }); if (summary) p.detail = summary(p.done, p.total); };
+    this.r.progress = { kind, label, done: 0, total: S.length, status: "running", steps: S.map((x, j) => ({ label: x.label, state: j ? "pending" : "active" })), started: this.now(), updated: this.now() };
+    mark(this.r.progress);
     this.push();
     this.timer = setInterval(() => {
       const p = this.r.progress!; if (p.status !== "running") { clearInterval(this.timer); return; }
       each(); if (p.status !== "running") { clearInterval(this.timer); this.push(); return; }  // the step stopped the activity
       p.steps[i].state = "done"; i++; p.done = i; p.updated = this.now();
-      if (i < steps.length) p.steps[i].state = "active"; else { p.status = "done"; clearInterval(this.timer); end(); }
-      this.push();
+      if (i < S.length) p.steps[i].state = "active"; else { p.status = "done"; clearInterval(this.timer); end(); }
+      mark(p); this.push();
     }, ms);
   }
   async ask(_text: string) { /* no host AI in demo mode */ }
@@ -131,7 +137,8 @@ export class DemoBackend implements Backend {
         if (prev) this.invalidate(`Source ${name}`);
         const res = { ...this.done(`Registered ${name} as ${sid}.`), sourceId: sid } as Result;
         setTimeout(() => { const pend = this.r.sources.filter(x => x.status === "registered"); if (!pend.length || this.r.progress?.status === "running") return;
-          this.simulate("validating", "Validating documents", pend.flatMap(x => [`Check the file type of ${x.title}`, `Record the checksum of ${x.title}`, `Queue ${x.title} for extraction`]), () => {}, () => this.log("Demo mode: extraction needs an AI host; documents stay registered."), 1100); }, 50);
+          this.simulate("validating", "Validating documents", pend.map(x => ({ label: x.title, doing: "Checking required fields, formats, and discrepancies", did: "Reviewed" })), () => {}, () => this.log("Demo mode: extraction needs an AI host; documents stay registered."), 1100,
+          (d, n) => `${d} of ${n} document${n === 1 ? "" : "s"} reviewed. Checking fields, formats, and discrepancies.`); }, 50);
         return res;
       }
       case "set_actor": {

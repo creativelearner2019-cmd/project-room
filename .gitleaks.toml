@@ -1,5 +1,5 @@
 # Secret-scanning rules: used by gitleaks in CI and by tools/governance/secret_scan.py offline.
-title = "telecom-design-studio"
+title = "scd-developer-assistant"
 
 [extend]
 useDefault = true

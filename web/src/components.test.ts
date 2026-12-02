@@ -71,7 +71,18 @@ describe("next actions: automatic where possible, a button where a person or the
     expect(nextStepBanner(c)).toBeNull();
     cleanup(); render(progressPanel(c)!);
     expect(screen.getByText("Processing S9")).toBeTruthy();
-    expect(document.querySelector(".spin.on")).toBeTruthy();
+    expect(screen.getByText(/^Working for/)).toBeTruthy();
+  });
+  it("the activity card follows the wireframe: summary line, step tree with sub-lines, queued count, Resume", () => {
+    const { c } = ctx(withDocs());
+    (c.room as any).progress = { kind: "validating", label: "Validating documents", done: 1, total: 3, status: "running", detail: "1 of 3 documents reviewed. Checking fields, formats, and discrepancies.",
+      steps: [{ label: "a.md", state: "done", detail: "Reviewed" }, { label: "b.md", state: "active" }, { label: "c.md", state: "pending" }], started: localNow(), updated: localNow() };
+    render(progressPanel(c)!);
+    expect(screen.getByText("Source review agent · Document checks")).toBeTruthy();
+    expect(screen.getByText("1 of 3 documents reviewed. Checking fields, formats, and discrepancies.")).toBeTruthy();
+    expect(screen.getByText("Reviewed")).toBeTruthy(); expect(screen.getByText("In progress")).toBeTruthy();
+    expect(screen.queryByText("c.md")).toBeNull(); expect(screen.getByText("1 step queued")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Resume activity" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("in the static dashboard the assistant's buttons are disabled and say why", () => {
     const { c } = ctx(withDocs()); render(nextStepBanner(c)!);

@@ -1,4 +1,4 @@
-# Telecom Design Studio
+# SCD Developer Assistant
 
 A governed, human-in-the-loop workspace for telecom design initiatives. It registers project
 sources (PDF, Word, Excel, PowerPoint, draw.io, Visio, images and specs), extracts requirements

@@ -5,7 +5,7 @@ extension (.mcpb). Inside Claude Desktop both would run, with the same tools and
 the plugin's copy steps aside, serving no tools, when all of these hold:
 
 - it was started as the Claude plugin's server (SCD_LAUNCHER=claude-plugin, set in the plugin's .mcp.json);
-- the Telecom Design Studio extension is installed and enabled in Claude Desktop;
+- the SCD Developer Assistant extension is installed and enabled in Claude Desktop;
 - the process was started by Claude Desktop (an ancestor process is the Claude desktop app), not by
   Claude Code in a terminal, which does not run Desktop extensions.
 
@@ -20,7 +20,7 @@ import pathlib
 import subprocess
 import sys
 
-EXTENSION_NAME = "telecom-design-studio"
+EXTENSION_NAME = "scd-developer-assistant"
 
 
 def extension_dirs() -> list[pathlib.Path]:
@@ -40,7 +40,7 @@ def extension_dirs() -> list[pathlib.Path]:
 
 
 def extension_installed(bases: list[pathlib.Path] | None = None) -> bool:
-    """True when an enabled extension named telecom-design-studio is unpacked in Claude Desktop."""
+    """True when an enabled extension named scd-developer-assistant is unpacked in Claude Desktop."""
     for base in extension_dirs() if bases is None else bases:
         for manifest in (base / "Claude Extensions").glob("*/manifest.json"):
             try:
@@ -143,7 +143,7 @@ def should_step_aside() -> tuple[bool, str]:
     if mode in ("off", "0", "false"):
         return True, "SCD_PLUGIN_SERVER=off"
     if not extension_installed():
-        return False, "the Telecom Design Studio extension is not installed in Claude Desktop"
+        return False, "the SCD Developer Assistant extension is not installed in Claude Desktop"
     if not started_by_claude_desktop():
         return False, "not started by Claude Desktop (for example Claude Code in a terminal)"
-    return True, "the Telecom Design Studio extension is installed in Claude Desktop and serves this session"
+    return True, "the SCD Developer Assistant extension is installed in Claude Desktop and serves this session"

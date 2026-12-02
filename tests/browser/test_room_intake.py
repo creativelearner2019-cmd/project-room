@@ -1,4 +1,4 @@
-"""Project room, New project (Untitled project) and Add documents with the connectivity example (demo mode)."""
+"""Project room, New project (Create your project) and Add documents with the connectivity example (demo mode)."""
 import re
 import sys
 import pathlib
@@ -10,7 +10,7 @@ from harness import card, browser_page, drawer, expect, run, tab, toast  # noqa:
 def walk():
     with browser_page() as page:
         # portfolio home
-        expect(page.get_by_role("heading", name="Developer Assist")).to_be_visible()
+        expect(page.get_by_role("heading", name="SCD Developer Assistant")).to_be_visible()
         expect(page.get_by_text("Welcome, Maya Devlin")).to_be_visible()
         expect(page.get_by_role("img", name="Projects by status")).to_be_visible()
         page.get_by_role("button", name="View all projects").click()
@@ -44,15 +44,27 @@ def walk():
         expect(d).to_be_visible()
         d.get_by_role("button", name="Close").click()
 
-        # New project from the portfolio home: creates "Untitled project" at once and opens its room
+        # New project from the portfolio home: the "Create your project" card
         page.get_by_title("Projects", exact=True).click()
         page.get_by_role("button", name="New project").first.click()
-        toast(page, "Created Untitled project 2. Add documents, or rename it with Edit project.")  # the sample holds "Untitled project"
-        expect(page.get_by_role("heading", name="Untitled project 2", exact=True)).to_be_visible()
-        expect(page.get_by_role("region", name="Capture documents")).to_have_count(0)
+        d = card(page, "Create your project")
+        expect(d.get_by_label("Project owner")).to_have_value("Maya Devlin")
+        d.get_by_role("button", name="Save project").click()
+        expect(d.get_by_text("Give the project a name.")).to_be_visible()
+        d.get_by_label("Project name").fill("Harbor Fibre Wholesale")
+        d.get_by_label("Project description").fill("Wholesale fibre access cartridge")
+        d.get_by_label("Lifecycle state").select_option("Active")
+        d.get_by_label("Jira references").fill("bad key")
+        d.get_by_role("button", name="Save project").click()
+        expect(d.get_by_text("Not a Jira key: bad key (expected e.g. SCD-104).")).to_be_visible()
+        d.get_by_label("Jira references").fill("SCD-104, SCD-108")
+        d.get_by_label("Release").fill("26.1")
+        d.get_by_text("Additional settings").click()
+        d.get_by_text("UIM", exact=True).click()
+        d.get_by_role("button", name="Save project").click()
+        toast(page, "Created Harbor Fibre Wholesale. Add documents to start.")
 
-        # Add documents opens Capture documents in the page; use the connectivity example
-        page.get_by_role("button", name="Add documents").first.click()
+        # Capture documents opens straight after, in the page; use the connectivity example
         d = card(page, "Capture documents")
         expect(d.get_by_role("button", name="Upload")).to_be_disabled()
         d.get_by_role("button", name=re.compile("Use connectivity example")).click()
@@ -65,13 +77,18 @@ def walk():
         d.get_by_role("button", name="Close", exact=True).last.click()
 
         # the room shows the new document and the simulated validation activity
-        expect(page.get_by_role("heading", name="Untitled project 2", exact=True)).to_be_visible()
+        expect(page.get_by_role("heading", name="Harbor Fibre Wholesale", exact=True)).to_be_visible()
         row = page.locator("tr", has_text="business-connectivity-example.md")
         expect(row.locator("a")).to_have_attribute("title", re.compile("Confidential"))
         expect(row).to_contain_text("Awaiting extraction")
-        expect(page.locator(".progress").filter(has_text="Validating documents")).to_be_visible()
+        card_ = page.locator(".progress").filter(has_text="Validating documents")
+        expect(card_).to_be_visible()
+        expect(card_).to_contain_text("Source review agent · Document checks")
+        expect(card_).to_contain_text("0 of 1 document reviewed. Checking fields, formats, and discrepancies.")
+        expect(card_).to_contain_text("Checking required fields, formats, and discrepancies")
         expect(page.get_by_role("button", name="Add documents")).to_be_disabled()
-        expect(page.locator(".progress").filter(has_text="Completed · 3 steps")).to_be_visible(timeout=15000)
+        expect(page.locator(".progress").filter(has_text="Completed · 1 step")).to_be_visible(timeout=15000)
+        expect(page.locator(".progress")).to_contain_text("Reviewed")
         expect(page.get_by_role("button", name="Add documents")).to_be_enabled()
 
         # a refused file: an old binary Office format

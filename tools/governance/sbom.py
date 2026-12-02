@@ -96,7 +96,7 @@ def main() -> None:
     py_direct = [c["bom-ref"] for c in py if _norm(c["name"]) in {_norm(run[n]["name"]) for n in deps.direct() if n in run}]
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "serialNumber": f"urn:uuid:{uuid.uuid4()}", "version": 1,
            "metadata": {"tools": {"components": [{"type": "application", "name": "cyclonedx-py"}, {"type": "application", "name": "cyclonedx-npm"},
-                                                 {"type": "application", "name": "telecom-design-studio sbom.py", "version": "2.0"}]},
+                                                 {"type": "application", "name": "scd-developer-assistant sbom.py", "version": "2.0"}]},
                         "component": {"type": "application", "bom-ref": me, "name": plugin["name"], "version": plugin["version"],
                                       "licenses": [{"license": {"id": plugin.get("license", "Apache-2.0")}}], "description": plugin.get("description", "")}},
            "components": py + npm + build_tools(),

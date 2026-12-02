@@ -295,6 +295,7 @@ class View(BaseModel):
 class Step1(BaseModel):
     label: str
     state: Literal["done", "active", "pending", "failed"]
+    detail: str | None = None
 
 
 class Progress(BaseModel):

@@ -1173,6 +1173,9 @@
                   "pending",
                   "failed"
                 ]
+              },
+              "detail": {
+                "type": "string"
               }
             },
             "required": [

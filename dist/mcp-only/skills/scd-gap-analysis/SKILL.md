@@ -4,7 +4,7 @@ description: Finds gaps, conflicts, ambiguity, missing mandatory configuration, 
 license: Apache-2.0
 compatibility: Uses the scd-studio MCP server tools get_room and propose_items.
 metadata:
-  plugin: telecom-design-studio
+  plugin: scd-developer-assistant
   version: "0.1.0"
 ---
 

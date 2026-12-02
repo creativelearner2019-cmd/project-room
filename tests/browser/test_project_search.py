@@ -80,35 +80,38 @@ def walk():
 
         # delete: three ways, each acting at once (the folder goes to the trash folder)
         def scratch(name):
-            # New project creates an untitled project at once and opens its project room, as in the wireframe.
-            # The sample portfolio already holds "Untitled project", so new ones are numbered.
+            # New project opens the "Create your project" card; Save opens the room with Capture documents
             page.get_by_title("Projects", exact=True).click()
             page.get_by_role("button", name="New project").first.click()
-            toast(page, f"Created {name}. Add documents, or rename it with Edit project.")
+            d = card(page, "Create your project")
+            d.get_by_label("Project name").fill(name)
+            d.get_by_role("button", name="Save project").click()
+            toast(page, f"Created {name}. Add documents to start.")
+            card(page, "Capture documents").get_by_role("button", name="Close", exact=True).last.click()
             expect(page.get_by_role("heading", name=name, exact=True)).to_be_visible()
 
-        scratch("Untitled project 2")
+        scratch("Scratch Two")
         page.get_by_role("button", name="Edit project").click()
         d = card(page, "Edit Project")
         d.get_by_role("button", name="🗑 Delete project").click()  # no name to type: the action runs at once
-        toast(page, "Moved Untitled project 2 to the trash folder. It can be restored from there.")
-        expect(page.get_by_role("heading", name="Developer Assist")).to_be_visible()
-        expect(page.get_by_text("Untitled project 2")).to_have_count(0)
+        toast(page, "Moved Scratch Two to the trash folder. It can be restored from there.")
+        expect(page.get_by_role("heading", name="SCD Developer Assistant")).to_be_visible()
+        expect(page.get_by_text("Scratch Two")).to_have_count(0)
 
         # from the project room's header
-        scratch("Untitled project 2")
+        scratch("Scratch Two")
         page.get_by_role("button", name="Delete project", exact=True).click()
-        toast(page, "Moved Untitled project 2 to the trash folder. It can be restored from there.")
-        expect(page.get_by_text("Untitled project 2")).to_have_count(0)
+        toast(page, "Moved Scratch Two to the trash folder. It can be restored from there.")
+        expect(page.get_by_text("Scratch Two")).to_have_count(0)
         # from the projects list, for a project that is not the active one
-        scratch("Untitled project 2")
-        scratch("Untitled project 3")  # the next free number
+        scratch("Scratch Two")
+        scratch("Scratch Three")  # the next free number
         page.get_by_title("Projects", exact=True).click()
         page.get_by_role("button", name="View all projects").click()
-        page.get_by_role("button", name="Delete Untitled project 2", exact=True).click()
-        toast(page, "Moved Untitled project 2 to the trash folder. It can be restored from there.")
-        expect(page.get_by_role("cell", name="Untitled project 2", exact=True)).to_have_count(0)
-        expect(page.get_by_role("cell", name="Untitled project 3", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Delete Scratch Two", exact=True).click()
+        toast(page, "Moved Scratch Two to the trash folder. It can be restored from there.")
+        expect(page.get_by_role("cell", name="Scratch Two", exact=True)).to_have_count(0)
+        expect(page.get_by_role("cell", name="Scratch Three", exact=True)).to_be_visible()
 
 
 if __name__ == "__main__":

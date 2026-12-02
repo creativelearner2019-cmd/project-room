@@ -351,6 +351,7 @@ status: ("running" | "done" | "failed" | "paused")
 steps: {
 label: string
 state: ("done" | "active" | "pending" | "failed")
+detail?: string
 [k: string]: any
 }[]
 started: string

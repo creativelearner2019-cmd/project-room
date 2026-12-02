@@ -1,0 +1,14 @@
+{
+  "name": "scd-developer-assistant-marketplace",
+  "description": "Telecom design workspace plugins",
+  "owner": {
+    "name": "SCD Developer Assistant maintainers"
+  },
+  "plugins": [
+    {
+      "name": "scd-developer-assistant",
+      "source": "./plugins/scd-developer-assistant",
+      "description": "Governed, human-in-the-loop telecom design workspace: analyse project evidence, review gaps and interpretations, plan delivery as an approved task graph, and ha"
+    }
+  ]
+}

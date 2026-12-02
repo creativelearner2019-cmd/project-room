@@ -14,7 +14,7 @@ Demo mode — opened outside an AI host. Actions run against a local copy of the
 Maya Devlin (reviewer, approver)
 Lena Fischer (technical lead, reviewer)
 Arjun Rao (release authority)
-Developer Assist
+SCD Developer Assistant
 Welcome, Maya Devlin
 📎
 🎙
@@ -44,7 +44,7 @@ Actions and communications
 ⇥
 ◎
 New project
-Provide source context for OSM cartridge creation
+Add source context for SCD development
 ›
 Priority actions (3)
 Projects

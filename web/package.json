@@ -1,10 +1,10 @@
 {
   "name": "scd-studio-web",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "MCP App screens and static dashboard for the telecom-design-studio plugin.",
+  "description": "MCP App screens and static dashboard for the scd-developer-assistant plugin.",
   "scripts": {
     "build": "vite build && vite build --config vite.model.config.ts",
     "typecheck": "tsc --noEmit -p .",

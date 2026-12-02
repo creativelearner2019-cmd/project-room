@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "plugin" / "server"))
 from scd_studio import coexist  # noqa: E402
 
 
-def fake_desktop(base: pathlib.Path, name="telecom-design-studio", enabled=None, folder="ant.dir.local.telecom"):
+def fake_desktop(base: pathlib.Path, name="scd-developer-assistant", enabled=None, folder="ant.dir.local.telecom"):
     ext = base / "Claude Extensions" / folder
     ext.mkdir(parents=True)
     (ext / "manifest.json").write_text(json.dumps({"name": name, "version": "0.1.0"}), encoding="utf-8")
@@ -100,7 +100,7 @@ def test_end_to_end():
 
 
 def test_exports():
-    claude = json.loads((ROOT / "dist/claude/telecom-design-studio-marketplace/plugins/telecom-design-studio/.mcp.json").read_text(encoding="utf-8"))
+    claude = json.loads((ROOT / "dist/claude/scd-developer-assistant-marketplace/plugins/scd-developer-assistant/.mcp.json").read_text(encoding="utf-8"))
     assert claude["mcpServers"]["scd-studio"]["env"]["SCD_LAUNCHER"] == "claude-plugin"
     assert "SCD_LAUNCHER" not in json.dumps(claude["mcpServers"]["scd-docparse"]) + json.dumps(claude["mcpServers"]["scd-workspace"])
     agent = (ROOT / "dist/agent-plugin").rglob("mcp.json")

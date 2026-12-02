@@ -1,4 +1,4 @@
-# Telecom Design Studio — build roadmap
+# SCD Developer Assistant — build roadmap
 
 > Snapshot of the Claude Whiteboard (https://claude.ai/artifact/X4jw9bkHpUgpYpqYBqMV5B), taken 2026-11-28. The live board is the source of truth. Companion document: [build plan](build-plan.md).
 

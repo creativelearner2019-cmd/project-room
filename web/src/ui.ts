@@ -5,7 +5,7 @@ import { Model } from "./model";
 import { Rules } from "./rules";
 import type { Result, Room } from "./rules";
 import type { Backend } from "./bridge";
-import { createUntitled, uploadDrawer } from "./screens-intake";
+import { createProject, uploadDrawer } from "./screens-intake";
 import { agentBusy, deleteProject, dismiss, editProjectDrawer, emailEditor, isDismissed, micButton, panelCollapsed, setPanelCollapsed, undismissAll } from "./screens-extra";
 import { rolesBanner, syncFromHeader } from "./screens-team";
 import { openInterpretation } from "./screens-room";
@@ -194,8 +194,8 @@ export function actionsPanel(c: Ctx) {
     h("span", {}, "⇤"), acts.length ? h("span", { class: "badge" }, String(acts.length)) : null));
   return h("aside", { class: "side" }, h("div", { class: "card" },
     h("h4", {}, "Actions and communications", h("button", { class: "linkish", onclick: () => { setPanelCollapsed(true); c.go(c.screen, c.param); }, "aria-label": "Collapse panel", title: "Collapse panel" }, "⇥")),
-    c.screen === "home" ? h("div", { class: "newp", role: "button", tabindex: 0, onclick: () => createUntitled(c), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); createUntitled(c); } } },
-      h("span", {}, "◎"), h("div", { style: "flex:1" }, h("b", {}, "New project"), h("small", {}, "Provide source context for OSM cartridge creation")), h("span", {}, "›")) : null,
+    c.screen === "home" ? h("div", { class: "newp", role: "button", tabindex: 0, onclick: () => createProject(c), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); createProject(c); } } },
+      h("span", {}, "◎"), h("div", { style: "flex:1" }, h("b", {}, "New project"), h("small", {}, "Add source context for SCD development")), h("span", {}, "›")) : null,
     h("div", { class: "prio" }, `Priority actions (${acts.length})`), acts.length ? acts : h("p", { class: "empty" }, "Nothing needs you right now."),
     hidden ? h("button", { class: "linkish", style: "margin-top:8px", onclick: () => { undismissAll(r); c.go(c.screen, c.param); } }, `Show ${plural(hidden, "dismissed action")}`) : null,
     r.handoff.released && c.screen !== "home" ? h("div", {}, h("div", { class: "prio", style: "margin-top:22px" }, "Communications"),

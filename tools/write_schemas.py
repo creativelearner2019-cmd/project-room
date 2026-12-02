@@ -123,7 +123,7 @@ room_defs = {
     "view": obj({"id": {"type": "string", "pattern": "^V\\d+$"}, "savedBy": S, "type": {"enum": vt}, "title": S, "filter": {"type": "object"}, "groupBy": S, "columns": S,
                  "pattern": S, "compare": {"type": "object"}}, ["id", "savedBy", "type", "title"]),
     "progress": obj({"kind": {"enum": ["validating", "extracting", "planning", "executing", "interpreting"]}, "label": S, "done": N, "total": N, "detail": S,
-                     "status": {"enum": ["running", "done", "failed", "paused"]}, "steps": arr(obj({"label": S, "state": {"enum": ["done", "active", "pending", "failed"]}}, ["label", "state"])),
+                     "status": {"enum": ["running", "done", "failed", "paused"]}, "steps": arr(obj({"label": S, "state": {"enum": ["done", "active", "pending", "failed"]}, "detail": S}, ["label", "state"])),
                      "started": S, "updated": S}, ["kind", "label", "done", "total", "status", "steps", "started", "updated"]),
     "rework": obj({"id": S, "status": {"enum": ["open", "accepted", "discarded"]}, "reason": S, "tasks": STRS, "openedBy": S, "openedAt": S, "baselineVersion": N, "copy": S,
                    "copySha": S, "closedBy": S, "closedAt": S, "rationale": S}, ["id", "status", "reason", "tasks"]),

@@ -997,9 +997,17 @@ class Room:
             return self.result(False, "done must be between 0 and total.")
         prev = self.r.get("progress") or {}
         self.r["progress"] = {"kind": kind, "label": label, "done": done, "total": total, "detail": detail, "status": "running",
-                              "steps": [{"label": str(x.get("label", "")), "state": x.get("state") if x.get("state") in ("done", "active", "pending", "failed") else "pending"} for x in (steps or []) if isinstance(x, dict)],
+                              "steps": [self._pstep(x) for x in (steps or []) if isinstance(x, dict)],
                               "started": prev.get("started") if prev.get("status") == "running" and prev.get("kind") == kind else _now(), "updated": _now()}
         return self.result(True, f"{label}: {done} of {total}.")
+
+    @staticmethod
+    def _pstep(x: dict) -> dict:
+        """One progress step: label, state (running/in_progress/queued are read as active/pending) and an optional sub-line."""
+        st = {"running": "active", "in_progress": "active", "queued": "pending", "complete": "done", "completed": "done"}.get(x.get("state"), x.get("state"))
+        out = {"label": str(x.get("label", "")), "state": st if st in ("done", "active", "pending", "failed") else "pending"}
+        if str(x.get("detail", "")).strip(): out["detail"] = str(x["detail"]).strip()[:300]
+        return out
 
     # The steps of "process the documents end to end". The screen button sends one short request; the
     # assistant calls start_processing, which shows the run on the screens at once and returns these steps.
@@ -1019,8 +1027,9 @@ class Room:
         unread = [s["id"] for s in todo if s["status"] == "registered"]
         names = ", ".join(s["id"] for s in todo)
         self.r["progress"] = {"kind": "extracting", "label": f"Processing {names}", "done": 0, "total": len(self.PROCESS_STEPS), "status": "running",
-                              "detail": "The assistant has started.", "started": _now(), "updated": _now(),
-                              "steps": [{"label": l, "state": "active" if i == 0 else "pending"} for i, l in enumerate(self.PROCESS_STEPS)]}
+                              "detail": f"0 of {len(self.PROCESS_STEPS)} steps done. Reading {', '.join(s['title'] for s in todo)}.", "started": _now(), "updated": _now(),
+                              "steps": [{"label": l, "state": "active" if i == 0 else "pending", **({"detail": "Reading the anchored sections"} if i == 0 else {})}
+                                        for i, l in enumerate(self.PROCESS_STEPS)]}
         steps = [
             (f"First read {', '.join(unread)} with vision (no readable text): add their sections with add_source_sections. " if unread else "")
             + f"Call extract_sections for each of {names} to get the anchored sections; if a result is cut, use search_room for the rest.",
@@ -1035,7 +1044,8 @@ class Room:
         ]
         guide = " ".join(f"{i + 1}) {t}" for i, t in enumerate(steps))
         guide += (f" After each step call report_progress(kind='extracting', label='Processing {names}', done=<steps finished>, total={len(steps)}, "
-                  "steps=[...]) so the screens follow along; call finish_progress at the end. Do not stop to ask the person: they review "
+                  "detail='<n> of 4 steps done. <what is happening now>.', steps=[{label, state: done|active|pending, detail: one short line, "
+                  "for example the counts found or what is being checked}]) so the screens follow along; call finish_progress at the end. Do not stop to ask the person: they review "
                   "everything on the screens. Finish with two lines on what waits for their review.")
         self._log(f"Assistant started processing {names}.")
         return self.result(True, f"Started processing {names}. Do these steps now: {guide}", sources=[s["id"] for s in todo], steps=steps)

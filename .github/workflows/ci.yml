@@ -1,4 +1,4 @@
-# Build, test and governance checks for the telecom-design-studio plugin. Everything here is open source.
+# Build, test and governance checks for the scd-developer-assistant plugin. Everything here is open source.
 name: ci
 on:
   push:
@@ -47,8 +47,8 @@ jobs:
       - name: Claude plugin validation (marketplace and plugin)
         run: |
           npm install -g @anthropic-ai/claude-code
-          claude plugin validate dist/claude/telecom-design-studio-marketplace
-          claude plugin validate dist/claude/telecom-design-studio-marketplace/plugins/telecom-design-studio
+          claude plugin validate dist/claude/scd-developer-assistant-marketplace
+          claude plugin validate dist/claude/scd-developer-assistant-marketplace/plugins/scd-developer-assistant
 
   # Install and start the servers the way users' apps do, on every kind of machine: the Claude Desktop
   # bundle with `uv run` and the plugins' console commands with `uvx`. Dependencies must come from wheels

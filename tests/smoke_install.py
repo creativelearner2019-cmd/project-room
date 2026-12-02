@@ -20,7 +20,7 @@ import tempfile
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BUNDLE = next((ROOT / "dist" / "claude-desktop").glob("telecom-design-studio-*.mcpb"))
+BUNDLE = next((ROOT / "dist" / "claude-desktop").glob("scd-developer-assistant-*.mcpb"))
 SERVER = ROOT / "plugin" / "server"
 PY = sys.argv[sys.argv.index("--python") + 1] if "--python" in sys.argv else None
 UV = shutil.which("uv") or "uv"

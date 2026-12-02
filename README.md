@@ -1,4 +1,4 @@
-# Telecom Design Studio — Agent Plugin
+# SCD Developer Assistant — Agent Plugin
 
 A governed, human-in-the-loop telecom design workspace packaged to the
 [Agent Plugins 1.0.0](https://agent-plugins.org/) standard. It analyses project evidence,
@@ -13,7 +13,7 @@ Planning documents (snapshots; the linked Claude Doc and Whiteboard are the live
 ## Layout
 
 ```text
-telecom-design-studio/
+scd-developer-assistant/
 ├── plugin/                          ← the Agent Plugin (this folder is what clients install)
 │   ├── plugin.json                  manifest ($schema 1.0.0, name, version, licence, keywords)
 │   ├── mcp.json                     one stdio server: scd-studio
@@ -54,8 +54,8 @@ python3 tools/export_targets.py      # writes dist/
 
 | App | Use | How to install |
 |---|---|---|
-| Agent Plugins clients (Codex, VS Code, Cursor, GitHub Copilot, …) | `dist/agent-plugin/` | The client's plugin installer; Codex: `codex plugin marketplace add <folder>` then `codex plugin add telecom-design-studio@telecom-design-studio-marketplace` (see `INSTALL-codex.md`) |
-| Claude Code, Cowork | `dist/claude/telecom-design-studio-marketplace/` | `claude plugin marketplace add <path or repo>` then `claude plugin install telecom-design-studio@telecom-design-studio-marketplace` |
+| Agent Plugins clients (Codex, VS Code, Cursor, GitHub Copilot, …) | `dist/agent-plugin/` | The client's plugin installer; Codex: `codex plugin marketplace add <folder>` then `codex plugin add scd-developer-assistant@scd-developer-assistant-marketplace` (see `INSTALL-codex.md`) |
+| Claude Code, Cowork | `dist/claude/scd-developer-assistant-marketplace/` | `claude plugin marketplace add <path or repo>` then `claude plugin install scd-developer-assistant@scd-developer-assistant-marketplace` |
 | claude.ai (Chat) | `dist/claude/…-claude-upload.zip` | Customize > Plugins > Add > Upload plugin. Chat loads the skills and commands; local MCP servers run only in Cowork (on your computer) and Claude Code |
 | Claude Desktop chat, with the screens | `dist/claude-desktop/….mcpb` | Open the file in Claude Desktop; choose the rooms folder |
 | Any other MCP client | `dist/mcp-only/` | Paste `mcp-servers.json` into the client's MCP config (fill in the two paths); point its skills setting at `skills/`, or keep `AGENTS.md` in the project |

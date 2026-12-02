@@ -4,7 +4,7 @@ description: Turns the reviewed knowledge graph of a telecom project room into a
 license: Apache-2.0
 compatibility: Uses the scd-studio MCP server tools get_room, get_capability_catalog and propose_plan.
 metadata:
-  plugin: telecom-design-studio
+  plugin: scd-developer-assistant
   version: "0.1.0"
 ---
 

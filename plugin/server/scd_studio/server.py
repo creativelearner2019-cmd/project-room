@@ -534,7 +534,7 @@ def main() -> None:
         # each tool and one rooms folder. SCD_PLUGIN_SERVER=on runs this copy anyway.
         print("scd-studio (plugin): set SCD_PLUGIN_SERVER=on to run this copy.", file=sys.stderr)
         MCPServer(name="scd-studio", version=__version__,
-                  instructions=f"Inactive: {why}. Use the Telecom Design Studio extension's tools.").run("stdio")
+                  instructions=f"Inactive: {why}. Use the SCD Developer Assistant extension's tools.").run("stdio")
         return
     server.run("stdio")
 

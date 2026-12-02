@@ -27,11 +27,11 @@ Six skills cover the judgment work. Each ships with its reference material: the 
 | scd-failure-triage | Works out why a run or validation failed, which component is affected, and the narrowest safe fix. | 1.5 |
 | scd-project-room-workflow | The guide skill: explains the room's lifecycle and which tool to call at each stage, so every host follows the same process. | All |
 
-## Plugin: telecom-design-studio
+## Plugin: scd-developer-assistant
 
 One plugin, packaged to the [Agent Plugins 1.0.0](https://agent-plugins.org/specification) standard, which defines two portable component types: skills and MCP servers.
 
-- **`plugin.json`****:** the manifest, using only the standard's fields (name `telecom-design-studio`, version, description, licence Apache-2.0, keywords).
+- **`plugin.json`****:** the manifest, using only the standard's fields (name `scd-developer-assistant`, version, description, licence Apache-2.0, keywords).
 - **`skills/`****:** the six skills, each a folder with `SKILL.md` and `references/`, following the Agent Skills format.
 - **`mcp.json`****:** one stdio server, `scd-studio`, started with `uvx --from ${PLUGIN_ROOT}/server scd-studio`; room data lives in `${PLUGIN_DATA}/rooms`.
 - **MCP App screens:** served by the MCP server as `ui://` resources, so they travel with the standard MCP component.
@@ -212,7 +212,7 @@ Python runs the MCP servers and every deterministic rule; TypeScript builds the 
 The repository's `plugin/` folder is the Agent Plugin that clients install; everything else supports building and testing it.
 
 ```text
-telecom-design-studio/
+scd-developer-assistant/
 ├── plugin/                          # the Agent Plugin (installed by clients)
 │   ├── plugin.json                  # manifest, $schema agent-plugins 1.0.0
 │   ├── mcp.json                     # stdio server scd-studio (uvx, PLUGIN_ROOT / PLUGIN_DATA)

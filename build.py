@@ -72,7 +72,7 @@ def main() -> None:
     dist.mkdir(exist_ok=True)
     for screen, title in APP_SCREENS.items():
         (dist / f"{screen}.html").write_text(page(title, screen, apps[BUNDLE[screen]], seed))
-    (dist / "dashboard.html").write_text(page("Telecom Design Studio — dashboard", "home", apps["full"], seed))
+    (dist / "dashboard.html").write_text(page("SCD Developer Assistant — dashboard", "home", apps["full"], seed))
     pilot = ROOT / "data" / "room-pilot.json"
     if pilot.exists():  # pilot room extracted from a real document
         pseed = json.dumps(json.loads(pilot.read_text())).replace("</", "<\\/")

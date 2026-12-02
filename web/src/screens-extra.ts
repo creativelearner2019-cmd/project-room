@@ -30,36 +30,44 @@ export function save(key: string, v: any) { try { localStorage.setItem(key, JSON
 
 // ---------- agent progress panel ----------
 export const STALE_SECONDS = 180;
-export let progressOpen = store<boolean>("scd-progress-open", false);
+// The activity card is open by default, as in the wireframe; × folds it to one line until "Show progress".
+export let progressHidden = store<boolean>("scd-progress-hidden", false);
 export function agentBusy(r: Room, kinds?: string[]) { return !!r.progress && r.progress.status === "running" && (!kinds || kinds.includes(r.progress.kind)); }
 export function progressPanel(c: Ctx, kinds?: string[]): El | null {
   const p = c.room.progress; if (!p || (kinds && !kinds.includes(p.kind))) return null;
   const running = p.status === "running"; const stale = running && since(p.updated) > STALE_SECONDS;
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
-  const steps = h("ol", { class: "psteps" }, p.steps.map(st => h("li", { class: st.state },
-    h("span", { class: "tick", "aria-hidden": "true" }, st.state === "done" ? "✓" : st.state === "failed" ? "!" : ""),
-    h("span", {}, st.label), st.state === "active" && running && !stale ? liveSince(p.updated) : null)));
   const resume = async () => {
     if (c.be.mode === "host") { await c.be.ask(`Resume "${p.label}" in project room "${c.room.room.name}" from step ${p.done + 1} of ${p.total}. Keep reporting with report_progress.`); c.toast("Asked the assistant to resume."); }
     else c.toast("Demo mode: the simulated agent resumes on its own.");
   };
-  const toggle = () => { progressOpen = !progressOpen; save("scd-progress-open", progressOpen); c.go(c.screen, c.param); };
+  const toggle = () => { progressHidden = !progressHidden; save("scd-progress-hidden", progressHidden); c.go(c.screen, c.param); };
   const AGENT: Record<string, string> = { validating: "Source review agent · Document checks", extracting: "Source review agent · Extraction", interpreting: "Interpretation agent · Service flow",
     planning: "Cartridge planning agent · Resolution plan", executing: "Preparation agents · Plan execution" };
-  const state = running ? (stale ? `No update for ${dur(since(p.updated))}` : `${p.done} of ${p.total} steps`) : p.status === "done" ? `Completed · ${p.total} steps` : `${p.status} · ${p.done} of ${p.total} steps`;
+  const count = running ? (stale ? `No update for ${dur(since(p.updated))}.` : `${p.done} of ${p.total} steps done.`) : p.status === "done" ? `Completed · ${plural(p.total, "step")}.` : `${p.status[0].toUpperCase()}${p.status.slice(1)} · ${p.done} of ${p.total} steps.`;
+  // a summary that already counts ("1 of 2 documents reviewed. …") replaces the step count
+  const counting = !!p.detail && /^\d+ of \d+/.test(p.detail);
+  const line = counting && running && !stale ? p.detail! : [count, counting ? "" : p.detail].filter(Boolean).join(" ");
   const queued = p.steps.filter(x => x.state === "pending").length;
-  // collapsed: one line with the bar (wireframe p24); open: the activity card (p5, p14)
-  if (!progressOpen) return h("div", { class: `progress pslim ${p.status}`, role: "status", "aria-live": "polite" },
+  if (progressHidden) return h("div", { class: `progress pslim ${p.status}`, role: "status", "aria-live": "polite" },
     h("span", { class: `spin ${running && !stale ? "on" : ""}`, "aria-hidden": "true" }), h("span", { class: "lbl" }, p.label),
     h("div", { class: "bar" }, h("i", { class: p.status === "done" ? "good" : stale ? "warn" : "", style: `width:${pct}%` })), h("span", { class: "pct" }, `${pct}%`),
-    h("span", { class: "meta" }, state), h("button", { class: "linkish", onclick: toggle, "aria-expanded": false }, "Show progress"));
+    h("span", { class: "meta" }, line), h("button", { class: "linkish", onclick: toggle, "aria-expanded": false }, "Show progress"));
+  // while running, queued steps are only counted ("1 step queued"); once finished every step shows
+  const shown = running ? p.steps.filter(x => x.state !== "pending") : p.steps;
+  const SUB: Record<string, string> = { done: "Done", active: "In progress", failed: "Failed", pending: "Queued" };
+  const steps = h("ol", { class: "psteps tree" }, shown.map(st => h("li", { class: st.state },
+    h("span", { class: "tick", "aria-hidden": "true" }, st.state === "done" ? "✓" : st.state === "failed" ? "!" : ""),
+    h("div", { class: "pst" }, h("b", {}, st.label), h("span", { class: "sub" }, st.detail || SUB[st.state])))));
+  const canResume = stale || p.status === "paused";
   return h("div", { class: `progress inline-card ${p.status}`, role: "status", "aria-live": "polite" },
-    h("header", {}, h("div", { style: "flex:1;min-width:0" }, h("div", { class: "meta" }, AGENT[p.kind] || "Agent activity"), h("b", {}, p.label)),
+    h("header", {}, h("div", { style: "flex:1;min-width:0" }, h("div", { class: "meta" }, AGENT[p.kind] || "Agent activity"), h("b", { class: "ptitle" }, p.label),
+      h("p", { class: "pline" }, line)),
       h("button", { class: "x", onclick: toggle, "aria-expanded": true, "aria-label": "Hide progress", title: "Hide progress" }, "×")),
-    h("div", { class: "body" }, h("p", { class: "meta", style: "margin:0 0 14px" }, state, p.detail ? ` · ${p.detail}` : ""),
-      running && !stale ? h("div", { style: "display:flex;gap:8px;align-items:center" }, h("span", { class: "spin on", "aria-hidden": "true" }), liveSince(p.started)) : null,
-      steps, running && queued ? h("p", { class: "note" }, `${plural(queued, "step")} queued`) : null,
-      stale || p.status === "paused" ? h("div", { class: "btns" }, btn("Resume activity", resume)) : null));
+    h("div", { class: "body" },
+      running && !stale ? h("p", { class: "working" }, liveSince(p.started)) : null,
+      steps, running && queued ? h("p", { class: "queued" }, `${plural(queued, "step")} queued`) : null,
+      running || p.status === "paused" ? h("div", { class: "btns" }, btn("Resume activity", resume, "", !canResume, canResume ? "" : "The agent is still working; resume is offered if it stops reporting.")) : null));
 }
 
 // ---------- plan execution (Start / Full Auto / follow-up) ----------

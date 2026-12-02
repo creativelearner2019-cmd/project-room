@@ -1,4 +1,4 @@
-# telecom-design-studio — combined instructions
+# scd-developer-assistant — combined instructions
 
 Without the MCP server there are no project-room tools: keep findings, decisions and approvals in your own tracker,
 and treat every result as a draft until a person approves it.

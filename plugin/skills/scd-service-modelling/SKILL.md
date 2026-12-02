@@ -4,7 +4,7 @@ description: Builds the Oracle SCD service and resource model for a telecom proj
 license: Apache-2.0
 compatibility: Uses the scd-studio MCP server tools get_room, get_ontology, propose_items, check_model and submit_task_output.
 metadata:
-  plugin: telecom-design-studio
+  plugin: scd-developer-assistant
   version: "0.1.0"
 ---
 
