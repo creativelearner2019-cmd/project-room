@@ -162,14 +162,16 @@ export function screenRoom(c: Ctx): El {
   focus = null;
   // ---- beyond the recording: readiness, approvals and the model rules, below the sections ----
   const pct = (x: number) => Math.round(x * 100);
-  const findingsDone = r.findings.length ? r.findings.filter(f => CLOSED.includes(f.status)).length / r.findings.length : 1;
+  // nothing to measure is "not started", never 100%: a share of zero items is no progress
+  const findingsDone = r.findings.length ? r.findings.filter(f => CLOSED.includes(f.status)).length / r.findings.length : null;
+  const share = (types: string[]) => r.nodes.some(n => types.includes(n.type)) ? Rules.share(r, types) : null;
   const tasksDone = r.plan.tasks.length ? r.plan.tasks.filter(x => x.status === "done").length / r.plan.tasks.length : 0;
-  const dims: [string, number, string][] = [
-    ["Requirements", Rules.share(r, REQ_TYPES), "Requirements, decisions and assumptions reviewed"],
-    ["Service & resource design", Rules.share(r, MODEL_TYPES), "Product, CFS, RFS, resources and flow reviewed"],
+  const dims: [string, number | null, string][] = [
+    ["Requirements", share(REQ_TYPES), "Requirements, decisions and assumptions reviewed"],
+    ["Service & resource design", share(MODEL_TYPES), "Product, CFS, RFS, resources and flow reviewed"],
     ["Gaps & findings", findingsDone, "Findings resolved, accepted or dismissed with rationale"],
-    ["Execution", tasksDone, "Task outputs approved"],
-    ["Model completeness", (() => { const ms = r.nodes.filter(n => MODEL_TYPES.includes(n.type) && !["rejected", "not_applicable"].includes(n.status)); if (!ms.length) return 0;
+    ["Execution", r.plan.tasks.length ? tasksDone : null, "Task outputs approved"],
+    ["Model completeness", (() => { const ms = r.nodes.filter(n => MODEL_TYPES.includes(n.type) && !["rejected", "not_applicable"].includes(n.status)); if (!ms.length) return null;
       const bad = new Set(Model.checkModel(r).filter((v: any) => v.severity === "blocking").map((v: any) => v.item)); return ms.filter(n => !bad.has(n.id)).length / ms.length; })(), "Items that satisfy every blocking ontology rule"],
     ["Validation", r.handoff.validation === "passed" ? 1 : 0, "spec.json schema, cross-reference and mandatory-field checks"],
   ];
@@ -181,7 +183,8 @@ export function screenRoom(c: Ctx): El {
   ];
   const readiness = sec("Readiness", "Technical readiness and formal approval are tracked separately.", "Computed by the scd-project-room server from the room's current state.",
     h("table", { class: "t" }, h("tbody", {}, dims.map(([l, v, d]) => h("tr", {}, h("td", { style: "width:42%" }, h("b", {}, l), h("div", { class: "note" }, d)),
-      h("td", {}, h("div", { class: "bar" }, h("i", { class: v >= 1 ? "good" : v < 0.5 ? "warn" : "", style: `width:${pct(v)}%` })), h("span", { class: "note" }, `${pct(v)}% complete`)))))));
+      h("td", {}, h("div", { class: "bar" }, h("i", { class: v === null ? "" : v >= 1 ? "good" : v < 0.5 ? "warn" : "", style: `width:${v === null ? 0 : pct(v)}%` })),
+        h("span", { class: "note" }, v === null ? "Not started · nothing to review yet" : `${pct(v)}% complete`)))))));
   const formal = sec("Formal approvals", "Approval is recorded per decision, by an authorised person.", undefined,
     h("table", { class: "t" }, h("tbody", {}, approvals.map(([l, sx]) => h("tr", {}, h("td", {}, l), h("td", { class: "num" }, sx === "approved" ? pill("approved") : sx === "impacted" ? h("span", { class: "pill orange" }, "Needs re-review") : h("span", { class: "pill outline" }, "Not approved")))))));
   const prog = r.progress?.kind === "executing" && r.progress.status !== "running" ? null : progressPanel(c);

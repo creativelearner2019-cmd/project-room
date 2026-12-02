@@ -1,2 +1,2 @@
 """SCD Developer Assistant: project-room MCP server and MCP App screens."""
-__version__ = "0.3.2"
+__version__ = "0.3.3"
