@@ -23,19 +23,19 @@ Projects
 Projects
 12 projects with saved review and execution status.
 Showing the 12 most recently updated projects.
-Project Status Last activity
-Northstar Systems Needs review Nov 10, 2026
-Untitled project Capturing documents Nov 10, 2026
-Harbor Fibre Agent reviewing Nov 10, 2026
-Eastgate Mobile Confirm interpretation Nov 9, 2026
-Lumen Enterprise VPN Agent preparing plan Nov 9, 2026
-Cobalt SD-WAN Awaiting approval Nov 8, 2026
-Delta Broadband Executing Nov 8, 2026
-Summit Voice Completed Nov 7, 2026
-Pioneer IoT Needs review Nov 6, 2026
-Vista Ethernet Needs review Nov 5, 2026
-Orion Wholesale Confirm interpretation Nov 4, 2026
-Meridian Cloud Connect Capturing documents Nov 3, 2026
+Project Status Last activity Actions
+Northstar Systems Needs review Nov 10, 2026 🗑
+Untitled project Capturing documents Nov 10, 2026 🗑
+Harbor Fibre Agent reviewing Nov 10, 2026 🗑
+Eastgate Mobile Confirm interpretation Nov 9, 2026 🗑
+Lumen Enterprise VPN Agent preparing plan Nov 9, 2026 🗑
+Cobalt SD-WAN Awaiting approval Nov 8, 2026 🗑
+Delta Broadband Executing Nov 8, 2026 🗑
+Summit Voice Completed Nov 7, 2026 🗑
+Pioneer IoT Needs review Nov 6, 2026 🗑
+Vista Ethernet Needs review Nov 5, 2026 🗑
+Orion Wholesale Confirm interpretation Nov 4, 2026 🗑
+Meridian Cloud Connect Capturing documents Nov 3, 2026 🗑
 New project
 Actions and communications
 ⇥

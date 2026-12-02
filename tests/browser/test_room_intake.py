@@ -1,4 +1,4 @@
-"""Project room, New project and Add documents with the connectivity example (demo mode)."""
+"""Project room, New project (Untitled project) and Add documents with the connectivity example (demo mode)."""
 import re
 import sys
 import pathlib
@@ -44,19 +44,15 @@ def walk():
         expect(d).to_be_visible()
         d.get_by_role("button", name="Close").click()
 
-        # New project from the portfolio home
+        # New project from the portfolio home: creates "Untitled project" at once and opens its room
         page.get_by_title("Projects", exact=True).click()
         page.get_by_role("button", name="New project").first.click()
-        d = drawer(page, "New project")
-        d.get_by_role("button", name="Create project").click()
-        expect(d.get_by_text("Give the project a name and a purpose.")).to_be_visible()
-        d.get_by_label("Project name").fill("Harbor Fibre Wholesale")
-        d.get_by_label("Purpose").fill("Wholesale fibre access cartridge")
-        d.get_by_text("UIM", exact=True).click()
-        d.get_by_role("button", name="Create project").click()
-        toast(page, "Created Harbor Fibre Wholesale. Add documents to start.")
+        toast(page, "Created Untitled project 2. Add documents, or rename it with Edit project.")  # the sample holds "Untitled project"
+        expect(page.get_by_role("heading", name="Untitled project 2", exact=True)).to_be_visible()
+        expect(page.get_by_role("region", name="Capture documents")).to_have_count(0)
 
-        # Capture documents opens straight after, in the page; use the connectivity example
+        # Add documents opens Capture documents in the page; use the connectivity example
+        page.get_by_role("button", name="Add documents").first.click()
         d = card(page, "Capture documents")
         expect(d.get_by_role("button", name="Upload")).to_be_disabled()
         d.get_by_role("button", name=re.compile("Use connectivity example")).click()
@@ -69,7 +65,7 @@ def walk():
         d.get_by_role("button", name="Close", exact=True).last.click()
 
         # the room shows the new document and the simulated validation activity
-        expect(page.get_by_role("heading", name="Harbor Fibre Wholesale")).to_be_visible()
+        expect(page.get_by_role("heading", name="Untitled project 2", exact=True)).to_be_visible()
         row = page.locator("tr", has_text="business-connectivity-example.md")
         expect(row.locator("a")).to_have_attribute("title", re.compile("Confidential"))
         expect(row).to_contain_text("Awaiting extraction")

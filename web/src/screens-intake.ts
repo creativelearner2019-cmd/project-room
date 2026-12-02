@@ -12,6 +12,17 @@ import { agentBusy, connectivityExampleFile } from "./screens-extra";
 
 export const SCOPES = ["OSM COM", "OSM SOM", "UIM", "Network Inventory", "ASAP"];
 
+// New project (wireframe p1 → p2, p22): one click creates "Untitled project" in Capturing documents, owned by you,
+// and opens its project room; the name and details are set later with Edit Project.
+export async function createUntitled(c: Ctx) {
+  const taken = new Set(c.room.portfolio.map(p => p.name.toLowerCase()));
+  let name = "Untitled project"; for (let i = 2; taken.has(name.toLowerCase()); i++) name = `Untitled project ${i}`;
+  const res = await c.callRaw("create_room", { name, purpose: "Prepare the OSM cartridge engineering handoff.", scope: ["OSM COM"] }).catch((e: any) => ({ ok: false, message: String(e?.message || e) } as any));
+  if (!res.ok) return c.toast(res.message, true);
+  c.setRoom(res.room, "room"); c.toast(`Created ${name}. Add documents, or rename it with Edit project.`);
+}
+
+/** The older form (name, purpose, scope, folder) — kept for tests and for a folder outside the rooms folder. */
 export function newProjectDrawer(c: Ctx) {
   const name = createRef<HTMLInputElement>(), purpose = createRef<HTMLTextAreaElement>(), folder = createRef<HTMLInputElement>(), err = createRef<HTMLDivElement>();
   const boxes = SCOPES.map(sc => ({ sc, ref: createRef<HTMLInputElement>() }));

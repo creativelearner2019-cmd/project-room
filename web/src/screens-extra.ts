@@ -383,7 +383,12 @@ function Editor({ edRef, html }: { edRef: RefObject<HTMLDivElement>; html: strin
   return h("div", { ref: edRef, class: "editor", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": "Message", dangerouslySetInnerHTML: { __html: initial } });
 }
 // Delete acts at once (the folder moves to the trash folder and can be restored); the server still checks the role.
+// Another project is made active first, so the projects list can delete any project.
+export async function deleteProject(c: Ctx, id: string, name: string) {
+  if (id !== c.room.room.id) { const sel = await c.callRaw("select_room", { room_id: id }); if (!sel.ok) return c.toast(sel.message, true); }
+  const res = await c.callRaw("delete_room", { confirm_name: name }); c.toast(res.message, !res.ok);
+  if (res.ok) c.setRoom(res.room, "home", false);
+}
 function DeleteZone({ c, name }: { c: Ctx; name: string }) {
-  const del = async () => { const res = await c.callRaw("delete_room", { confirm_name: name }); c.toast(res.message, !res.ok); if (res.ok) c.setRoom(res.room, "home"); };
-  return h("button", { class: "btn delete", onclick: del, title: "Moves the project folder to the trash folder; it can be restored from there." }, "🗑 Delete project");
+  return h("button", { class: "btn delete", onclick: () => deleteProject(c, c.room.room.id, name), title: "Moves the project folder to the trash folder; it can be restored from there." }, "🗑 Delete project");
 }

@@ -6,8 +6,8 @@ import { CLOSED, MODEL_TYPES, REQ_TYPES, Rules } from "./rules";
 import type { Finding, Room, Source } from "./rules";
 import { askBox, btn, fmt, header, headline, nextStepBanner, openQuestions, pill, plural, roomPill, sec, time } from "./ui";
 import type { Ctx } from "./ui";
-import { newProjectDrawer, uploadDrawer } from "./screens-intake";
-import { agentBusy, artifactFiles, docMenu, downloadBlob, emailEditor, progressPanel, zip } from "./screens-extra";
+import { createUntitled, uploadDrawer } from "./screens-intake";
+import { agentBusy, artifactFiles, deleteProject, docMenu, downloadBlob, emailEditor, progressPanel, zip } from "./screens-extra";
 import { interpretationCard } from "./screens-review";
 import { diffTable, ontologyPanel } from "./screens-model2";
 
@@ -29,9 +29,11 @@ export function screenHome(c: Ctx): El {
   const showAll = c.param === "all";
   const rows = [...pf].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, showAll ? 99 : 5);
   const open = async (p: { id: string }) => { if (p.id === r.room.id) return c.go("room"); const res = await c.callRaw("select_room", { room_id: p.id }); if (res.ok) c.setRoom(res.room, "room"); else c.toast(res.message, true); };
-  const table = h("table", { class: "t" }, h("thead", {}, h("tr", {}, h("th", {}, "Project"), h("th", { class: showAll ? "" : "num" }, "Status"), showAll ? h("th", { class: "num" }, "Last activity") : null)),
+  // the full list (p22) also has an Actions column: Delete project acts at once (the folder goes to the trash folder)
+  const table = h("table", { class: "t" }, h("thead", {}, h("tr", {}, h("th", {}, "Project"), h("th", { class: showAll ? "" : "num" }, "Status"), showAll ? h("th", { class: "num" }, "Last activity") : null, showAll ? h("th", { class: "num" }, "Actions") : null)),
     h("tbody", {}, rows.map(p => h("tr", {}, h("td", {}, h("a", { onclick: () => open(p) }, p.name)),
-      h("td", { class: showAll ? "" : "num" }, roomPill(p.status)), showAll ? h("td", { class: "num" }, fmt(p.updated)) : null))));
+      h("td", { class: showAll ? "" : "num" }, roomPill(p.status)), showAll ? h("td", { class: "num" }, fmt(p.updated)) : null,
+      showAll ? h("td", { class: "num" }, h("button", { class: "iconb", "aria-label": `Delete ${p.name}`, title: "Delete project (moves it to the trash folder; it can be restored)", onclick: () => deleteProject(c, p.id, p.name) }, "🗑")) : null))));
   // pie: the wireframe's five groups; the largest share among the waiting projects names the chart
   const shown = parts.filter(g => g.n); const total = shown.reduce((a, b) => a + b.n, 0); let ang = -Math.PI / 2; const R = 80, cx = 100, cy = 100;
   const pie = s("svg", { viewBox: "0 0 200 200", width: 200, height: 200, role: "img", "aria-label": "Projects by status" },
@@ -49,13 +51,13 @@ export function screenHome(c: Ctx): El {
     h("div", { class: "meta" }, `${pf.length} projects`), askBox(c), c.inlineCard ?? null,
     h("div", { class: "card plist" }, h("div", { class: "sec-label" }, "Projects"), h("h3", { style: "font:400 19px var(--serif);margin:0 0 14px" }, `${pf.length} projects with saved review and execution status.`),
       h("div", { class: "by meta", style: "margin-bottom:10px" }, `Showing the ${rows.length} most recently updated projects.`), table),
-    h("div", { class: "btns", style: "margin-top:24px" }, btn("New project", () => newProjectDrawer(c))));
+    h("div", { class: "btns", style: "margin-top:24px" }, btn("New project", () => createUntitled(c))));
   return h("div", {},
     h("h1", {}, "Developer Assist"), h("div", { class: "meta" }, `Welcome, ${r.user.name}`), askBox(c), c.inlineCard ?? null,
     headline(`${waiting} projects are waiting on answers, interpretation confirmation, or plan approval.`, subline),
     h("div", { class: "grid2" },
       sec("Projects", `${pf.length} projects with saved review and execution status.`, "Showing the 5 most recently updated projects.", table,
-        h("div", { class: "btns" }, btn("View all projects", () => c.go("home", "all")), btn("New project", () => newProjectDrawer(c)))),
+        h("div", { class: "btns" }, btn("View all projects", () => c.go("home", "all")), btn("New project", () => createUntitled(c)))),
       sec("Project status", chartTitle, `${needs} of ${waitAll} waiting projects are awaiting specialist answers. Source questions are awaiting answers for the cartridge scope.`,
         h("div", { style: "display:flex;justify-content:center;margin-top:14px" }, pie),
         h("div", { class: "legend", style: "justify-content:center" }, parts.map(p => h("span", {}, h("i", { style: `background:${p.col}` }), p.l))))));

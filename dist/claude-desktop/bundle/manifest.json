@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "telecom-design-studio",
   "display_name": "Telecom Design Studio",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Governed telecom design project rooms with review, planning and spec.json handoff screens.",
   "author": {
     "name": "Telecom Design Studio maintainers"
