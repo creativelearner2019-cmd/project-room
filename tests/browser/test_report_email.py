@@ -14,7 +14,7 @@ PAGES = ["Summary", "Source documents", "Interpretations", "Findings and decisio
 def walk():
     with browser_page() as page:
         page.get_by_text("Northstar Systems").first.click()
-        tab(page, "Report")
+        tab(page, "Outcome")
 
         # the red bar: Generate / Regenerate and the report receipt
         bar = page.locator(".report .banner")
@@ -23,7 +23,7 @@ def walk():
         bar.get_by_role("button", name="↻ Generate report").click()
         toast(page, "Report regenerated (version 1).")
         expect(viewer.locator(".vbar")).to_contain_text("report v1")
-        bar.get_by_role("button", name=re.compile("Report receipt")).click()
+        bar.get_by_role("button", name=re.compile("Outcomes Receipt")).click()
         expect(page.locator(".rreceipt")).to_contain_text("COM input review receipt")
         # page viewer: the cover, then the six report pages
         vpage = viewer.get_by_role("region")

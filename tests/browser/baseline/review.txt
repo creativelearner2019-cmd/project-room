@@ -191,16 +191,10 @@ UIM inventory, Order validation, Complete order, Activation failure handling
 — 4 0 4
 Actions and communications
 ⇥
-Priority actions (2)
+Priority actions (1)
 Specialist input required
 High Priority
 ×
-4 validation questions remain unanswered
-"Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete
+The agent has questions about your documents
+Answer the questions in Project discussion, then review the evidence. 4 questions open: "Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete.
 Answer questions
-Review queue
-Low Priority
-×
-31 items to review
-Proposed, inferred and incomplete items stay out of the spec until reviewed.
-Open review queue

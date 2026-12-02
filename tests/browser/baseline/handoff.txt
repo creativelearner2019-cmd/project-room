@@ -14,30 +14,30 @@ Demo mode — opened outside an AI host. Actions run against a local copy of the
 Maya Devlin (reviewer, approver)
 Lena Fischer (technical lead, reviewer)
 Arjun Rao (release authority)
-Report
+Outcome
 ⤡
-Cartridge preparation scope, source traceability, and engineering handoff artifacts.
+Review the execution result and download generated artifacts.
 📎
 🎙
 ↑
 ⚙ Full Auto • Nov 10, 2026 · Draft · Not approved
 ↻ Generate report
-Report receipt ›
+Outcomes Receipt ›
 DRAFT — NOT APPROVED
-The handoff is a draft until the baseline is approved.
+The outcome is a draft until the approved plan has run.
 Source context, confirmed interpretations, and the approved plan are available. spec.json contains only approved items, approved links, accepted decisions and assumptions, and resolved or formally accepted gaps. Native Design Studio generation, toolchain builds, and deployment are not connected.
-Source documents
+Documents reviewed
 2
-Retained with source references
-Approved plan
-—
-Preparation scope
-Toolchain build
-Not run
-Separate engineering stage
-Input files
+Captured in this case
+Findings resolved
+1
+Plan not approved
+Remaining errors
+4
+5 original findings
+Artifacts generated
 6
-Ready for engineering review
+Ready to download
 Completed on your behalf
 Captured source context
 2 source documents retained for cartridge preparation.
@@ -68,15 +68,39 @@ Pending
 5. Findings and decisions
 6. Execution
 7. Traceability
-Cartridge artifacts
-Generation inputs are available; workspace and build outputs are pending.
-Packaging agent · COM generation inputs and delivery status
-Artifact Status Summary Download
-Approved specification (spec.json) Draft Reviewed source records; approved spec.json pending baseline approval. ⤓
-Evidence manifest Draft Source references for every included element. ⤓
-Validation report Not run Schema, cross-reference and mandatory-field checks. ⤓
-Generation summary Draft Scope, included and excluded items, assumptions, warnings. ⤓
-COM workspace Not generated Produced by the cartridge generator from the released bundle.
+Generated artifacts
+Your resolution documents are ready
+The agent verified the approved changes and generated 6 artifacts for your review and download. Until the baseline is approved, spec.json is marked as a draft.
+Ready to download
+JSON · DRAFT-NOT-APPROVED-spec.json
+Cartridge specification
+Approved items and links for the Design Studio generator
+Download
+Ready to download
+MD · report.md
+Outcome report
+What was reviewed, decided and generated
+Download
+Ready to download
+JSON · evidence-manifest.json
+Evidence and traceability
+Every approved item with its source references
+Download
+Ready to download
+JSON · validation-report.json
+Validation report
+Schema, cross-reference, mandatory and ontology checks
+Download
+Ready to download
+JSON · plan.json
+Approved resolution plan
+The plan with its tasks and outputs
+Download
+Ready to download
+JSONL · audit.jsonl
+Execution audit trail
+Capture, review, approval, and execution history
+Download
 • 2 source documents · Plan v1 not approved
 Download all artifacts
 Gates

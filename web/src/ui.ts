@@ -3,7 +3,7 @@ import type { El, Kid as VKid } from "./vdom";
 import { createRef } from "preact";
 import { Model } from "./model";
 import { Rules } from "./rules";
-import type { Result, Room } from "./rules";
+import type { Finding, Result, Room } from "./rules";
 import type { Backend } from "./bridge";
 import { createProject, uploadDrawer } from "./screens-intake";
 import { agentBusy, deleteProject, dismiss, editProjectDrawer, emailEditor, isDismissed, micButton, panelCollapsed, setPanelCollapsed, undismissAll } from "./screens-extra";
@@ -174,28 +174,35 @@ export function actionsPanel(c: Ctx) {
     const firsts = Object.keys(per).map(k => [...pf].sort((a, b) => b.updated.localeCompare(a.updated)).find(p => p.status === k)).filter(Boolean) as typeof pf;
     firsts.forEach(p => act("Projects", "High", `${per[p.status][0]}: ${p.name}`, per[p.status][1], "Open project", () => open(p.id)));
   }
+  // one primary action per state, worded as in the recording; the review queue and release steps follow when they apply
   if (c.screen !== "home") {
-  if (!r.sources.length) act("Documents", "Low", "No documents captured", "Validation has not started because the project has no source records.", "Capture documents", () => uploadDrawer(c));
-  if (c.screen !== "room" && c.screen !== "home") aiSteps(r).forEach(askAct);
-  const qs = Rules.openFindings(r);
-  if (qs.length) act("Specialist input required", "High", `${plural(qs.length, "validation question")} remain${qs.length === 1 ? "s" : ""} unanswered`, qs.length === 1 ? `${qs[0].title} accounts for the single finding.` : qs.map(f => f.title).join("; "), "Answer questions", () => openQuestions(c));
-  else if (r.interpretations.length && !Rules.interpsConfirmed(r)) { const n = r.interpretations.filter(x => x.status !== "confirmed").length;
-    act("Interpretation confirmation required", "High", "Interpretations awaiting confirmation", `${plural(n, "interpretation")} remain${n === 1 ? "s" : ""} unconfirmed. ${r.interpretations.find(x => x.status !== "confirmed")?.headline || ""}`, "Review interpretations", () => openInterpretation(c)); }
-  const queue = r.nodes.filter(n => ["proposed", "inferred", "conflict", "incomplete", "rework"].includes(n.status));
-  if (queue.length) act("Review queue", qs.length ? "Low" : "High", `${plural(queue.length, "item")} to review`, "Proposed, inferred and incomplete items stay out of the spec until reviewed.", "Open review queue", () => c.go("review"));
-  if (r.plan.status !== "approved" && r.plan.tasks.length && Rules.interpsConfirmed(r)) act("Your approval required", "High", `Execution plan v${r.plan.version} awaits approval`, "The cartridge preparation scope is ready. Execution awaits your approval.", "Review resolution plan", () => c.go("plan"));
-  if (r.plan.status === "approved" && r.plan.run?.status !== "running" && r.plan.tasks.some(t => ["needs_package", "ready", "output_review"].includes(Rules.taskState(r, t).state)))
-    act("Execution", "High", "Tasks need your input", "Approve input packages or task outputs to continue.", "Open plan board", () => c.go("plan"));
-  if (!Rules.baselineGate(r).length) act("Your approval required", "High", "Requirement baseline ready", "All gates pass. Approve the baseline to finalise spec.json.", "Open handoff", () => c.go("handoff"));
-  if (r.baseline.status === "approved" && !r.handoff.released) act("Release", "High", "Bundle ready for release", "A release authority other than the baseline approver releases it.", "Open handoff", () => c.go("handoff"));
-  if (r.handoff.released) act("Cartridge preparation complete", "Low", "COM generation inputs and report ready", "Source context, confirmed interpretations, and the approved plan are in the bundle.", "View report", () => c.go("handoff"));
+    const qs = Rules.openFindings(r);
+    const confirmAll = async () => {
+      for (const it of r.interpretations.filter(x => x.status !== "confirmed")) if (!(await c.act("confirm_interpretation", { interp_id: it.id }))) return;
+      if (c.be.mode === "host" && !r.plan.tasks.length) await sendAsk(c, "Ask the assistant to propose a plan", promptPlan(c.room), "Interpretation confirmed. Asked the assistant to prepare the resolution plan.");
+    };
+    if (!r.sources.length) act("Documents", "Low", "Upload documents for the agent", "The agent starts reviewing as soon as the documents are captured.", "Capture documents", () => uploadDrawer(c));
+    if (c.screen !== "room") aiSteps(r).forEach(askAct);
+    if (qs.length) act("Specialist input required", "High", "The agent has questions about your documents", `Answer the questions in Project discussion, then review the evidence. ${plural(qs.length, "question")} open: ${qs.map(f => f.title).join("; ")}.`, "Answer questions", () => openQuestions(c));
+    else if (r.interpretations.length && !Rules.interpsConfirmed(r)) act("Your next step", "Low", "Review evidence and interpretation", "Review the source evidence and proposed interpretation. Confirm when ready; the agent then prepares the resolution plan.", "Confirm interpretation", confirmAll);
+    if (r.plan.status !== "approved" && r.plan.tasks.length && Rules.interpsConfirmed(r)) act("Your approval required", "High", `Review execution plan v${r.plan.version}`, "The agent generated the plan. Open the execution screen to approve and start it.", "Execute plan", () => c.go("plan"));
+    if (r.plan.status === "approved" && r.plan.run?.status !== "running" && r.plan.tasks.some(t => ["needs_package", "ready", "output_review"].includes(Rules.taskState(r, t).state)))
+      act("Execution", "High", "Tasks need your input", "Approve input packages or task outputs to continue.", "Open resolution plan", () => c.go("plan"));
+    const queue = r.nodes.filter(n => ["proposed", "inferred", "conflict", "incomplete", "rework"].includes(n.status));
+    if (queue.length && !qs.length && (Rules.interpsConfirmed(r) || !r.interpretations.length)) act("Review queue", "Low", `${plural(queue.length, "item")} to review`, "Proposed, inferred and incomplete items stay out of the spec until reviewed.", "Open review queue", () => c.go("review"));
+    if (!Rules.baselineGate(r).length) act("Your approval required", "High", "Requirement baseline ready", "All gates pass. Approve the baseline to finalise spec.json.", "View outcome", () => c.go("handoff"));
+    if (r.baseline.status === "approved" && !r.handoff.released) act("Release", "High", "Bundle ready for release", "A release authority other than the baseline approver releases it.", "View outcome", () => c.go("handoff"));
+    if (r.handoff.released || (r.plan.tasks.length && r.plan.tasks.every(t => t.status === "done")))
+      act("Resolution complete", "Low", "Your outcome and artifacts are ready", "Review the execution result and download the resolution package.", "View outcome", () => c.go("handoff"));
   }
+  // while the agent works the panel steps aside, as in the recording: nothing needs the person until it finishes
+  if (c.screen !== "home" && agentBusy(r)) return null;
   if (panelCollapsed()) return h("aside", { class: "side collapsed" }, h("button", { class: "card expand", onclick: () => { setPanelCollapsed(false); c.go(c.screen, c.param); }, "aria-label": `Show actions (${acts.length})`, title: "Show actions and communications" },
     h("span", {}, "⇤"), acts.length ? h("span", { class: "badge" }, String(acts.length)) : null));
   return h("aside", { class: "side" }, h("div", { class: "card" },
     h("h4", {}, "Actions and communications", h("button", { class: "linkish", onclick: () => { setPanelCollapsed(true); c.go(c.screen, c.param); }, "aria-label": "Collapse panel", title: "Collapse panel" }, "⇥")),
     c.screen === "home" ? h("div", { class: "newp", role: "button", tabindex: 0, onclick: () => createProject(c), onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); createProject(c); } } },
-      h("span", {}, "◎"), h("div", { style: "flex:1" }, h("b", {}, "New project"), h("small", {}, "Add source context for SCD development")), h("span", {}, "›")) : null,
+      h("span", {}, "◎"), h("div", { style: "flex:1" }, h("b", {}, "New project"), h("small", {}, "Capture documents and start an agent review")), h("span", {}, "›")) : null,
     h("div", { class: "prio" }, `Priority actions (${acts.length})`), acts.length ? acts : h("p", { class: "empty" }, "Nothing needs you right now."),
     hidden ? h("button", { class: "linkish", style: "margin-top:8px", onclick: () => { undismissAll(r); c.go(c.screen, c.param); } }, `Show ${plural(hidden, "dismissed action")}`) : null,
     r.handoff.released && c.screen !== "home" ? h("div", {}, h("div", { class: "prio", style: "margin-top:22px" }, "Communications"),
@@ -203,19 +210,46 @@ export function actionsPanel(c: Ctx) {
         h("span", {}, h("small", {}, "Email"), h("b", {}, "COM generation inputs ready"), h("span", {}, `${r.room.name}: the COM generation inputs and report are available.`)))) : null));
 }
 
-// One question at a time, as a conversation (wireframe p7): the question, the sample answer, and a composer.
-export function openQuestions(c: Ctx, onlyId?: string) {
-  const r = c.room; const all = Rules.openFindings(r); const f = all.find(x => x.id === onlyId) || all[0];
+// Project discussion (the recording): the agent asks one question at a time in a chat beside the page. The answered
+// questions stay in the transcript; "Use sample answer" fills the composer, "Answer remaining with samples" answers the rest.
+// With `correct`, the same chat takes a correction to the interpretation of an answered finding.
+export function openQuestions(c: Ctx, onlyId?: string, opts: { correct?: Finding } = {}) {
+  const r = c.room; const all = Rules.openFindings(r);
+  const cur = opts.correct ? undefined : all.find(x => x.id === onlyId) || all[0];
+  const answered = r.findings.filter(f => f.status === "resolved" && f.answer);
   const ref = createRef<HTMLTextAreaElement>();
-  const body = !f ? h("p", { class: "empty" }, "No open questions.") : h("div", {},
-    h("div", { class: "meta", style: "margin-bottom:6px" }, `Question ${all.indexOf(f) + 1} of ${all.length} · ${f.id} · ${f.category} · owner ${f.owner}`),
-    h("div", { class: "chat" }, h("span", { class: "av", "aria-hidden": "true" }, "◒"), h("div", { class: "bubble" }, h("p", { style: "margin:0" }, f.explanation), h("p", { style: "margin:8px 0 0;font-weight:600" }, f.question))),
-    f.sample ? h("button", { class: "suggest", onclick: () => { ref.current!.value = f.sample; ref.current!.focus(); } }, h("b", {}, "› Use sample answer"), h("span", {}, f.sample)) : null,
-    all.length > 1 ? h("div", { class: "btns" }, all.filter(x => x.id !== f.id).map(x => h("button", { class: "linkish", onclick: () => openQuestions(c, x.id) }, `${x.id}: ${x.title}`))) : null);
-  const send = async () => { if (f && (await c.act("answer_question", { finding_id: f.id, answer: ref.current!.value }))) { c.close(); if (Rules.openFindings(c.room).length) openQuestions(c); } };
-  const foot = f ? h("div", {}, h("div", { class: "compose" }, h("span", { class: "ring", "aria-hidden": "true" }), h("textarea", { ref, rows: 2, placeholder: "Describe your answer", "aria-label": "Answer" }), btn("Send", send, "quiet")),
-    h("div", { class: "note" }, "Answers are saved as human rationale, with your name and the time, in the room's audit log.")) : undefined;
-  c.drawer("Answer Validation Questions", body, foot);
+  const bot = (...kids: VKid[]) => h("div", { class: "chat" }, h("span", { class: "av", "aria-hidden": "true" }, "◒"), h("div", { class: "bubble" }, ...kids));
+  const mine = (text: string) => h("div", { class: "chat me" }, h("div", { class: "bubble mine" }, text));
+  const transcript = answered.flatMap(f => [bot(h("p", {}, `${f.explanation} ${f.question}`)), mine(f.answer!),
+    bot(h("p", {}, `Recorded the answer to ${f.id} (${f.title}) for the proposed plan. The original document is unchanged; execution still requires approval.`))]);
+  const withSample = all.filter(x => x.sample);
+  const answerRest = async () => {
+    for (const f of withSample) if (!(await c.act("answer_question", { finding_id: f.id, answer: f.sample }))) break;
+    c.close(); openQuestions(c);
+  };
+  const tail: VKid[] = opts.correct
+    ? [bot(h("p", {}, `What should change in the interpretation of ${opts.correct.title}? The current answer is “${opts.correct.answer}”. Describe the correction; the agent revises the interpretation and asks you to confirm it again.`))]
+    : cur ? [bot(h("div", { class: "meta" }, `Question ${all.indexOf(cur) + 1} of ${all.length} · ${cur.id} · ${cur.category} · owner ${cur.owner}`),
+        h("p", { style: "margin:6px 0 0" }, cur.explanation), h("p", { style: "margin:8px 0 0;font-weight:600" }, cur.question),
+        cur.sample ? h("p", { style: "margin:8px 0 0" }, `Proposed value: ${cur.sample}. Reply “confirm” to use it, or enter the verified value.`) : null),
+      cur.sample ? h("button", { class: "suggest", onclick: () => { ref.current!.value = cur.sample!; ref.current!.focus(); } }, h("b", {}, "› Use sample answer"), h("span", {}, cur.sample)) : null,
+      withSample.length > 1 ? h("button", { class: "suggest", onclick: answerRest }, h("b", {}, "› Answer remaining with samples"), h("span", {}, "Save the answers, then review evidence and interpretation.")) : null,
+      all.length > 1 ? h("div", { class: "btns" }, all.filter(x => x.id !== cur.id).map(x => h("button", { class: "linkish", onclick: () => openQuestions(c, x.id) }, `${x.id}: ${x.title}`))) : null]
+    : [bot(h("p", {}, answered.length ? "All specialist questions are answered. Review the evidence and the proposed interpretation, then select Confirm interpretation. The agent prepares the resolution plan only after that confirmation." : "No open questions."))];
+  const send = async () => {
+    const v = ref.current!.value.trim();
+    if (opts.correct) { if (await c.act("correct_interpretation", { text: `${opts.correct.id} ${opts.correct.title}: ${v}` })) c.close(); return; }
+    if (!cur) return;
+    const answer = /^confirm$/i.test(v) && cur.sample ? cur.sample : v;
+    if (await c.act("answer_question", { finding_id: cur.id, answer })) { c.close(); openQuestions(c); }
+  };
+  const body = h("div", { class: "discussion" }, h("div", { class: "meta", style: "margin:-4px 0 14px" }, "SCD Developer Assistant · Specialist input"), ...transcript, ...tail);
+  const foot = opts.correct || cur ? h("div", {}, h("div", { class: "compose" }, h("span", { class: "ring", "aria-hidden": "true" }),
+      h("textarea", { ref, rows: 2, placeholder: opts.correct ? "Describe the correction" : "Use a sample answer or enter the verified value", "aria-label": "Answer",
+        onkeydown: (e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } } }), btn("Send", send, "quiet")),
+    h("div", { class: "note" }, "Answers are saved with your name and the time in the room's audit log. No external specialist is contacted.")) : undefined;
+  c.drawer("Project discussion", body, foot);
+  setTimeout(() => { const b = document.querySelector(".drawer .body"); if (b) b.scrollTop = b.scrollHeight; }, 0);
 }
 
 export function download(name: string, text: string) {

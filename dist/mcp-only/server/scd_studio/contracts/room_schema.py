@@ -41,6 +41,7 @@ class PortfolioItem(BaseModel):
     status: str
     updated: str
     folder: str | None = None
+    documents: int | None = Field(None, ge=0)
 
 
 class Baseline(BaseModel):

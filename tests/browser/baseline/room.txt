@@ -23,44 +23,67 @@ Owner: Maya Devlin · Last updated: Nov 10, 2026, 10:30 AM
 📎
 🎙
 ↑
-4 open questions must be answered before the cartridge plan.
-The agent is clarifying source details that inform the cartridge scope.
+4 validation errors. Answer the questions to continue.
+Prepare the OSM cartridge engineering handoff for Northstar Systems.
+⤢
+Captured documents
+2 documents in this case
+Source documents · PDF, Word, Excel, PowerPoint, Visio, draw.io, Markdown, HTML, CSV, JSON, YAML, images · up to 20 MB each
+connectivity-architecture.md
+Markdown · r1 · Internal
+Reviewed
+🗑
+⋯
+connectivity-service-specification.md
+Markdown · r1 · Internal
+Reviewed
+🗑
+⋯
+Add documents
+⤢
 Validation findings
-5 findings across 2 source documents
-Source review agent · Architecture and service requirements are compared for sequencing, activation prerequisites, and ownership exceptions.
+4 errors need a resolution
+Required settings, ontology rules, conflicts and ownership are checked against the SCD ontology. These checks do not replace engineering review.
 Service orchestration needs a shared interpretation · connectivity-architecture.md
 The architecture shows a logical flow; the service specification defines activation requirements. The two must agree on which governs orchestration.
 Answer: Use the architecture for the flow and the service specification for activation requirements.
 Answer confirmed
 "Access ready" has no completion condition · connectivity-service-specification.md
 Activation waits for access to be ready, but no source says what event or check marks access as ready. OSM needs an explicit condition to release the activation task.
+Question: What exact condition marks access as ready for activation?
 Answer FD-2
 Other decision…
 Needs answer
 Router ownership conflict · connectivity-architecture.md
 The architecture says router configuration applies to every order, but the same section allows customer-managed routers, which the provider cannot configure.
+Question: How should orders with customer-managed routers be handled?
 Answer FD-3
 Other decision…
 Needs answer
 Activation failure behaviour not specified
 No source says what happens when the activation prerequisite check fails. The fulfillment pattern needs a defined exception path before handoff.
+Question: What should happen when the readiness check fails?
 Answer FD-4
 Other decision…
 Needs answer
 CPE router resource mapping incomplete · connectivity-architecture.md
 The CPE router is referenced, but its model, ownership and inventory source are missing, so the Router Configuration RFS cannot be mapped to a resource specification.
+Question: Which CPE router models and inventory source apply?
 Answer FD-5
 Other decision…
 Needs answer
-Captured documents
-2 source documents are available for OSM cartridge preparation.
-Source intake agent · Capture and review
-Document Actions
-connectivity-architecture.md ⋯
-connectivity-service-specification.md ⋯
-Add documents
+⤢
+Evidence and interpretation
+Review the evidence before the agent plans execution
+Select an evidence name to inspect the source, the agent's interpretation, and traceability. Confirm the interpretation from Priority actions when ready.
+Evidence Source document Review state
+Service orchestration needs a shared interpretation connectivity-architecture.md Proposed
+Service flow · The diagram suggests a sequence; its dependencies need clarification. connectivity-architecture.md Proposed
+Service flow · Activation waits for access readiness, but readiness and failure are not defined. connectivity-service-specification.md Proposed
+Review interpretations
+⤢
 Agent activity
-The latest activity records the project state at 10:30 AM.
+Every decision stays visible
 10:30:00 AM
 Answers recorded. Evidence and interpretation prepared from the confirmed answers.
 10:29:00 AM
@@ -102,16 +125,10 @@ WarningEvery fulfillment function says which system executes it. (7)
 WarningEvery fulfillment function that an orchestration stage runs is executed by a subprocess. (2)
 Actions and communications
 ⇥
-Priority actions (2)
+Priority actions (1)
 Specialist input required
 High Priority
 ×
-4 validation questions remain unanswered
-"Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete
+The agent has questions about your documents
+Answer the questions in Project discussion, then review the evidence. 4 questions open: "Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete.
 Answer questions
-Review queue
-Low Priority
-×
-31 items to review
-Proposed, inferred and incomplete items stay out of the spec until reviewed.
-Open review queue

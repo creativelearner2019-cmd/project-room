@@ -13,7 +13,7 @@ from harness import ROOT, browser_page, expect, run  # noqa: E402
 
 AXE = (ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
-SCREENS = ["Projects", "Project room", "Review", "Graph", "Service fulfillment", "Network & resources", "Plan", "Report", "Explore"]
+SCREENS = ["Projects", "Project room", "Review", "Graph", "Service fulfillment", "Network & resources", "Plan", "Outcome", "Explore"]
 STRICT = ["nav.tabs", "nav.rail", ".live"]
 
 

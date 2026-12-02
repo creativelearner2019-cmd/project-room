@@ -29,6 +29,7 @@ name: string
 status: string
 updated: string
 folder?: string
+documents?: number
 [k: string]: any
 }[]
 sources: Source[]

@@ -112,22 +112,22 @@ def act_as(page: Page, person: str) -> None:
 
 
 def answer_all_questions(page: Page) -> None:
-    """Answer every open finding with its sample answer through the Answer questions drawer."""
+    """Answer every open finding with its sample answer through the Project discussion chat."""
     page.get_by_role("navigation", name="Screens").get_by_role("button", name="Project room", exact=True).click()
-    findings = page.locator("section.sec", has=page.locator("h3", has_text=re.compile(r"\d+ findings? across")))
+    findings = page.locator("section.sec", has=page.locator(".sec-label", has_text="Validation findings"))
     for _ in range(12):
         ans = findings.get_by_role("button", name=re.compile(r"^Answer FD-"))
         if not ans.count():
             break
         ans.first.click()
-        d = page.get_by_role("dialog", name="Answer Validation Questions")
+        d = page.get_by_role("dialog", name="Project discussion")
         d.locator("button.suggest", has_text="Use sample answer").first.click()
         d.get_by_role("button", name="Send", exact=True).click()
         toast(page, "Answer recorded. Affected items are back in the review queue.")
         # the drawer may reopen with the remaining questions; close it and use the next finding's button
         page.wait_for_timeout(150)
-        if page.get_by_role("dialog", name="Answer Validation Questions").count():
-            page.get_by_role("dialog", name="Answer Validation Questions").get_by_role("button", name="Close").click()
+        if page.get_by_role("dialog", name="Project discussion").count():
+            page.get_by_role("dialog", name="Project discussion").get_by_role("button", name="Close").click()
     expect(findings.get_by_role("button", name=re.compile(r"^Answer FD-"))).to_have_count(0)
 
 
@@ -174,7 +174,9 @@ def start_full_auto(page: Page) -> None:
 
 
 def wait_run_finished(page: Page, timeout: int = 30000) -> None:
-    expect(page.locator(".runbox").filter(has_text=re.compile("Full Auto run"))).to_have_count(0, timeout=timeout)
+    """The running view goes away when the run ends; a completed run then opens the Outcome, as in the recording."""
+    expect(page.get_by_text("Executing your approved plan")).to_have_count(0, timeout=timeout)
+    page.wait_for_timeout(1200)
 
 
 def ready_for_baseline(page: Page) -> None:
@@ -184,4 +186,5 @@ def ready_for_baseline(page: Page) -> None:
     approve_all_items(page)
     start_full_auto(page)
     wait_run_finished(page)
+    tab(page, "Plan")
     expect(page.get_by_text(re.compile(r"Resolution plan v\d+ completed")).first).to_be_visible()

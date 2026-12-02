@@ -21,7 +21,7 @@ def walk():
         # open the project room
         page.get_by_role("link", name="Northstar Systems").click() if page.get_by_role("link", name="Northstar Systems").count() else page.get_by_text("Northstar Systems").first.click()
         expect(page.get_by_role("heading", name="Northstar Systems")).to_be_visible()
-        expect(page.get_by_text("4 open questions must be answered before the cartridge plan.")).to_be_visible()
+        expect(page.get_by_text("4 validation errors. Answer the questions to continue.")).to_be_visible()
         for s in ["Validation findings", "Captured documents", "Agent activity", "Readiness", "Formal approvals", "Model completeness"]:
             expect(page.get_by_role("heading", name=re.compile(s)).or_(page.locator(".sec-label", has_text=s)).first).to_be_visible()
         page.get_by_role("button", name="View audit log").click()
@@ -64,21 +64,17 @@ def walk():
         d.get_by_role("button", name="Save project").click()
         toast(page, "Created Harbor Fibre Wholesale. Add documents to start.")
 
-        # Capture documents opens straight after, in the page; use the connectivity example
+        # Capture documents opens straight after, in the page; choosing the sample pack uploads it and starts the review at once
         d = card(page, "Capture documents")
-        expect(d.get_by_role("button", name="Upload")).to_be_disabled()
-        d.get_by_role("button", name=re.compile("Use connectivity example")).click()
-        expect(d.get_by_text("business-connectivity-example.md")).to_be_visible()
-        expect(d.get_by_text("Ready", exact=True)).to_be_visible()
+        expect(d).to_contain_text("Document agent · Capture and review")
         d.get_by_label("Classification").select_option("Confidential")
-        d.get_by_role("button", name="Upload").click()
-        expect(d.get_by_text("Uploaded", exact=True)).to_be_visible()
+        d.get_by_role("button", name=re.compile("Use sample pack")).click()
         toast(page, re.compile(r"Uploaded 1 document\."))
-        d.get_by_role("button", name="Close", exact=True).last.click()
+        expect(page.get_by_role("region", name="Capture documents")).to_have_count(0)  # every file accepted: the card closes
 
         # the room shows the new document and the simulated validation activity
         expect(page.get_by_role("heading", name="Harbor Fibre Wholesale", exact=True)).to_be_visible()
-        row = page.locator("tr", has_text="business-connectivity-example.md")
+        row = page.locator(".drow", has_text="business-connectivity-example.md")
         expect(row.locator("a")).to_have_attribute("title", re.compile("Confidential"))
         expect(row).to_contain_text("Awaiting extraction")
         card_ = page.locator(".progress").filter(has_text="Validating documents")
@@ -96,7 +92,7 @@ def walk():
         d = card(page, "Capture documents")
         d.locator("input[type=file]").set_input_files({"name": "old.doc", "mimeType": "application/msword", "buffer": b"\xd0\xcf\x11\xe0"})
         expect(d.get_by_text("Not accepted")).to_be_visible()
-        expect(d.get_by_role("button", name="Upload")).to_be_disabled()
+        expect(d.get_by_role("button", name="Upload")).to_have_count(0)
         d.get_by_role("button", name="Close", exact=True).last.click()
 
         # switching back through the portfolio keeps both rooms

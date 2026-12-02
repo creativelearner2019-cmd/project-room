@@ -64,73 +64,85 @@
       "id": "room-northstar",
       "name": "Northstar Systems",
       "status": "needs_review",
-      "updated": "2026-11-10"
+      "updated": "2026-11-10",
+      "documents": 2
     },
     {
       "id": "room-untitled",
       "name": "Untitled project",
       "status": "capturing",
-      "updated": "2026-11-10"
+      "updated": "2026-11-10",
+      "documents": 0
     },
     {
       "id": "room-harbor",
       "name": "Harbor Fibre",
       "status": "agent_reviewing",
-      "updated": "2026-11-10"
+      "updated": "2026-11-10",
+      "documents": 9
     },
     {
       "id": "room-eastgate",
       "name": "Eastgate Mobile",
       "status": "confirm_interpretation",
-      "updated": "2026-11-09"
+      "updated": "2026-11-09",
+      "documents": 6
     },
     {
       "id": "room-lumen",
       "name": "Lumen Enterprise VPN",
       "status": "agent_planning",
-      "updated": "2026-11-09"
+      "updated": "2026-11-09",
+      "documents": 5
     },
     {
       "id": "room-cobalt",
       "name": "Cobalt SD-WAN",
       "status": "awaiting_approval",
-      "updated": "2026-11-08"
+      "updated": "2026-11-08",
+      "documents": 7
     },
     {
       "id": "room-delta",
       "name": "Delta Broadband",
       "status": "executing",
-      "updated": "2026-11-08"
+      "updated": "2026-11-08",
+      "documents": 4
     },
     {
       "id": "room-summit",
       "name": "Summit Voice",
       "status": "completed",
-      "updated": "2026-11-07"
+      "updated": "2026-11-07",
+      "documents": 3
     },
     {
       "id": "room-pioneer",
       "name": "Pioneer IoT",
       "status": "needs_review",
-      "updated": "2026-11-06"
+      "updated": "2026-11-06",
+      "documents": 6
     },
     {
       "id": "room-vista",
       "name": "Vista Ethernet",
       "status": "needs_review",
-      "updated": "2026-11-05"
+      "updated": "2026-11-05",
+      "documents": 5
     },
     {
       "id": "room-orion",
       "name": "Orion Wholesale",
       "status": "confirm_interpretation",
-      "updated": "2026-11-04"
+      "updated": "2026-11-04",
+      "documents": 4
     },
     {
       "id": "room-meridian",
       "name": "Meridian Cloud Connect",
       "status": "capturing",
-      "updated": "2026-11-03"
+      "updated": "2026-11-03",
+      "documents": 0
     }
   ],
   "sources": [
@@ -141,16 +153,16 @@
       "origin": "Uploaded by Maya Devlin",
       "version": "r1",
       "received": "2026-11-10",
-      "checksum": "sha256:3f9c\u2026a41e",
+      "checksum": "sha256:3f9c…a41e",
       "classification": "Internal",
       "status": "reviewed",
       "sections": [
         {
-          "loc": "\u00a72 Service fulfillment flow",
+          "loc": "§2 Service fulfillment flow",
           "text": "Orders flow through access provisioning, router configuration and service activation. The service activates when access is ready."
         },
         {
-          "loc": "\u00a73 Router ownership",
+          "loc": "§3 Router ownership",
           "text": "Router configuration applies to every order. Router ownership may be provider-managed or customer-managed."
         }
       ]
@@ -162,20 +174,20 @@
       "origin": "Uploaded by Maya Devlin",
       "version": "r1",
       "received": "2026-11-10",
-      "checksum": "sha256:b72d\u202609c3",
+      "checksum": "sha256:b72d…09c3",
       "classification": "Internal",
       "status": "reviewed",
       "sections": [
         {
-          "loc": "\u00a71 Product",
+          "loc": "§1 Product",
           "text": "Business Connectivity is offered as a single product realised by one customer-facing connectivity service."
         },
         {
-          "loc": "\u00a73 Resources",
+          "loc": "§3 Resources",
           "text": "Each order is assigned an access line with a VLAN and an IP block, and terminates on an access port of the aggregation PE router."
         },
         {
-          "loc": "\u00a74 Activation requirements",
+          "loc": "§4 Activation requirements",
           "text": "Activation must not start until access provisioning has completed and the access is ready."
         }
       ]
@@ -188,7 +200,7 @@
       "label": "Business Connectivity",
       "status": "approved",
       "ev": [
-        "S2#\u00a71 Product"
+        "S2#§1 Product"
       ],
       "rationale": "Named as the single product in the specification.",
       "confidence": 0.97,
@@ -202,7 +214,7 @@
       "label": "Business Connectivity",
       "status": "approved",
       "ev": [
-        "S2#\u00a71 Product"
+        "S2#§1 Product"
       ],
       "rationale": "Product family named in the service specification.",
       "confidence": 0.9,
@@ -216,7 +228,7 @@
       "label": "Business connectivity provisioning",
       "status": "approved",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Executable pattern for the order flow in the architecture.",
       "confidence": 0.85,
@@ -230,7 +242,7 @@
       "label": "Connectivity Service",
       "status": "approved",
       "ev": [
-        "S2#\u00a71 Product"
+        "S2#§1 Product"
       ],
       "rationale": "One customer-facing service realises the product.",
       "confidence": 0.95,
@@ -244,7 +256,7 @@
       "label": "Access RFS",
       "status": "approved",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Access provisioning is a distinct technical step.",
       "confidence": 0.92,
@@ -256,8 +268,8 @@
       "label": "Router Configuration RFS",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow",
-        "S1#\u00a73 Router ownership"
+        "S1#§2 Service fulfillment flow",
+        "S1#§3 Router ownership"
       ],
       "rationale": "Router configuration is a distinct step, but ownership is unresolved.",
       "confidence": 0.78,
@@ -269,7 +281,7 @@
       "label": "Access line (VLAN + IP block)",
       "status": "proposed",
       "ev": [
-        "S2#\u00a73 Resources"
+        "S2#§3 Resources"
       ],
       "rationale": "Specification assigns a VLAN and IP block per order.",
       "confidence": 0.88,
@@ -281,7 +293,7 @@
       "label": "Access port",
       "status": "proposed",
       "ev": [
-        "S2#\u00a73 Resources"
+        "S2#§3 Resources"
       ],
       "rationale": "Orders terminate on an access port.",
       "confidence": 0.86,
@@ -293,7 +305,7 @@
       "label": "CPE router",
       "status": "incomplete",
       "ev": [
-        "S1#\u00a73 Router ownership"
+        "S1#§3 Router ownership"
       ],
       "rationale": "Router is referenced but model, ownership and inventory source are not specified.",
       "confidence": 0.55,
@@ -305,7 +317,7 @@
       "label": "Aggregation PE router",
       "status": "inferred",
       "ev": [
-        "S2#\u00a73 Resources"
+        "S2#§3 Resources"
       ],
       "rationale": "Inferred from 'aggregation PE router'; no inventory reference given.",
       "confidence": 0.7,
@@ -327,7 +339,7 @@
       "label": "Router activation (ASAP)",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Router configuration requires an activation system.",
       "confidence": 0.72,
@@ -339,7 +351,7 @@
       "label": "Provision access before router configuration",
       "status": "approved",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Stated order of the flow.",
       "confidence": 0.93,
@@ -351,7 +363,7 @@
       "label": "Activate only when access is ready",
       "status": "proposed",
       "ev": [
-        "S2#\u00a74 Activation requirements"
+        "S2#§4 Activation requirements"
       ],
       "rationale": "Activation prerequisite in the specification.",
       "confidence": 0.9,
@@ -363,7 +375,7 @@
       "label": "Router configuration applies to every order",
       "status": "conflict",
       "ev": [
-        "S1#\u00a73 Router ownership"
+        "S1#§3 Router ownership"
       ],
       "rationale": "Conflicts with customer-managed routers mentioned in the same section.",
       "confidence": 0.65,
@@ -375,8 +387,8 @@
       "label": "Architecture governs flow; specification governs activation",
       "status": "approved",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow",
-        "S2#\u00a74 Activation requirements"
+        "S1#§2 Service fulfillment flow",
+        "S2#§4 Activation requirements"
       ],
       "rationale": "Answer recorded by Maya Devlin to the orchestration question.",
       "confidence": 1,
@@ -388,7 +400,7 @@
       "label": "Customer-managed routers skip configuration",
       "status": "proposed",
       "ev": [
-        "S1#\u00a73 Router ownership"
+        "S1#§3 Router ownership"
       ],
       "rationale": "Proposed resolution of the router ownership conflict.",
       "confidence": 0.74,
@@ -400,7 +412,7 @@
       "label": "Order intake",
       "status": "approved",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "stage": "intake",
       "props": {}
@@ -421,7 +433,7 @@
       "label": "Decompose to CFS / RFS",
       "status": "approved",
       "ev": [
-        "S2#\u00a71 Product"
+        "S2#§1 Product"
       ],
       "stage": "decomposition",
       "props": {}
@@ -432,7 +444,7 @@
       "label": "Provision access",
       "status": "approved",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "stage": "orchestration",
       "props": {}
@@ -443,7 +455,7 @@
       "label": "Configure router",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "stage": "orchestration",
       "props": {}
@@ -454,7 +466,7 @@
       "label": "Activation prerequisite check",
       "status": "incomplete",
       "ev": [
-        "S2#\u00a74 Activation requirements"
+        "S2#§4 Activation requirements"
       ],
       "stage": "activation",
       "rationale": "'Access ready' has no precise completion condition.",
@@ -466,7 +478,7 @@
       "label": "Activate service",
       "status": "proposed",
       "ev": [
-        "S2#\u00a74 Activation requirements"
+        "S2#§4 Activation requirements"
       ],
       "stage": "activation",
       "props": {}
@@ -497,7 +509,7 @@
       "label": "Access bandwidth",
       "status": "proposed",
       "ev": [
-        "S2#\u00a71 Product"
+        "S2#§1 Product"
       ],
       "rationale": "Commercial bandwidth chosen on the product.",
       "confidence": 0.7,
@@ -511,7 +523,7 @@
       "label": "Service bandwidth",
       "status": "proposed",
       "ev": [
-        "S2#\u00a73 Resources"
+        "S2#§3 Resources"
       ],
       "rationale": "Bandwidth realised on the access line.",
       "confidence": 0.65,
@@ -525,7 +537,7 @@
       "label": "Business connectivity order",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Product order that carries the connectivity product.",
       "confidence": 0.7,
@@ -539,7 +551,7 @@
       "label": "Business connectivity order item",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "One order item per connectivity product.",
       "confidence": 0.7,
@@ -551,7 +563,7 @@
       "label": "Business connectivity orchestration",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Process that orders provisioning before activation.",
       "confidence": 0.7,
@@ -563,7 +575,7 @@
       "label": "Fulfillment sequence",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Provisioning stage, then activation stage.",
       "confidence": 0.7,
@@ -575,7 +587,7 @@
       "label": "Provision stage",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Runs access provisioning and router configuration.",
       "confidence": 0.7,
@@ -587,7 +599,7 @@
       "label": "Activate stage",
       "status": "proposed",
       "ev": [
-        "S2#\u00a74 Activation requirements"
+        "S2#§4 Activation requirements"
       ],
       "rationale": "Runs activation once access is ready.",
       "confidence": 0.7,
@@ -599,7 +611,7 @@
       "label": "Provision access subprocess",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Executes the provision-access function.",
       "confidence": 0.7,
@@ -611,7 +623,7 @@
       "label": "Send access request",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Calls UIM to assign the access line.",
       "confidence": 0.7,
@@ -623,7 +635,7 @@
       "label": "Confirm access readiness",
       "status": "proposed",
       "ev": [
-        "S2#\u00a74 Activation requirements"
+        "S2#§4 Activation requirements"
       ],
       "rationale": "Operator confirms access is ready when the automatic check is unavailable.",
       "confidence": 0.7,
@@ -635,7 +647,7 @@
       "label": "Access request",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Builds the UIM assignment request.",
       "confidence": 0.7,
@@ -647,7 +659,7 @@
       "label": "Provisioning operator",
       "status": "proposed",
       "ev": [
-        "S2#\u00a74 Activation requirements"
+        "S2#§4 Activation requirements"
       ],
       "rationale": "Works the readiness confirmation task.",
       "confidence": 0.7,
@@ -659,7 +671,7 @@
       "label": "Decompose to provisioning",
       "status": "proposed",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow"
+        "S1#§2 Service fulfillment flow"
       ],
       "rationale": "Sends the order item to provisioning and router configuration.",
       "confidence": 0.7,
@@ -671,7 +683,7 @@
       "label": "No cancellation after activation",
       "status": "proposed",
       "ev": [
-        "S2#\u00a74 Activation requirements"
+        "S2#§4 Activation requirements"
       ],
       "rationale": "Cancellation is limited once activation has run.",
       "confidence": 0.7,
@@ -1040,8 +1052,8 @@
       "blocks": "plan",
       "status": "resolved",
       "ev": [
-        "S1#\u00a72 Service fulfillment flow",
-        "S2#\u00a74 Activation requirements"
+        "S1#§2 Service fulfillment flow",
+        "S2#§4 Activation requirements"
       ],
       "question": "Which sources should govern the orchestration interpretation?",
       "sample": "Use the architecture for the flow and the service specification for activation requirements.",
@@ -1063,7 +1075,7 @@
       "blocks": "plan",
       "status": "open",
       "ev": [
-        "S2#\u00a74 Activation requirements"
+        "S2#§4 Activation requirements"
       ],
       "question": "What exact condition marks access as ready for activation?",
       "sample": "Provisioning succeeds and the router passes a reachability check.",
@@ -1083,7 +1095,7 @@
       "blocks": "plan",
       "status": "open",
       "ev": [
-        "S1#\u00a73 Router ownership"
+        "S1#§3 Router ownership"
       ],
       "question": "How should orders with customer-managed routers be handled?",
       "sample": "Skip router configuration for customer-managed routers.",
@@ -1122,7 +1134,7 @@
       "blocks": "handoff",
       "status": "open",
       "ev": [
-        "S1#\u00a73 Router ownership"
+        "S1#§3 Router ownership"
       ],
       "question": "Which CPE router models and inventory source apply?",
       "sample": "Provider-managed CPE from the standard catalog; inventory held in UIM.",

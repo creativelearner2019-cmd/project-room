@@ -19,7 +19,7 @@ export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: 
 // rule), sends ui/message, and reports size changes to the host itself (autoResize).
 export class HostBackend implements Backend {
   mode: "host" = "host"; theme?: string; initialView?: any;
-  private app = new App({ name: "scd-studio-ui", version: "0.3.0" }, {}, { autoResize: true });
+  private app = new App({ name: "scd-studio-ui", version: "0.3.1" }, {}, { autoResize: true });
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
   constructor() {
     this.first = new Promise(res => (this.resolveFirst = res));
@@ -51,7 +51,7 @@ export class DemoBackend implements Backend {
   constructor(seed: Room) { this.r = Rules.normalize(JSON.parse(JSON.stringify(seed))); this.r.room.status = Rules.roomStatus(this.r); this.rooms.set(this.r.room.id, this.r); }
   private syncPortfolio() {
     const known = this.r.portfolio.filter(p => !this.rooms.has(p.id));
-    const mine = [...this.rooms.values()].map(x => ({ id: x.room.id, name: x.room.name, status: Rules.roomStatus(x), updated: x.room.updated.slice(0, 10) }));
+    const mine = [...this.rooms.values()].map(x => ({ id: x.room.id, name: x.room.name, status: Rules.roomStatus(x), updated: x.room.updated.slice(0, 10), documents: x.sources.filter(s => !["superseded", "withdrawn"].includes(s.status)).length }));
     this.r.portfolio = [...mine, ...known].sort((a, b) => b.updated.localeCompare(a.updated));
   }
   async load() { return this.copy(); }

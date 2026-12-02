@@ -105,7 +105,8 @@ def _portfolio() -> list[dict]:
             seen.add(key)
             d = json.loads((f / "room.json").read_text(encoding="utf-8"))
             st = Room(f).snapshot()["room"]["status"] if f.resolve() == _active_folder().resolve() else _quick_status(d)
-            out.append({"id": d["room"]["id"], "name": d["room"]["name"], "status": st, "updated": (d["room"].get("updated") or "")[:10], "folder": key})
+            docs = sum(1 for x in d.get("sources", []) if x.get("status") not in ("superseded", "withdrawn"))
+            out.append({"id": d["room"]["id"], "name": d["room"]["name"], "status": st, "updated": (d["room"].get("updated") or "")[:10], "folder": key, "documents": docs})
         except (OSError, ValueError, KeyError):
             continue
     return sorted(out, key=lambda x: x["updated"], reverse=True)

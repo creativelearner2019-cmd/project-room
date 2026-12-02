@@ -113,6 +113,10 @@
           },
           "folder": {
             "type": "string"
+          },
+          "documents": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [

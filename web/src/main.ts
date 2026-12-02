@@ -36,7 +36,7 @@ export function openScreenMessage(sc: string, p?: string): string {
 
 export const SCREENS: [string, string, (c: Ctx) => Kid][] = [
   ["home", "Projects", screenHome], ["room", "Project room", screenRoom], ["review", "Review", screenReview], ["graph", "Graph", screenGraph],
-  ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["plan", "Plan", screenPlan], ["handoff", "Report", screenHandoff], ["explore", "Explore", screenExplore],
+  ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["plan", "Plan", screenPlan], ["handoff", "Outcome", screenHandoff], ["explore", "Explore", screenExplore],
 ];
 /** One entry of the screen switcher or the rail. The current screen carries aria-current="page"; a screen this
  *  page doesn't carry says where it opens, in its accessible name and tooltip, and shows ↗ (hidden from screen readers). */
@@ -57,7 +57,7 @@ function focusScreen() {
     t.focus({ preventScroll: true });
   });
 }
-export const WIDE = new Set(["graph", "sf", "nrm", "explore", "plan", "handoff"]);
+export const WIDE = new Set(["graph", "sf", "nrm", "explore", "handoff"]);
 
 interface Overlay { kind: "drawer" | "sheet" | "inline"; title: string; sub?: string; body: Kid; footer?: Kid }
 interface Toast { m: string; err: boolean; id: number }
@@ -185,7 +185,7 @@ export const App = {
         "aria-pressed": !panelCollapsed(), onclick: () => { setPanelCollapsed(!panelCollapsed()); this.paint(); } }, "◫"),
       nb("home", "Projects", "‹"), nb("room", "Project room", "‹›"), nb("review", "Review", "☑"),
       h("div", { class: "railsep", "aria-hidden": "true" }),
-      nb("graph", "Graph", "⌘"), nb("sf", "Service fulfillment", "⇢"), nb("nrm", "Network & resources", "⧉"), nb("plan", "Plan", "☰"), nb("handoff", "Report", "▤"), nb("explore", "Explore", "◎"),
+      nb("graph", "Graph", "⌘"), nb("sf", "Service fulfillment", "⇢"), nb("nrm", "Network & resources", "⧉"), nb("plan", "Plan", "☰"), nb("handoff", "Outcome", "▤"), nb("explore", "Explore", "◎"),
       h("div", { class: "grow" }),
       h("button", { title: "Theme", "aria-label": "Switch between light and dark theme", onclick: () => { const nt = document.documentElement.dataset.theme === "light" ? "dark" : "light"; localStorage.setItem("scd-theme", nt); applyTheme(nt); } }, "☾"),
       h("div", { class: "avatar", title: r.user.name }, r.user.initials || r.user.name.split(" ").map(x => x[0]).join("")));
@@ -194,7 +194,7 @@ export const App = {
         r.people.map(p => h("option", { value: p.id, selected: p.name === r.user.name }, `${p.name} (${p.roles.join(", ").replace(/_/g, " ")})`)))) : null;
     const main = h("main", { class: "main" }, demo, fn(c));
     const pushed = this.overlay?.kind === "drawer";
-    const shell = h("div", { class: `shell ${WIDE.has(this.screen) ? "wide" : ""} ${!WIDE.has(this.screen) && panelCollapsed() ? "collapsed" : ""} ${pushed ? "pushed" : ""}` }, main, WIDE.has(this.screen) ? null : actionsPanel(c));
+    const shell = h("div", { class: `shell ${WIDE.has(this.screen) ? "wide" : ""} ${!WIDE.has(this.screen) && panelCollapsed() ? "collapsed" : ""} ${pushed ? "pushed" : ""}` }, main, WIDE.has(this.screen) || pushed ? null : actionsPanel(c));  // the discussion beside the page takes the panel's place, as in the recording
     const t = this.toastNow;
     render(h("div", { style: "display:contents" }, h("div", { class: "strip" }), rail, shell, this.overlay ? this.overlayView(this.overlay) : null,
       // Two live regions that stay in the page, so screen readers announce each message as it appears:

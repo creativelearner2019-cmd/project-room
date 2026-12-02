@@ -66,6 +66,7 @@ export function progressPanel(c: Ctx, kinds?: string[]): El | null {
       h("button", { class: "x", onclick: toggle, "aria-expanded": true, "aria-label": "Hide progress", title: "Hide progress" }, "×")),
     h("div", { class: "body" },
       running && !stale ? h("p", { class: "working" }, liveSince(p.started)) : null,
+      running && ["validating", "extracting"].includes(p.kind) ? h("p", { class: "note", style: "margin:0 0 8px" }, "No specialist action is needed while the agent works.") : null,
       steps, running && queued ? h("p", { class: "queued" }, `${plural(queued, "step")} queued`) : null,
       running || p.status === "paused" ? h("div", { class: "btns" }, btn("Resume activity", resume, "", !canResume, canResume ? "" : "The agent is still working; resume is offered if it stops reporting.")) : null));
 }
@@ -240,12 +241,13 @@ export function editProjectDrawer(c: Ctx) {
   const split = (s: string) => s.split(",").map(x => x.trim()).filter(Boolean);
   const saveIt = async () => { if (await c.act("update_room", { name: v("name"), owner: v("owner"), description: v("desc"), lifecycle: v("life"), release: v("rel"), workspace_baseline: v("base"), participants: split(v("parts")), jira_refs: split(v("jira")) })) c.close(); };
   // inline card in the page (wireframe p23): two-column fields, Delete project on the left, Cancel and Save on the right
-  c.inline("Edit Project", "", h("div", {},
+  c.inline("Edit Project", "", h("div", { class: "createp" }, h("h3", { class: "ulh" }, "Basic Info"),
     h("div", { class: "grid2 tight" }, f("Project name", h("input", { ref: refs.name, defaultValue: r.name })), f("Project owner", h("input", { ref: refs.owner, defaultValue: r.owner }))),
     f("Project description", h("textarea", { ref: refs.desc, rows: 2, value: r.description || r.purpose || "" })),
     h("div", { class: "grid2 tight" }, f("Lifecycle state", h("select", { ref: refs.life, defaultValue: r.lifecycle || "Draft" }, ["Draft", "Active", "On hold", "Closed"].map(x => h("option", { value: x, selected: (r.lifecycle || "Draft") === x }, x)))),
-      f("Participants", h("input", { ref: refs.parts, defaultValue: (r.participants || []).join(", "), placeholder: "Names separated by commas" })),
-      f("Jira references", h("input", { ref: refs.jira, defaultValue: (r.jiraRefs || []).join(", "), placeholder: "e.g. SCD-104, SCD-108" })),
+      f("Participants", h("input", { ref: refs.parts, defaultValue: (r.participants || []).join(", "), placeholder: "Names separated by commas" }))),
+    h("h3", { class: "ulh" }, "Related Context"),
+    h("div", { class: "grid2 tight" }, f("Jira references", h("input", { ref: refs.jira, defaultValue: (r.jiraRefs || []).join(", "), placeholder: "e.g. SCD-104, SCD-108" })),
       f("Release", h("input", { ref: refs.rel, defaultValue: r.release || "" })),
       f("Workspace baseline", h("input", { ref: refs.base, defaultValue: r.workspaceBaseline || "" }))),
     h("details", { class: "adjust" }, h("summary", {}, "People, roles and team sharing"), peopleEditor(c), teamPanel(c))),
@@ -395,7 +397,7 @@ function Editor({ edRef, html }: { edRef: RefObject<HTMLDivElement>; html: strin
 export async function deleteProject(c: Ctx, id: string, name: string) {
   if (id !== c.room.room.id) { const sel = await c.callRaw("select_room", { room_id: id }); if (!sel.ok) return c.toast(sel.message, true); }
   const res = await c.callRaw("delete_room", { confirm_name: name }); c.toast(res.message, !res.ok);
-  if (res.ok) c.setRoom(res.room, "home", false);
+  if (res.ok) { const list = c.screen === "home" && c.param === "all"; c.setRoom(res.room, "home", false); if (list) c.go("home", "all"); }  // deleting from the full list stays on it
 }
 function DeleteZone({ c, name }: { c: Ctx; name: string }) {
   return h("button", { class: "btn delete", onclick: () => deleteProject(c, c.room.room.id, name), title: "Moves the project folder to the trash folder; it can be restored from there." }, "🗑 Delete project");

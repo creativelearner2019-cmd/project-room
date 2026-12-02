@@ -19,22 +19,31 @@ Welcome, Maya Devlin
 📎
 🎙
 ↑
-6 projects are waiting on answers, interpretation confirmation, or plan approval.
-1 of 12 projects have completed cartridge preparation. 3 projects awaiting your answers; 2 projects awaiting interpretation confirmation; 1 project awaiting plan approval; 2 projects awaiting documents; 3 projects being processed by the agent.
+1 of 12 projects complete. 6 need attention.
+3 projects awaiting your answers; 2 projects awaiting interpretation confirmation; 1 project awaiting plan approval; 2 projects awaiting documents; 3 projects being processed by the agent.
 Projects
-12 projects with saved review and execution status.
-Showing the 5 most recently updated projects.
-Project Status
-Northstar Systems Needs review
-Untitled project Capturing documents
-Harbor Fibre Agent reviewing
-Eastgate Mobile Confirm interpretation
-Lumen Enterprise VPN Agent preparing plan
+Pick up where you left off.
+Your recent projects, document reviews, and completed resolutions.
+Northstar Systems
+2 documents
+Needs review
+Untitled project
+0 documents
+Capturing documents
+Harbor Fibre
+9 documents
+Agent reviewing
+Eastgate Mobile
+6 documents
+Confirm interpretation
+Lumen Enterprise VPN
+5 documents
+Agent preparing plan
 View all projects
 New project
 Project status
-Specialist answers accounts for the largest share of waiting projects.
-3 of 11 waiting projects are awaiting specialist answers. Source questions are awaiting answers for the cartridge scope.
+Open projects are waiting on specialist answers and source documents.
+Answer validation questions to unblock document review. Add source documents to start reviews that have not begun.
 Needs specialist input
 Agent working
 Capturing documents
@@ -44,7 +53,7 @@ Actions and communications
 ⇥
 ◎
 New project
-Add source context for SCD development
+Capture documents and start an agent review
 ›
 Priority actions (3)
 Projects

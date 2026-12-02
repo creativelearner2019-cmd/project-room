@@ -7,7 +7,7 @@ import type { Finding, Room, Source } from "./rules";
 import { askBox, btn, fmt, header, headline, nextStepBanner, openQuestions, pill, plural, roomPill, sec, time } from "./ui";
 import type { Ctx } from "./ui";
 import { createProject, uploadDrawer } from "./screens-intake";
-import { agentBusy, artifactFiles, deleteProject, docMenu, downloadBlob, emailEditor, progressPanel, zip } from "./screens-extra";
+import { agentBusy, artifactFiles, deleteProject, docMenu, downloadBlob, emailEditor, progressPanel, withdrawDrawer, zip } from "./screens-extra";
 import { interpretationCard } from "./screens-review";
 import { diffTable, ontologyPanel } from "./screens-model2";
 
@@ -40,9 +40,6 @@ export function screenHome(c: Ctx): El {
     shown.map(p => { const a0 = ang, a1 = ang + (p.n / total) * Math.PI * 2; ang = a1; const big = a1 - a0 > Math.PI ? 1 : 0;
       const d = shown.length === 1 ? `M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0` : `M${cx} ${cy}L${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)}A${R} ${R} 0 ${big} 1 ${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)}Z`;
       return s("path", { d, fill: p.col, stroke: "var(--bg-bottom)", "stroke-width": 1.5 }, s("title", {}, `${p.l}: ${p.n}`)); }));
-  const needs = cnt(["needs_review"]); const waitAll = pf.filter(p => p.status !== "completed").length;
-  const chartTitle = needs >= Math.max(...parts.filter(g => g.l !== "Needs specialist input").map(g => g.n), 0) ? "Specialist answers accounts for the largest share of waiting projects."
-    : `${[...parts].sort((a, b) => b.n - a.n)[0].l} accounts for the largest share of waiting projects.`;
   const phrase: [string[], string, string][] = [[["needs_review"], "awaiting your answers", "awaiting your answers"], [["confirm_interpretation"], "awaiting interpretation confirmation", "awaiting interpretation confirmation"],
     [["awaiting_approval", "awaiting_baseline"], "awaiting plan approval", "awaiting plan approval"], [["capturing"], "awaiting documents", "awaiting documents"], [["agent_reviewing", "agent_planning", "executing"], "being processed by the agent", "being processed by the agent"]];
   const subline = `${done} of ${pf.length} projects have completed cartridge preparation. ` + phrase.map(([sts, w]) => [cnt(sts), w] as [number, string]).filter(([n]) => n).map(([n, w]) => `${plural(n, "project")} ${w}`).join("; ") + ".";
@@ -52,81 +49,118 @@ export function screenHome(c: Ctx): El {
     h("div", { class: "card plist" }, h("div", { class: "sec-label" }, "Projects"), h("h3", { style: "font:400 19px var(--serif);margin:0 0 14px" }, `${pf.length} projects with saved review and execution status.`),
       h("div", { class: "by meta", style: "margin-bottom:10px" }, `Showing the ${rows.length} most recently updated projects.`), table),
     h("div", { class: "btns", style: "margin-top:24px" }, btn("New project", () => createProject(c))));
+  // the recording: "5 of 9 projects complete. 3 need attention." and the projects as a short list (name, documents, status)
+  const list = h("div", { class: "plist2" }, rows.map(p => h("div", { class: "prow" },
+    h("div", { style: "flex:1;min-width:0" }, h("a", { onclick: () => open(p) }, p.name), h("small", {}, plural((p as any).documents ?? 0, "document"))), roomPill(p.status))));
+  // while "Create your project" is open it takes the place of the overview
+  const creating = !!c.inlineCard;
   return h("div", {},
     h("h1", {}, "SCD Developer Assistant"), h("div", { class: "meta" }, `Welcome, ${r.user.name}`), askBox(c), c.inlineCard ?? null,
-    headline(`${waiting} projects are waiting on answers, interpretation confirmation, or plan approval.`, subline),
-    h("div", { class: "grid2" },
-      sec("Projects", `${pf.length} projects with saved review and execution status.`, "Showing the 5 most recently updated projects.", table,
+    creating ? null : headline(`${done} of ${plural(pf.length, "project")} complete. ${waiting} need${waiting === 1 ? "s" : ""} attention.`, subline.replace(/^.*?\. /, "")),
+    creating ? null : h("div", { class: "grid2" },
+      sec("Projects", "Pick up where you left off.", "Your recent projects, document reviews, and completed resolutions.", list,
         h("div", { class: "btns" }, btn("View all projects", () => c.go("home", "all")), btn("New project", () => createProject(c)))),
-      sec("Project status", chartTitle, `${needs} of ${waitAll} waiting projects are awaiting specialist answers. Source questions are awaiting answers for the cartridge scope.`,
+      sec("Project status", "Open projects are waiting on specialist answers and source documents.", "Answer validation questions to unblock document review. Add source documents to start reviews that have not begun.",
         h("div", { style: "display:flex;justify-content:center;margin-top:14px" }, pie),
         h("div", { class: "legend", style: "justify-content:center" }, parts.map(p => h("span", {}, h("i", { style: `background:${p.col}` }), p.l))))));
 }
 
+/** The room's headline per state, as in the recording; the sub-line is the project description. */
 export function roomHeadline(r: Room): [string, string] {
-  const st = r.room.status; const open = Rules.openFindings(r);
-  const reviewed = r.sources.filter(x => r.nodes.some(n => n.ev.some(e => e.split("#")[0] === x.id))).length;
-  if (st === "needs_review") return open.length === 1 ? [open[0].title.replace(/\.$/, "") + ".", "The agent is clarifying source details that inform the cartridge scope."]
-    : [`${plural(open.length, "open question")} must be answered before the cartridge plan.`, "The agent is clarifying source details that inform the cartridge scope."];
-  if (st === "confirm_interpretation") { const it = r.interpretations.find(x => x.status !== "confirmed");
-    return [it?.headline || "Interpretations are ready for your confirmation.", "Confirmed interpretations retain their source references for the engineering handoff."]; }
-  if (st === "agent_planning") return [`${plural(r.interpretations.filter(x => x.status === "confirmed").length, "confirmed interpretation")} ${r.interpretations.filter(x => x.status === "confirmed").length === 1 ? "is" : "are"} shaping the cartridge preparation plan.`, "Confirmed interpretations and source references define the preparation scope."];
-  if (st === "awaiting_approval") return ["The OSM cartridge preparation plan is ready for approval.", `Plan v${r.plan.version} defines the approved input adjustments and preparation artifacts. Execution awaits approval.`];
-  if (st === "executing") return ["The approved plan is being executed.", "Each task needs an approved input package, and every output is reviewed before downstream use."];
-  if (st === "awaiting_baseline") return ["All tasks are complete. The requirement baseline needs approval.", "Technical readiness is not approval: an approver must confirm the complete baseline before spec.json is final."];
-  if (st === "agent_reviewing") return [`${reviewed} of ${plural(r.sources.length, "source document")} ${reviewed === 1 ? "has" : "have"} been reviewed.`, "Captured inputs are being reviewed for missing or conflicting details."];
-  if (st === "completed") return ["Reviewed inputs are ready for COM workspace generation.", "Source context, confirmed interpretations, and the approved plan are available. Workspace generation and the Design Studio build have not run."];
-  return ["Your OSM cartridge project is awaiting source specifications.", "Requirements, design context, generation configuration, and referenced contracts inform the COM specification."];
+  const st = r.room.status; const open = Rules.openFindings(r).length;
+  const desc = (r.room as any).description || r.room.purpose || "";
+  const T: Record<string, string> = {
+    capturing: "Turn documents into a reviewed, actionable outcome.",
+    agent_reviewing: "Your agent is reviewing the uploaded documents.",
+    needs_review: `${plural(open, "validation error")}. Answer the questions to continue.`,
+    confirm_interpretation: open ? `${plural(open, "validation error")}. Answer the questions to continue.` : "Review the evidence before the agent plans execution.",
+    agent_planning: "The agent is preparing the resolution plan.",
+    awaiting_approval: `Resolution plan v${r.plan.version} is ready for your approval.`,
+    executing: "The agent is executing your approved plan.",
+    awaiting_baseline: "Documents resolved. Evidence and artifacts ready.",
+    completed: "Documents resolved. Evidence and artifacts ready.",
+  };
+  return [T[st] || T.capturing, desc];
 }
 
 /** The interpretation card opens in the project room (wireframe p9) from "Review interpretations". */
 export let showInterp = false;
-export function openInterpretation(c: Ctx) { showInterp = true; c.go("room"); }
+export function openInterpretation(c: Ctx) { showInterp = true; evidenceSel = null; focus = "Evidence and interpretation"; focusFor = c.room.room.id + c.room.room.status; c.go("room"); }
+
+// A section can be expanded to fill the page (⤢) and collapsed again (⤡), as in the recording.
+export let focus: string | null = null; let autoFocused = ""; let focusFor = "";
+export function setFocus(c: Ctx, label: string | null) { focus = label; focusFor = c.room.room.id + c.room.room.status; c.go("room"); }
+// the evidence row whose detail card is open
+export let evidenceSel: string | null = null;
+
+/** A document's state for the Captured documents list. */
+export function docState(r: Room, sr: Source): [string, string] {
+  if (sr.status === "superseded") return ["Superseded", "outline"];
+  if (sr.status === "withdrawn") return ["Withdrawn", "red"];
+  if (sr.status === "registered") return ["Awaiting extraction", "teal"];
+  const cited = r.nodes.some(n => n.ev.some(e => e.split("#")[0] === sr.id));
+  if (!cited) return agentBusy(r) ? ["Reviewing", "teal"] : ["Read", "outline"];
+  if (["awaiting_baseline", "completed"].includes(r.room.status)) return ["Processed", "green"];
+  return ["Reviewed", "teal"];
+}
 
 export function screenRoom(c: Ctx): El {
   const r = c.room; const [t, sub] = roomHeadline(r); const st = r.room.status; const busy = agentBusy(r);
   const srcName = (id?: string) => r.sources.find(x => x.id === id)?.title;
-  // ---- the wireframe's sections ----
-  const docs = sec("Captured documents", r.sources.length ? `${plural(r.sources.length, "source document")} ${r.sources.length === 1 ? "is" : "are"} available for OSM cartridge preparation.` : "No source documents have been added.", "Source intake agent · Capture and review",
-    r.sources.length ? h("table", { class: "t" }, h("thead", {}, h("tr", {}, h("th", {}, "Document"), h("th", { class: "num" }, "Actions"))),
-      h("tbody", {}, r.sources.map(sr => h("tr", { class: ["superseded", "withdrawn"].includes(sr.status) ? "dim" : "" },
-        h("td", {}, h("a", { title: `${sr.version} · ${sr.classification} · ${sr.checksum}`, onclick: () => sourceDrawer(c, sr) }, sr.title),
-          sr.status === "registered" ? h("span", { class: "pill teal", style: "margin-left:8px" }, "Awaiting extraction") : sr.status === "superseded" ? h("span", { class: "pill outline", style: "margin-left:8px" }, "Superseded") : sr.status === "withdrawn" ? h("span", { class: "pill red", style: "margin-left:8px" }, "Withdrawn") : null),
-        h("td", { class: "num" }, h("button", { class: "dots", "aria-label": `Actions for ${sr.title}`, "aria-haspopup": "menu", onclick: (e: Event) => { e.stopPropagation(); docMenu(c, sr, e.currentTarget as HTMLElement); } }, "⋯"))))))
-      : h("p", { style: "margin:0" }, "The project has no captured source records yet."),
+  // an expanded section belongs to the state it was opened in; a new state shows the whole room again
+  if (focus && focusFor !== r.room.id + st) focus = null;
+  // entering "confirm the interpretation" opens the evidence view full width once, as the recording does
+  if (st === "confirm_interpretation" && !Rules.openFindings(r).length && autoFocused !== r.room.id + st) { autoFocused = r.room.id + st; focus = "Evidence and interpretation"; focusFor = r.room.id + st; }
+  if (st !== "confirm_interpretation" && autoFocused.endsWith("confirm_interpretation")) autoFocused = "";
+  const live = r.sources.filter(x => !["superseded", "withdrawn"].includes(x.status));
+  const openF = Rules.openFindings(r);
+  // ---- the recording's sections ----
+  const docs = sec("Captured documents", live.length ? `${plural(live.length, "document")} in this case` : "No documents captured yet.",
+    "Source documents · PDF, Word, Excel, PowerPoint, Visio, draw.io, Markdown, HTML, CSV, JSON, YAML, images · up to 20 MB each",
+    r.sources.length ? h("div", { class: "dlist" }, r.sources.map(sr => { const [l, cls] = docState(r, sr); const gone = ["superseded", "withdrawn"].includes(sr.status);
+      return h("div", { class: `drow${gone ? " dim" : ""}` },
+        h("div", { style: "flex:1;min-width:0" }, h("a", { title: `${sr.version} · ${sr.classification} · ${sr.checksum}`, onclick: () => sourceDrawer(c, sr) }, sr.title),
+          h("small", {}, `${sr.type} · ${sr.version} · ${sr.classification}`)),
+        h("span", { class: `pill ${cls}` }, l),
+        h("button", { class: "iconb", "aria-label": `Remove ${sr.title}`, title: gone ? "Already withdrawn or superseded" : "Withdraw this document (needs a rationale)", disabled: gone || busy, onclick: () => withdrawDrawer(c, sr) }, "🗑"),
+        h("button", { class: "dots", "aria-label": `Actions for ${sr.title}`, "aria-haspopup": "menu", onclick: (e: Event) => { e.stopPropagation(); docMenu(c, sr, e.currentTarget as HTMLElement); } }, "⋯")); }))
+      : h("p", { style: "margin:0" }, "Add the documents you want the agent to review and resolve."),
     h("div", { class: "btns" }, btn("Add documents", () => uploadDrawer(c), "", busy)),
     busy ? h("p", { class: "note", style: "margin-top:6px" }, "Unavailable: Wait for the current agent activity to finish.") : null);
-  const activity = sec("Agent activity", `The latest activity records the project state at ${time(r.activity[0]?.t ?? r.room.updated).replace(/:\d\d /, " ")}.`, undefined,
+  const activity = sec("Agent activity", "Every decision stays visible", undefined,
     h("div", { class: "timeline" }, r.activity.slice(0, 8).map(a => h("div", { class: "ev" }, h("small", {}, time(a.t)), h("span", {}, a.text)))),
-    h("div", { class: "btns" }, btn("View audit log", () => auditDrawer(c), "quiet")));
-  const findings = sec("Validation findings", `${plural(r.findings.length, "finding")} across ${plural(new Set(r.findings.flatMap(f => (f.ev || []).map(e => e.split("#")[0]))).size || r.sources.length, "source document")}`,
-    "Source review agent · Architecture and service requirements are compared for sequencing, activation prerequisites, and ownership exceptions.",
+    h("div", { class: "btns" }, btn("View audit log", () => auditDrawer(c), "quiet"), ["awaiting_baseline", "completed"].includes(st) ? btn("Start a new case", () => createProject(c), "quiet") : null));
+  const findings = sec("Validation findings", openF.length ? `${plural(openF.length, "error")} need${openF.length === 1 ? "s" : ""} a resolution` : `${plural(r.findings.length, "finding")} resolved`,
+    "Required settings, ontology rules, conflicts and ownership are checked against the SCD ontology. These checks do not replace engineering review.",
     h("div", { class: "flist scroll", role: "region", "aria-label": "Validation findings list", tabindex: 0 }, r.findings.map(f => { const open = !CLOSED.includes(f.status); const doc = srcName((f.ev || [])[0]?.split("#")[0]);
       return h("div", { class: "fitem" },
         h("div", { style: "flex:1;min-width:0" }, h("b", {}, f.title + (doc ? ` · ${doc}` : "")), h("p", {}, f.explanation),
-          f.answer ? h("p", {}, "Answer: " + f.answer) : f.rationale ? h("p", {}, "Rationale: " + f.rationale) : null,
+          f.answer ? h("p", {}, "Answer: " + f.answer) : f.rationale ? h("p", {}, "Rationale: " + f.rationale) : f.question ? h("p", {}, "Question: " + f.question) : null,
           open ? h("div", { class: "links" }, h("button", { class: "linkish", onclick: () => openQuestions(c, f.id) }, `Answer ${f.id}`), h("button", { class: "linkish", onclick: () => dispositionDrawer(c, f) }, "Other decision…")) : null),
         open ? h("span", { class: "pill red" }, "Needs answer") : f.status === "resolved" ? h("span", { class: "pill green" }, "Answer confirmed") : pill(f.status)); })));
-  const confirmedN = r.interpretations.filter(x => x.status === "confirmed").length;
-  const evidence = sec("Evidence and interpretation", r.interpretations.find(x => x.status !== "confirmed")?.subline || r.interpretations[0]?.subline || "The service flow interpretation.",
-    `Interpretation agent · ${confirmedN} of ${plural(r.interpretations.length, "interpretation")} confirmed. Each proposed change retains its original value, confirmed answer, and source reference.`,
-    h("table", { class: "t" }, h("thead", {}, h("tr", {}, h("th", {}, "Summary"), h("th", { class: "num" }, "Value"))),
-      h("tbody", {}, ([["Source interpretations", r.interpretations.length], ["Source documents", r.sources.length], ["Confirmed interpretations", confirmedN], ["Awaiting confirmation", r.interpretations.length - confirmedN]] as [string, number][])
-        .map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", { class: "num" }, String(v)))))),
-    h("div", { class: "btns" }, btn("Review interpretations", () => { showInterp = true; c.go("room"); })));
-  const plan = sec("Resolution plan", "Cartridge preparation plan", "Cartridge planning agent · Cartridge preparation scope and engineering handoff",
-    h("p", { style: "margin:0" }, `Plan v${r.plan.version} defines ${plural(r.plan.tasks.length, "task")} for the cartridge preparation package: ${(r.plan.goal || "the engineering handoff").replace(/\.$/, "")}. Original source files are preserved.`),
-    h("div", { class: "btns" }, btn(r.plan.status === "approved" ? "Open resolution plan" : "Review resolution plan", () => c.go("plan"))));
-  const artifacts = sec("Cartridge artifacts", "Specification inputs and source checks are available.", "Packaging agent · COM generation inputs and delivery status",
-    artifactTable(c), h("div", { class: "btns" }, btn("View report", () => c.go("handoff")), btn("Download all artifacts", () => { const files = artifactFiles(r); downloadBlob(`artifacts-${r.room.id}.zip`, zip(files)); c.toast(`Downloaded ${files.length} files as one zip.`); }), btn("Notify", () => emailEditor(c))));
-  // ---- which sections each state shows (wireframe p2–p6, p8, p14–p15, p20) ----
-  let top: El[] = []; let rest: El[] = [];
-  if (st === "completed" || r.handoff.released) { top = [artifacts]; rest = [docs, activity]; }
-  else if (Rules.openFindings(r).length) rest = r.interpretations.length && st !== "needs_review" ? [findings, docs, evidence, activity] : [findings, docs, activity];
-  else if (st === "confirm_interpretation" && r.interpretations.length) rest = [evidence, docs, activity];
-  else if (["awaiting_approval", "awaiting_baseline", "executing"].includes(st) && r.plan.tasks.length) rest = [plan, docs, activity];
-  else rest = [docs, activity];
-  // ---- beyond the wireframe: readiness, approvals and the model rules, below the wireframe's sections ----
+  const evidence = evidenceSection(c);
+  const done = r.plan.tasks.length > 0 && r.plan.tasks.every(x => x.status === "done");
+  const plan = sec("Resolution plan", done ? `Plan v${r.plan.version} executed successfully` : st === "executing" ? `Plan v${r.plan.version} is being executed` : st === "agent_planning" ? "The agent is preparing the plan" : `Plan v${r.plan.version} is ready for review`, undefined,
+    h("p", { style: "margin:0" }, r.plan.tasks.length ? `${plural(r.plan.tasks.length, "task")} for the cartridge preparation package: ${(r.plan.goal || "the engineering handoff").replace(/\.$/, "")}. ${done ? "The approved changes were applied and checked. " : ""}Original source files are preserved.` : "The plan appears here once the agent proposes it."),
+    r.plan.tasks.length ? h("div", { class: "btns" }, btn("Review resolution plan", () => c.go("plan"))) : null);
+  const files = artifactFiles(r);
+  const artifacts = sec("Generated artifacts", `${plural(r.artifacts.length, "artifact")} ready to download`, "Specification inputs, validation report, evidence and the approved plan.",
+    artifactTable(c), h("div", { class: "btns" }, btn("View generated artifacts", () => c.go("handoff")),
+      btn("Download complete package", () => { downloadBlob(`artifacts-${r.room.id}.zip`, zip(files)); c.toast(`Downloaded ${files.length} files as one zip.`); }), r.handoff.released ? btn("Notify", () => emailEditor(c), "quiet") : null));
+  const S: Record<string, El> = { "Captured documents": docs, "Agent activity": activity, "Validation findings": findings, "Evidence and interpretation": evidence, "Resolution plan": plan, "Generated artifacts": artifacts };
+  // ---- which sections each state shows (the recording) ----
+  let order: string[];
+  if (["awaiting_baseline", "completed"].includes(st) || r.handoff.released) order = ["Captured documents", "Resolution plan", "Generated artifacts", "Agent activity"];
+  else if (["agent_planning", "awaiting_approval", "executing"].includes(st)) order = ["Captured documents", "Resolution plan", "Validation findings", "Agent activity"];
+  else if (st === "confirm_interpretation") order = openF.length ? ["Captured documents", "Validation findings", "Evidence and interpretation", "Agent activity"] : ["Evidence and interpretation", "Captured documents", "Validation findings", "Agent activity"];
+  else if (r.findings.length) order = ["Captured documents", "Validation findings", ...(r.interpretations.length ? ["Evidence and interpretation"] : []), "Agent activity"];
+  else order = ["Captured documents", "Agent activity"];
+  const wrap = (label: string) => h("div", { class: "secwrap" }, h("button", { class: "iconb secx", "aria-label": `Expand ${label}`, title: "Expand", onclick: () => setFocus(c, label) }, "⤢"), S[label]);
+  // ---- one section expanded to the full page ----
+  if (focus && S[focus]) return h("div", { class: "focusview" }, header(c), progressPanel(c),
+    h("div", { class: "secwrap focused" }, h("button", { class: "iconb secx", "aria-label": `Collapse ${focus}`, title: "Collapse", onclick: () => setFocus(c, null) }, "⤡"), S[focus]));
+  focus = null;
+  // ---- beyond the recording: readiness, approvals and the model rules, below the sections ----
   const pct = (x: number) => Math.round(x * 100);
   const findingsDone = r.findings.length ? r.findings.filter(f => CLOSED.includes(f.status)).length / r.findings.length : 1;
   const tasksDone = r.plan.tasks.length ? r.plan.tasks.filter(x => x.status === "done").length / r.plan.tasks.length : 0;
@@ -150,10 +184,42 @@ export function screenRoom(c: Ctx): El {
       h("td", {}, h("div", { class: "bar" }, h("i", { class: v >= 1 ? "good" : v < 0.5 ? "warn" : "", style: `width:${pct(v)}%` })), h("span", { class: "note" }, `${pct(v)}% complete`)))))));
   const formal = sec("Formal approvals", "Approval is recorded per decision, by an authorised person.", undefined,
     h("table", { class: "t" }, h("tbody", {}, approvals.map(([l, sx]) => h("tr", {}, h("td", {}, l), h("td", { class: "num" }, sx === "approved" ? pill("approved") : sx === "impacted" ? h("span", { class: "pill orange" }, "Needs re-review") : h("span", { class: "pill outline" }, "Not approved")))))));
-  return h("div", {}, header(c), progressPanel(c), nextStepBanner(c),
+  const prog = r.progress?.kind === "executing" && r.progress.status !== "running" ? null : progressPanel(c);
+  return h("div", {}, header(c), prog, nextStepBanner(c),
     showInterp && r.interpretations.length ? h("div", { class: "inline-interp" }, interpretationCard(c, () => { showInterp = false; c.go("room"); })) : null,
-    headline(t, sub), top.length ? h("div", { style: "margin-bottom:40px" }, top) : null, h("div", { class: "grid2" }, rest),
+    headline(t, sub), h("div", { class: "grid2" }, order.map(wrap)),
     h("div", { class: "extras" }, h("div", { class: "grid2" }, readiness, formal), r.nodes.length ? h("div", { style: "margin-top:28px" }, ontologyPanel(c)) : null));
+}
+
+/** Evidence and interpretation (the recording): what the agent will use, per answered finding and interpretation; a name opens its detail. */
+function evidenceSection(c: Ctx): El {
+  const r = c.room; const confirmed = Rules.interpsConfirmed(r);
+  const srcOf = (refs: string[]) => r.sources.find(x => x.id === (refs[0] || "").split("#")[0])?.title || "—";
+  const rows = [
+    ...r.findings.filter(f => f.status === "resolved" && f.answer).map(f => ({ id: f.id, name: f.title, doc: srcOf(f.ev || []), state: confirmed ? "Confirmed" : "Proposed", f })),
+    ...r.interpretations.map(it => ({ id: it.id, name: `Service flow · ${it.headline}`, doc: r.sources.find(x => x.id === it.source)?.title || it.source, state: it.status === "confirmed" ? "Confirmed" : "Proposed", f: null as Finding | null })),
+  ];
+  const sel = rows.find(x => x.id === evidenceSel);
+  const open = (id: string) => { if (r.interpretations.some(x => x.id === id)) { showInterp = true; evidenceSel = null; } else { evidenceSel = id; showInterp = false; } focus = "Evidence and interpretation"; focusFor = r.room.id + r.room.status; c.go("room"); };
+  const detail = sel && sel.f ? (() => { const f = sel.f!; const ref = (f.ev || [])[0] || ""; const { sec: e } = Rules.ev(r, ref);
+    return h("section", { class: "inline-card evdetail", "aria-label": `${f.title} · ${sel.doc}` },
+      h("header", {}, h("div", { style: "flex:1;min-width:0" }, h("div", { class: "meta" }, "Agent interpretation"), h("b", { class: "evt" }, `${f.title} · ${sel.doc}`)),
+        h("button", { class: "x", "aria-label": "Close evidence details", title: "Close evidence details", onclick: () => { evidenceSel = null; c.go("room"); } }, "×")),
+      h("div", { class: "body" }, h("div", { class: "grid2 tight" },
+        h("div", {}, h("h4", {}, "Source evidence"), h("dl", {}, h("dt", {}, "Source reference"), h("dd", {}, ref || "—"), h("dt", {}, "Observed"), h("dd", {}, f.explanation)),
+          e ? h("p", { class: "quote" }, `“${e.text.slice(0, 280)}${e.text.length > 280 ? "…" : ""}”`) : null),
+        h("div", {}, h("h4", {}, "Proposed interpretation"), h("dl", {}, h("dt", {}, "Specialist answer"), h("dd", {}, f.answer || "—"), h("dt", {}, "Validation basis"), h("dd", {}, f.question || f.category)))),
+        h("h4", {}, "Traceability"), h("p", { class: "trace" }, `${sel.doc} → ${f.title} → specialist answer: ${f.answer} → ${f.affects.length ? `${plural(f.affects.length, "affected item")}` : "plan input"}`),
+        h("div", { class: "btns" }, btn("Correct interpretation", () => openQuestions(c, undefined, { correct: f })))));
+  })() : null;
+  return sec("Evidence and interpretation", "Review the evidence before the agent plans execution",
+    "Select an evidence name to inspect the source, the agent's interpretation, and traceability. Confirm the interpretation from Priority actions when ready.",
+    detail,
+    rows.length ? h("table", { class: "t" }, h("thead", {}, h("tr", {}, h("th", {}, "Evidence"), h("th", {}, "Source document"), h("th", { class: "num" }, "Review state"))),
+      h("tbody", {}, rows.map(x => h("tr", {}, h("td", {}, h("a", { onclick: () => open(x.id) }, x.name)), h("td", {}, x.doc),
+        h("td", { class: "num" }, h("span", { class: `pill ${x.state === "Confirmed" ? "green" : "teal"}` }, x.state))))))
+      : h("p", { class: "empty" }, "No evidence yet."),
+    r.interpretations.length ? h("div", { class: "btns" }, btn("Review interpretations", () => openInterpretation(c))) : null);
 }
 
 /** Cartridge artifacts (wireframe p20, p26): artifact, status, summary and a download where there is something to download. */

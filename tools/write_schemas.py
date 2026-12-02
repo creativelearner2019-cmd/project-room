@@ -137,7 +137,7 @@ room = doc("room.schema.json", "Project room (room.json)", "The state of one pro
                 "room": obj({"id": S, "name": S, "owner": S, "status": {"enum": ROOM_ST}, "updated": S, "scope": STRS, "purpose": S, "description": S,
                              "lifecycle": {"enum": ["Draft", "Active", "On hold", "Closed"]}, "participants": STRS, "jiraRefs": STRS, "release": S, "workspaceBaseline": S}, ["id", "name", "owner", "status", "updated", "scope", "purpose"]),
                 "user": {"$ref": "#/$defs/user"}, "people": arr({"$ref": "#/$defs/person"}),
-                "portfolio": arr(obj({"id": S, "name": S, "status": S, "updated": S, "folder": S}, ["id", "name", "status", "updated"])),
+                "portfolio": arr(obj({"id": S, "name": S, "status": S, "updated": S, "folder": S, "documents": N}, ["id", "name", "status", "updated"])),
                 "sources": arr({"$ref": "#/$defs/source"}), "nodes": arr({"$ref": "#/$defs/node"}), "edges": arr({"$ref": "#/$defs/edge"}), "findings": arr({"$ref": "#/$defs/finding"}),
                 "interpretations": arr({"$ref": "#/$defs/interpretation"}), "plan": {"$ref": "#/$defs/plan"},
                 "baseline": obj({"status": {"enum": ["not_approved", "approved", "needs_rereview"]}, "version": {"type": ["integer", "null"]}, "approvedBy": SN, "approvedAt": SN}, ["status"]),

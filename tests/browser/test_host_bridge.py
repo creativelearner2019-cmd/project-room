@@ -92,7 +92,7 @@ def walk():
 
         # an approval on the screen reaches the server and is stored with the person's identity
         app.get_by_role("button", name="Answer FD-2", exact=True).click()
-        d = app.get_by_role("dialog", name="Answer Validation Questions")
+        d = app.get_by_role("dialog", name="Project discussion")
         d.locator("button.suggest", has_text="Use sample answer").first.click()
         d.get_by_role("button", name="Send", exact=True).click()
         expect(app.locator(".toast").filter(has_text="Answer recorded.")).to_be_visible()
@@ -101,8 +101,8 @@ def walk():
         assert saved["audit"][-1]["actor"] == "Maya Devlin" and saved["audit"][-1]["action"] == "answer"
         calls = [x for x in page.evaluate("hostLog") if x["method"] == "tools/call"]
         assert any(c["params"]["name"] == "answer_question" for c in calls), calls
-        if app.get_by_role("dialog", name="Answer Validation Questions").count():
-            app.get_by_role("dialog", name="Answer Validation Questions").get_by_role("button", name="Close").click()
+        if app.get_by_role("dialog", name="Project discussion").count():
+            app.get_by_role("dialog", name="Project discussion").get_by_role("button", name="Close").click()
 
         # a refusal from the server is shown and nothing changes
         app.get_by_role("button", name="Other decision…").first.click()
@@ -134,7 +134,7 @@ def walk():
         expect(app.locator(".live[role=status] .toast").filter(has_text="Asked the assistant to open the knowledge graph.")).to_be_visible()
         msg = [x for x in page.evaluate("hostLog") if x["method"] == "ui/message"]
         assert msg[-1]["params"]["content"][0]["text"] == "Open the knowledge graph (open_knowledge_graph).", msg[-1]
-        expect(nav.get_by_role("button", name="Report", exact=True)).to_have_attribute("aria-current", "page")  # the page stays where it was
+        expect(nav.get_by_role("button", name="Outcome", exact=True)).to_have_attribute("aria-current", "page")  # the page stays where it was
         nav.get_by_role("button", name="Project room", exact=True).click()  # a screen this page carries still opens in place
         expect(nav.get_by_role("button", name="Project room", exact=True)).to_have_attribute("aria-current", "page")
         page.evaluate("document.getElementById('app').src = 'room.html'")

@@ -45,7 +45,7 @@ def walk():
 
         # Full Auto: the run proceeds task by task and stops at the failing handoff task
         start_full_auto(page)
-        expect(page.locator(".runbox").filter(has_text="Full Auto run")).to_be_visible()
+        expect(page.get_by_text("Executing your approved plan")).to_be_visible()
         expect(page.locator(".progress").filter(has_text="Running plan v1")).to_be_visible()
         expect(page.get_by_text("Runs automatically when its turn comes.").first).to_be_visible()
         wait_run_finished(page)
@@ -53,7 +53,7 @@ def walk():
         t5 = page.locator("ul.steps li", has_text="T5 ·")
         expect(t5).to_contain_text("Failed")
         expect(page.get_by_text("Approved input adjustments (5)")).to_have_count(0)
-        tab(page, "Report")
+        tab(page, "Outcome")
         expect(page.locator("section.sec", has=page.locator(".sec-label", has_text=re.compile("^Validation$")))).to_contain_text("At least one approved product specification is required for OSM.")
 
         # fix: approve the product again, reopen T5, start again; only T5 runs and passes
@@ -68,11 +68,13 @@ def walk():
         toast(page, "Task reopened for rework.")
         start_full_auto(page)
         wait_run_finished(page)
+        expect(page.get_by_role("heading", name="Outcome", exact=True)).to_be_visible()  # a completed run opens the Outcome
+        tab(page, "Plan")
         expect(page.get_by_text("Resolution plan v1 completed").first).to_be_visible()
         page.get_by_text(re.compile(r"Approved input adjustments \(\d\)")).click()
         expect(page.locator("details.adjust li").first).to_contain_text("input package approved at Start by Maya Devlin")
-        page.get_by_role("button", name="Open report").click()
-        expect(page.get_by_role("heading", name="Report", exact=True)).to_be_visible()
+        page.locator(".planview").get_by_role("button", name="View outcome").click()
+        expect(page.get_by_role("heading", name="Outcome", exact=True)).to_be_visible()
 
 
 if __name__ == "__main__":

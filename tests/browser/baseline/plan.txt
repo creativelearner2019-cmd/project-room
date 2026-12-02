@@ -15,16 +15,12 @@ Maya Devlin (reviewer, approver)
 Lena Fischer (technical lead, reviewer)
 Arjun Rao (release authority)
 Northstar Systems
-SCD Developer Assistant
-ⓘ
-⋯
-🗀
-Prepare the OSM cartridge engineering handoff.
-⌄
-⧉
-↻
-The cartridge preparation plan v1 is waiting on 2 conditions.
-Cartridge planning agent · Approved input adjustments, source references, and engineering handoff artifacts. Original source files are preserved.
+Resolution plan
+Review the proposed changes before approving execution.
+📎
+🎙
+↑
+The cartridge preparation plan v1 is waiting on 2 conditions. Start records approval of this exact plan and runs it once. Original source files are preserved.
 ⚙ Full Auto · Start plan v1
 Prepare the OSM cartridge engineering handoff.
 Apply approved input adjustments
@@ -83,3 +79,12 @@ Handoff server · scd-spec-handoff · Build spec.json from the approved baseline
 The plan version is not approved yet.
 Depends on T4
 Plan not approved
+Actions and communications
+⇥
+Priority actions (1)
+Specialist input required
+High Priority
+×
+The agent has questions about your documents
+Answer the questions in Project discussion, then review the evidence. 4 questions open: "Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete.
+Answer questions

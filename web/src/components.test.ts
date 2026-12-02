@@ -130,11 +130,12 @@ describe("components", () => {
   });
   it("the project room shows its headline, findings and documents", () => {
     const { c } = ctx(); render(screenRoom(c));
-    expect(screen.getByText("4 open questions must be answered before the cartridge plan.")).toBeTruthy();
-    expect(screen.getByText("connectivity-architecture.md")).toBeTruthy();
+    expect(screen.getByText("4 validation errors. Answer the questions to continue.")).toBeTruthy();
+    expect(screen.getAllByText("connectivity-architecture.md").length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: /^Answer FD-\d$/ })).toHaveLength(4);
     expect(screen.getByText("Validation findings")).toBeTruthy();  // the wireframe's section names
-    expect(screen.getByRole("columnheader", { name: "Actions" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove connectivity-architecture.md" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Expand Validation findings" })).toBeTruthy();
   });
   it("search finds items, sections and findings and opens an item", async () => {
     const { c } = ctx(); render(searchBox(c));
@@ -162,16 +163,15 @@ describe("components", () => {
     fireEvent.click(screen.getByRole("button", { name: "🗑 Delete project" }));
     await waitFor(() => expect(c.callRaw).toHaveBeenCalledWith("delete_room", { confirm_name: "Northstar Systems" }));
   });
-  it("capture documents: the connectivity example is ready to upload", async () => {
-    const { c, shown } = ctx(); uploadDrawer(c);
+  it("capture documents: choosing the sample pack uploads it at once", async () => {
+    const { c, shown } = ctx(); const calls: string[] = [];
+    (c as any).callRaw = async (tool: string) => { calls.push(tool); return { ok: true, message: "Uploaded.", room: c.room, sourceId: "S9" }; };
+    uploadDrawer(c);
     expect(shown.title).toBe("Capture documents");
     render(h("div", {}, shown.body, shown.footer));
-    const up = screen.getByRole("button", { name: "Upload" }) as HTMLButtonElement;
-    expect(up.disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Use connectivity example" }));
-    await waitFor(() => expect(screen.getByText("business-connectivity-example.md")).toBeTruthy());
-    expect(screen.getByText("Ready")).toBeTruthy();
-    await waitFor(() => expect(up.disabled).toBe(false));
+    expect(screen.queryByRole("button", { name: "Upload" })).toBeNull();  // no separate Upload step
+    fireEvent.click(screen.getByRole("button", { name: "Use sample pack" }));
+    await waitFor(() => expect(calls).toContain("upload_source"));
   });
   it("the plan task graph is drawn with an accessible name", () => {
     const { c } = ctx(); render(taskGraph(c));
