@@ -82,6 +82,8 @@ export function correctionDrawer(c: Ctx, it: Interp, readOnly = false) {
 
 export const QUEUE_ST = ["proposed", "inferred", "conflict", "incomplete", "rework", "impacted"];
 
+// the review queue's ticked rows, kept while the person moves between items
+const picked = new Set<string>();
 export function screenReview(c: Ctx): El {
   const r = c.room;
   const filter = c.param && c.param.startsWith("f:") ? c.param.slice(2) : "pending";
@@ -89,19 +91,42 @@ export function screenReview(c: Ctx): El {
   const selId = c.param && !c.param.startsWith("f:") ? c.param : list[0]?.id;
   const sel = r.nodes.find(n => n.id === selId);
   const pending = r.nodes.filter(n => QUEUE_ST.includes(n.status));
+  // select rows (or every row shown) and give them one decision together
+  for (const id of [...picked]) if (!list.some(n => n.id === id)) picked.delete(id);
+  const canDecide = Rules.has(r, "reviewer") || Rules.has(r, "approver");
+  const decRef = createRef<HTMLSelectElement>(), whyRef = createRef<HTMLInputElement>();
+  const bulk = async (ids: string[], decision: string, rationale = "") => {
+    const res: any = await c.callRaw("review_items", { item_ids: ids, decision, rationale }).catch((e: any) => ({ ok: false, message: String(e?.message || e) }));
+    c.toast(res.message, !res.ok);
+    if (res.ok && res.room) { picked.clear(); c.setRoom(res.room, "review", true); c.go("review", c.param); }  // a refusal keeps the selection
+  };
+  const toggle = (id: string, on: boolean) => { on ? picked.add(id) : picked.delete(id); c.go("review", c.param); };
+  const allOn = list.length > 0 && list.every(n => picked.has(n.id));
+  const settledHere = ["approved", "approved_conditions", "rejected", "not_applicable"].includes(filter);
+  const bar = canDecide && list.length && !settledHere ? h("div", { class: "bulkbar" },
+    picked.size ? h("div", { class: "bulkrow" }, h("b", {}, `${picked.size} selected`),
+      h("select", { ref: decRef, "aria-label": "Decision for the selected items" }, ([["approve", "Approve"], ["approve_conditions", "Approve with conditions"], ["reject", "Reject"], ["rework", "Return for rework"], ["not_applicable", "Not applicable"]] as [string, string][]).map(([v, l]) => h("option", { value: v }, l))),
+      h("input", { ref: whyRef, "aria-label": "Rationale for the selected items", placeholder: "Rationale (needed except for a plain approval)" }),
+      btn(`Apply to ${picked.size}`, () => bulk([...picked], decRef.current!.value, whyRef.current!.value), "solid"), btn("Clear", () => { picked.clear(); c.go("review", c.param); }, "quiet"))
+      : h("div", { class: "bulkrow" }, h("span", { class: "note" }, "Tick items to decide several at once, or"),
+        btn(`Approve all ${plural(list.length, "item")} shown`, () => bulk(list.map(n => n.id), "approve"), "solid"))) : null;
   const queue = h("div", { class: "card" },
     h("div", { class: "chips", style: "margin-bottom:10px" }, (["pending", "conflict", "incomplete", "inferred", "approved", "all"]).map(f =>
-      h("button", { class: `chip ${f === filter ? "on" : ""}`, onclick: () => c.go("review", "f:" + f) }, f === "pending" ? `To review (${pending.length})` : f[0].toUpperCase() + f.slice(1)))),
-    list.length ? h("table", { class: "t" }, h("thead", {}, h("tr", {}, h("th", {}, "Item"), h("th", {}, "Type"), h("th", { class: "num" }, "Confidence"), h("th", { class: "num" }, "Status"))),
+      h("button", { class: `chip ${f === filter ? "on" : ""}`, onclick: () => { picked.clear(); c.go("review", "f:" + f); } }, f === "pending" ? `To review (${pending.length})` : f[0].toUpperCase() + f.slice(1)))),
+    bar,
+    list.length ? h("table", { class: "t" }, h("thead", {}, h("tr", {},
+        canDecide && !settledHere ? h("th", { class: "pick" }, h("input", { type: "checkbox", "aria-label": "Select all shown", checked: allOn, onchange: (e: Event) => { const on = (e.target as HTMLInputElement).checked; list.forEach(n => on ? picked.add(n.id) : picked.delete(n.id)); c.go("review", c.param); } })) : null,
+        h("th", {}, "Item"), h("th", {}, "Type"), h("th", { class: "num" }, "Confidence"), h("th", { class: "num" }, "Status"))),
       h("tbody", {}, list.map(n => h("tr", { class: `click ${n.id === selId ? "sel" : ""}`, onclick: () => c.go("review", n.id) },
+        canDecide && !settledHere ? h("td", { class: "pick", onclick: (e: Event) => e.stopPropagation() }, h("input", { type: "checkbox", "aria-label": `Select ${n.label}`, checked: picked.has(n.id), onchange: (e: Event) => toggle(n.id, (e.target as HTMLInputElement).checked) })) : null,
         h("td", {}, h("b", {}, n.label), h("div", { class: "note" }, n.id)), h("td", {}, TYPE_LABEL[n.type]), h("td", { class: "num" }, n.confidence !== undefined ? `${Math.round(n.confidence * 100)}%` : "—"), h("td", { class: "num" }, pill(n.status))))))
       : h("p", { class: "empty" }, "Nothing in this filter."));
   return h("div", {}, header(c), searchBox(c), progressPanel(c, ["validating", "extracting", "interpreting"]),
     interpretationCard(c),
     headline(pending.length ? `${plural(pending.length, "item")} wait${pending.length === 1 ? "s" : ""} for review before they can enter spec.json.` : "Every item has been reviewed.",
       "AI-extracted content stays Proposed until an authorised person decides. Rejections, conditions and exceptions need a rationale."),
-    h("div", { class: "grid2" }, sec("Review queue", "Items from the knowledge graph", "Select an item to see its evidence, rationale and downstream impact.", queue),
-      sel ? itemDetail(c, sel) : h("div", {})),
+    h("div", { class: "grid2 reviewgrid" }, sec("Review queue", "Items from the knowledge graph", "Tick items to approve or decide several at once; select one to see its evidence, rationale and downstream impact.", queue),
+      sel ? h("div", { class: "itemside" }, itemDetail(c, sel)) : h("div", {})),
     r.sources.length ? h("div", { style: "margin-top:24px" }, evidenceSummary(c)) : null);
 }
 

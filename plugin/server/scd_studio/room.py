@@ -287,6 +287,25 @@ class Room:
             self._invalidate(n["label"])
         return self.result(True, f"{n['label']} is now {ITEM_LABEL[n['status']]}.")
 
+    def t_review_items(self, item_ids: list, decision: str, rationale: str = "") -> dict:
+        """The same decision for several items at once (the review queue's selection); one save at the end."""
+        ids = [i for i in (item_ids or []) if isinstance(i, str)]
+        if not ids:
+            return self.result(False, "Select at least one item.")
+        if decision == "annotate":
+            return self.result(False, "Notes are added one item at a time.")
+        self.result = lambda ok, message, **extra: {"ok": ok, "message": message}  # no save per item
+        try:
+            outs = [(i, self.t_review_item(i, decision, rationale)) for i in ids]
+        finally:
+            del self.result
+        done = [i for i, o in outs if o["ok"]]
+        refused = [f"{i}: {o['message']}" for i, o in outs if not o["ok"]]
+        msg = f"{len(done)} item{'s' if len(done) != 1 else ''} {ITEM_LABEL.get({'approve': 'approved', 'approve_conditions': 'approved_conditions', 'reject': 'rejected', 'rework': 'rework', 'not_applicable': 'not_applicable'}.get(decision, ''), decision)}."
+        if refused:
+            msg += f" Not changed: {'; '.join(refused[:5])}{' …' if len(refused) > 5 else ''}"
+        return self.result(bool(done), msg)
+
     def _interp(self, interp_id: str = ""):
         its = self.r["interpretations"]
         return next((x for x in its if x["id"] == interp_id), None) if interp_id else (next((x for x in its if x["status"] != "confirmed"), None) or (its[0] if its else None))

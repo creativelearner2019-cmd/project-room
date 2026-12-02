@@ -19,7 +19,7 @@ export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: 
 // rule), sends ui/message, and reports size changes to the host itself (autoResize).
 export class HostBackend implements Backend {
   mode: "host" = "host"; theme?: string; initialView?: any;
-  private app = new App({ name: "scd-studio-ui", version: "0.3.6" }, {}, { autoResize: true });
+  private app = new App({ name: "scd-studio-ui", version: "0.3.7" }, {}, { autoResize: true });
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
   constructor() {
     this.first = new Promise(res => (this.resolveFirst = res));
@@ -164,6 +164,14 @@ export class DemoBackend implements Backend {
         this.audit(a.disposition, f.id, from, a.disposition, a.rationale); this.log(`${f.id} marked ${a.disposition.replace("_", " ")}.`);
         this.invalidate(`Finding ${f.id}`);
         return this.done(`${f.id} updated.`);
+      }
+      case "review_items": {
+        const ids: string[] = a.item_ids || []; if (!ids.length) return this.fail("Select at least one item.");
+        let ok = 0; const refused: string[] = [];
+        for (const id of ids) { const res = await this.call("review_item", { item_id: id, decision: a.decision, rationale: a.rationale }); if (res.ok) ok++; else refused.push(`${id}: ${res.message}`); }
+        const word: Record<string, string> = { approve: "approved", approve_conditions: "approved with conditions", reject: "rejected", rework: "returned for rework", not_applicable: "not applicable" };
+        const msg = `${ok} item${ok === 1 ? "" : "s"} ${word[a.decision] || a.decision}.${refused.length ? ` Not changed: ${refused.slice(0, 5).join("; ")}${refused.length > 5 ? " …" : ""}` : ""}`;
+        return ok ? this.done(msg) : this.fail(msg);
       }
       case "review_item": {
         const n = r.nodes.find(x => x.id === a.item_id); if (!n) return this.fail("Unknown item.");

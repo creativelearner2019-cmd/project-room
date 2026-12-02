@@ -531,3 +531,9 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:
 .nextstep b { font-size: 13px; } .nextstep p { margin: 4px 0 0; font-size: 12px; color: var(--text-2); }
 .extras.fold { margin-top: 36px; padding-top: 16px; } .extras.fold > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
 .extras.fold[open] > summary { margin-bottom: 22px; }
+/* review queue: bulk decisions and an item detail that stays in view */
+.bulkbar { margin: 0 0 10px; } .bulkrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bulkrow select { width: auto; } .bulkrow input { flex: 1; min-width: 180px; }
+.t th.pick, .t td.pick { width: 28px; padding-right: 0; }
+.reviewgrid .itemside { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); overflow-y: auto; }
+@media (max-width: 1100px) { .reviewgrid .itemside { position: static; max-height: none; } }

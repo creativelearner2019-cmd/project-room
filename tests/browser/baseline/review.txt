@@ -47,13 +47,15 @@ Confirm interpretation →
 AI-extracted content stays Proposed until an authorised person decides. Rejections, conditions and exceptions need a rationale.
 Review queue
 Items from the knowledge graph
-Select an item to see its evidence, rationale and downstream impact.
+Tick items to approve or decide several at once; select one to see its evidence, rationale and downstream impact.
 To review (31)
 Conflict
 Incomplete
 Inferred
 Approved
 All
+Tick items to decide several at once, or
+Approve all 31 items shown
 Item Type Confidence Status
 Router Configuration RFS
 RFS2

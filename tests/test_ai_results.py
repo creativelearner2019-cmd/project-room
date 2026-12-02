@@ -91,6 +91,14 @@ def main():
             assert stamp() != a, "a change by the assistant moves the stamp, so open screens reload"
             line, _, _ = s.tool("start_processing", {"source_ids": ["S99"]})
             assert line.startswith("Refused") or "Unknown" in line, line
+
+            # the review queue decides several items at once; refusals are named, the rest are saved
+            ids = [n["id"] for n in structured["room"]["nodes"] if n["status"] in ("proposed", "inferred", "incomplete")][:3]
+            line, _, st = s.tool("review_items", {"item_ids": ids, "decision": "reject"})
+            assert "0 items rejected" in line and "needs a rationale" in line, line
+            line, _, st = s.tool("review_items", {"item_ids": ids, "decision": "reject", "rationale": "Out of scope"})
+            assert line.startswith("OK: 3 items rejected."), line
+            assert all(n["status"] == "rejected" for n in st["room"]["nodes"] if n["id"] in ids)
         finally:
             s.close()
     print("test_ai_results: PASS")

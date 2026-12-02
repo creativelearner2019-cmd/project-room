@@ -393,6 +393,11 @@ def review_item(item_id: str, decision: str, rationale: str = "") -> CallToolRes
     return _out(_room().apply("review_item", {"item_id": item_id, "decision": decision, "rationale": rationale}))
 
 
+@_app_tool("review_items", "Give several items the same review decision at once (approve, approve with conditions, reject, return for rework, not applicable).")
+def review_items(item_ids: list[str], decision: str, rationale: str = "") -> CallToolResult:
+    return _out(_room().apply("review_items", {"item_ids": item_ids, "decision": decision, "rationale": rationale}))
+
+
 @_app_tool("correct_interpretation", "Record a correction to a service flow interpretation.")
 def correct_interpretation(text: str, interp_id: str = "") -> CallToolResult:
     return _out(_room().apply("correct_interpretation", {"text": text, "interp_id": interp_id}))
