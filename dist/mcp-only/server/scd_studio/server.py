@@ -43,7 +43,11 @@ server = MCPServer(name="scd-studio", version=__version__,
 
 
 def _rooms_dir() -> pathlib.Path:
-    return pathlib.Path(os.environ.get("SCD_ROOMS_DIR", "rooms")).expanduser()
+    v = (os.environ.get("SCD_ROOMS_DIR") or "").strip()
+    if not v or v.startswith("${"):  # unset, or an optional setting passed through unexpanded
+        legacy = pathlib.Path.home() / "Documents" / "telecom-rooms"
+        v = str(legacy) if legacy.is_dir() else "rooms"
+    return pathlib.Path(v).expanduser()
 
 
 def _active_folder() -> pathlib.Path:

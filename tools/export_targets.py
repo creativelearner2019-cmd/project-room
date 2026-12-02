@@ -169,7 +169,7 @@ def claude_desktop(m: dict) -> None:
             "command": "uv", "args": ["run", "--directory", "${__dirname}", "main.py"], "env": {"SCD_ROOMS_DIR": "${user_config.rooms_dir}", "SCD_USER_NAME": "${user_config.user_name}"}}},
         "user_config": {"rooms_dir": {"type": "directory", "title": "Project rooms folder",
                                       "description": "Where project rooms are stored. Use a git repository to share rooms with your team.",
-                                      "required": False, "default": "${DOCUMENTS}/scd-rooms"},
+                                      "required": False, "default": "${DOCUMENTS}/telecom-rooms"},
                         "user_name": {"type": "string", "title": "Your name",
                                       "description": "Your name in new project rooms and on the git commits when you sync. Leave empty to use your computer account's full name.",
                                       "required": False}},

@@ -73,8 +73,9 @@ def display_name(login: str | None = None) -> str:
     set (the extension's "Your name" setting), otherwise the full name of the computer account the server runs
     under, otherwise the login itself."""
     login = login or who(None)
-    if (os.environ.get("SCD_USER_NAME") or "").strip():
-        return os.environ["SCD_USER_NAME"].strip()
+    v = (os.environ.get("SCD_USER_NAME") or "").strip()
+    if v and not v.startswith("${"):  # an optional setting left empty can arrive as the literal "${user_config.user_name}"
+        return v
     if login == getpass.getuser():
         full = _os_full_name()
         if full:

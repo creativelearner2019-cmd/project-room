@@ -1,6 +1,6 @@
 {
   "name": "scd-developer-assistant",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Governed, human-in-the-loop telecom design workspace: analyse project evidence, review gaps and interpretations, plan delivery as an approved task graph, and hand off a validated spec.json for Oracle SCD Design Studio cartridge generation. Uses the host's AI; embeds no model.",
   "license": "Apache-2.0",
   "keywords": [

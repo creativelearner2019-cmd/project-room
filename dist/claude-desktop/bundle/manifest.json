@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "scd-developer-assistant",
   "display_name": "SCD Developer Assistant",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Governed telecom design project rooms with review, planning and spec.json handoff screens.",
   "author": {
     "name": "SCD Developer Assistant maintainers"
@@ -43,7 +43,7 @@
       "title": "Project rooms folder",
       "description": "Where project rooms are stored. Use a git repository to share rooms with your team.",
       "required": false,
-      "default": "${DOCUMENTS}/scd-rooms"
+      "default": "${DOCUMENTS}/telecom-rooms"
     },
     "user_name": {
       "type": "string",
