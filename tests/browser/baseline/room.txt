@@ -48,30 +48,27 @@ Service orchestration needs a shared interpretation · connectivity-architecture
 The architecture shows a logical flow; the service specification defines activation requirements. The two must agree on which governs orchestration.
 Answer: Use the architecture for the flow and the service specification for activation requirements.
 Answer confirmed
+Answer FD-2:
 "Access ready" has no completion condition · connectivity-service-specification.md
 Activation waits for access to be ready, but no source says what event or check marks access as ready. OSM needs an explicit condition to release the activation task.
-Question: What exact condition marks access as ready for activation?
-Answer FD-2
-Other decision…
+Observed: §4 Activation requirements
 Needs answer
+Answer FD-3:
 Router ownership conflict · connectivity-architecture.md
 The architecture says router configuration applies to every order, but the same section allows customer-managed routers, which the provider cannot configure.
-Question: How should orders with customer-managed routers be handled?
-Answer FD-3
-Other decision…
+Observed: §3 Router ownership
 Needs answer
+Answer FD-4:
 Activation failure behaviour not specified
 No source says what happens when the activation prerequisite check fails. The fulfillment pattern needs a defined exception path before handoff.
-Question: What should happen when the readiness check fails?
-Answer FD-4
-Other decision…
+Observed: no source location
 Needs answer
+Answer FD-5:
 CPE router resource mapping incomplete · connectivity-architecture.md
 The CPE router is referenced, but its model, ownership and inventory source are missing, so the Router Configuration RFS cannot be mapped to a resource specification.
-Question: Which CPE router models and inventory source apply?
-Answer FD-5
-Other decision…
+Observed: §3 Router ownership
 Needs answer
+Resolve findings
 ⤢
 Evidence and interpretation
 Review the evidence before the agent plans execution

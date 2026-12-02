@@ -1,3 +1,4 @@
+import re
 """Accessibility: axe-core (WCAG 2.2 A/AA rules) on every screen in both themes, and a keyboard-only walk-through.
 
 - Every screen must have no violations at all; the screen switcher, rail and message live regions are
@@ -73,7 +74,8 @@ def keyboard():
         assert page.evaluate("!!document.activeElement.closest('main')"), "Tab after a screen switch left the screen"
         # an error is announced through the alert region
         nav.get_by_role("button", name="Project room", exact=True).click()
-        page.get_by_role("button", name="Other decision…").first.click()
+        page.get_by_role("button", name=re.compile(r"^Answer FD-")).first.click()
+        page.get_by_role("dialog", name="Project discussion").get_by_role("button", name="Other decision…").click()
         page.get_by_role("dialog").get_by_role("button", name="Record decision").click()
         expect(page.locator(".live[role=alert] .toast")).to_have_text("A rationale is required for this decision.")
         assert page.locator(".live[role=status] .toast").count() == 0

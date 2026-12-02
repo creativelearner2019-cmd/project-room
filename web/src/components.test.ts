@@ -132,7 +132,7 @@ describe("components", () => {
     const { c } = ctx(); render(screenRoom(c));
     expect(screen.getByText("4 validation errors. Answer the questions to continue.")).toBeTruthy();
     expect(screen.getAllByText("connectivity-architecture.md").length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: /^Answer FD-\d$/ })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /^Answer FD-\d:/ })).toHaveLength(4);
     expect(screen.getByText("Validation findings")).toBeTruthy();  // the wireframe's section names
     expect(screen.getByRole("button", { name: "Remove connectivity-architecture.md" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Expand Validation findings" })).toBeTruthy();

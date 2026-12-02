@@ -4,7 +4,7 @@ import { createRef } from "preact";
 import { Model } from "./model";
 import { CLOSED, MODEL_TYPES, REQ_TYPES, Rules } from "./rules";
 import type { Finding, Room, Source } from "./rules";
-import { askBox, btn, fmt, header, headline, nextStepBanner, openQuestions, pill, plural, roomPill, sec, time } from "./ui";
+import { askBox, btn, confirmInterpretations, fmt, header, headline, nextStepBanner, openQuestions, pill, plural, roomPill, sec, time } from "./ui";
 import type { Ctx } from "./ui";
 import { createProject, uploadDrawer } from "./screens-intake";
 import { agentBusy, artifactFiles, deleteProject, docMenu, downloadBlob, emailEditor, progressPanel, withdrawDrawer, zip } from "./screens-extra";
@@ -115,7 +115,7 @@ export function screenRoom(c: Ctx): El {
   const live = r.sources.filter(x => !["superseded", "withdrawn"].includes(x.status));
   const openF = Rules.openFindings(r);
   // ---- the recording's sections ----
-  const docs = sec("Captured documents", live.length ? `${plural(live.length, "document")} in this case` : "No documents captured yet.",
+  const docs = h("div", { class: "secbox" }, sec("Captured documents", live.length ? `${plural(live.length, "document")} in this case` : "No documents captured yet.",
     "Source documents · PDF, Word, Excel, PowerPoint, Visio, draw.io, Markdown, HTML, CSV, JSON, YAML, images · up to 20 MB each",
     r.sources.length ? h("div", { class: "dlist" }, r.sources.map(sr => { const [l, cls] = docState(r, sr); const gone = ["superseded", "withdrawn"].includes(sr.status);
       return h("div", { class: `drow${gone ? " dim" : ""}` },
@@ -126,18 +126,23 @@ export function screenRoom(c: Ctx): El {
         h("button", { class: "dots", "aria-label": `Actions for ${sr.title}`, "aria-haspopup": "menu", onclick: (e: Event) => { e.stopPropagation(); docMenu(c, sr, e.currentTarget as HTMLElement); } }, "⋯")); }))
       : h("p", { style: "margin:0" }, "Add the documents you want the agent to review and resolve."),
     h("div", { class: "btns" }, btn("Add documents", () => uploadDrawer(c), "", busy)),
-    busy ? h("p", { class: "note", style: "margin-top:6px" }, "Unavailable: Wait for the current agent activity to finish.") : null);
+    busy ? h("p", { class: "note", style: "margin-top:6px" }, "Unavailable: Wait for the current agent activity to finish.") : null));
   const activity = sec("Agent activity", "Every decision stays visible", undefined,
     h("div", { class: "timeline" }, r.activity.slice(0, 8).map(a => h("div", { class: "ev" }, h("small", {}, time(a.t)), h("span", {}, a.text)))),
     h("div", { class: "btns" }, btn("View audit log", () => auditDrawer(c), "quiet"), ["awaiting_baseline", "completed"].includes(st) ? btn("Start a new case", () => createProject(c), "quiet") : null));
-  const findings = sec("Validation findings", openF.length ? `${plural(openF.length, "error")} need${openF.length === 1 ? "s" : ""} a resolution` : `${plural(r.findings.length, "finding")} resolved`,
+  // the recording's findings box: one bordered box that scrolls; each finding reads "Title · document", the rule, what was observed,
+  // and its state; a finding that needs an answer opens the Project discussion at that question
+  const findings = h("div", { class: "secbox scrollbox", role: "region", "aria-label": "Validation findings list", tabindex: 0 },
+    sec("Validation findings", openF.length ? `${plural(openF.length, "error")} need${openF.length === 1 ? "s" : ""} a resolution` : `${plural(r.findings.length, "finding")} resolved`,
     "Required settings, ontology rules, conflicts and ownership are checked against the SCD ontology. These checks do not replace engineering review.",
-    h("div", { class: "flist scroll", role: "region", "aria-label": "Validation findings list", tabindex: 0 }, r.findings.map(f => { const open = !CLOSED.includes(f.status); const doc = srcName((f.ev || [])[0]?.split("#")[0]);
-      return h("div", { class: "fitem" },
-        h("div", { style: "flex:1;min-width:0" }, h("b", {}, f.title + (doc ? ` · ${doc}` : "")), h("p", {}, f.explanation),
-          f.answer ? h("p", {}, "Answer: " + f.answer) : f.rationale ? h("p", {}, "Rationale: " + f.rationale) : f.question ? h("p", {}, "Question: " + f.question) : null,
-          open ? h("div", { class: "links" }, h("button", { class: "linkish", onclick: () => openQuestions(c, f.id) }, `Answer ${f.id}`), h("button", { class: "linkish", onclick: () => dispositionDrawer(c, f) }, "Other decision…")) : null),
-        open ? h("span", { class: "pill red" }, "Needs answer") : f.status === "resolved" ? h("span", { class: "pill green" }, "Answer confirmed") : pill(f.status)); })));
+    h("div", { class: "flist" }, r.findings.map(f => { const open = !CLOSED.includes(f.status); const ref = (f.ev || [])[0] || ""; const doc = srcName(ref.split("#")[0]);
+      const body = [h("div", { style: "flex:1;min-width:0" }, h("b", {}, f.title + (doc ? ` · ${doc}` : "")), h("p", { class: "clamp" }, f.explanation),
+          h("p", {}, f.answer ? `Answer: ${f.answer}` : f.rationale ? `Decision: ${f.rationale}` : `Observed: ${ref ? ref.split("#")[1] : "no source location"}`)),
+        open ? h("span", { class: "pill needs" }, "Needs answer") : f.status === "resolved" ? h("span", { class: "pill green" }, "Answer confirmed") : pill(f.status)];
+      // the button's name starts with "Answer FD-n" (hidden text) and includes everything it shows
+      if (!open) return h("div", { class: "fitem" }, ...body);
+      return h("div", { class: "fitem" }, h("button", { class: "fmain", title: `${f.id} · ${f.question}`, onclick: () => openQuestions(c, f.id) }, h("span", { class: "sr-only" }, `Answer ${f.id}: `), ...body)); })),
+    openF.length ? h("div", { class: "btns" }, btn("Resolve findings", () => resolveFindings(c), "", false, "Decide several findings at once: suggested answer, accept risk, defer, not applicable or reject")) : null));
   const evidence = evidenceSection(c);
   const done = r.plan.tasks.length > 0 && r.plan.tasks.every(x => x.status === "done");
   const plan = sec("Resolution plan", done ? `Plan v${r.plan.version} executed successfully` : st === "executing" ? `Plan v${r.plan.version} is being executed` : st === "agent_planning" ? "The agent is preparing the plan" : `Plan v${r.plan.version} is ready for review`, undefined,
@@ -157,7 +162,8 @@ export function screenRoom(c: Ctx): El {
   else order = ["Captured documents", "Agent activity"];
   const wrap = (label: string) => h("div", { class: "secwrap" }, h("button", { class: "iconb secx", "aria-label": `Expand ${label}`, title: "Expand", onclick: () => setFocus(c, label) }, "⤢"), S[label]);
   // ---- one section expanded to the full page ----
-  if (focus && S[focus]) return h("div", { class: "focusview" }, header(c), progressPanel(c),
+  const interpCard = showInterp && r.interpretations.length ? h("div", { class: "inline-interp" }, interpretationCard(c, () => { showInterp = false; c.go("room"); })) : null;
+  if (focus && S[focus]) return h("div", { class: "focusview" }, header(c), progressPanel(c), focus === "Evidence and interpretation" ? interpCard : null,
     h("div", { class: "secwrap focused" }, h("button", { class: "iconb secx", "aria-label": `Collapse ${focus}`, title: "Collapse", onclick: () => setFocus(c, null) }, "⤡"), S[focus]));
   focus = null;
   // ---- beyond the recording: readiness, approvals and the model rules, below the sections ----
@@ -189,8 +195,7 @@ export function screenRoom(c: Ctx): El {
     h("table", { class: "t" }, h("tbody", {}, approvals.map(([l, sx]) => h("tr", {}, h("td", {}, l), h("td", { class: "num" }, sx === "approved" ? pill("approved") : sx === "impacted" ? h("span", { class: "pill orange" }, "Needs re-review") : h("span", { class: "pill outline" }, "Not approved")))))));
   const prog = r.progress?.kind === "executing" && r.progress.status !== "running" ? null : progressPanel(c);
   return h("div", {}, header(c), prog, nextStepBanner(c),
-    showInterp && r.interpretations.length ? h("div", { class: "inline-interp" }, interpretationCard(c, () => { showInterp = false; c.go("room"); })) : null,
-    headline(t, sub), h("div", { class: "grid2" }, order.map(wrap)),
+    interpCard, headline(t, sub), h("div", { class: "grid2" }, order.map(wrap)),
     h("div", { class: "extras" }, h("div", { class: "grid2" }, readiness, formal), r.nodes.length ? h("div", { style: "margin-top:28px" }, ontologyPanel(c)) : null));
 }
 
@@ -222,7 +227,14 @@ function evidenceSection(c: Ctx): El {
       h("tbody", {}, rows.map(x => h("tr", {}, h("td", {}, h("a", { onclick: () => open(x.id) }, x.name)), h("td", {}, x.doc),
         h("td", { class: "num" }, h("span", { class: `pill ${x.state === "Confirmed" ? "green" : "teal"}` }, x.state))))))
       : h("p", { class: "empty" }, "No evidence yet."),
-    r.interpretations.length ? h("div", { class: "btns" }, btn("Review interpretations", () => openInterpretation(c))) : null);
+    // the next step, said where the person is looking: confirm once no question is open
+    !Rules.openFindings(r).length && r.interpretations.length && !confirmed
+      ? h("div", { class: "nextstep" }, h("b", {}, "Next step: confirm the interpretation"),
+          h("p", {}, "Every question is answered or decided. Check the evidence above, then confirm; the agent prepares the resolution plan for your approval."),
+          h("div", { class: "btns" }, btn("Confirm interpretation", () => confirmInterpretations(c), "solid"), btn("Review interpretations", () => openInterpretation(c))))
+      : r.interpretations.length ? h("div", { class: "btns" }, btn("Review interpretations", () => openInterpretation(c)),
+          confirmed && !r.plan.tasks.length ? h("span", { class: "note" }, "Confirmed. The agent is preparing the resolution plan.") : null,
+          confirmed && r.plan.tasks.length ? btn("Open resolution plan", () => c.go("plan"), "solid") : null) : null);
 }
 
 /** Cartridge artifacts (wireframe p20, p26): artifact, status, summary and a download where there is something to download. */
@@ -235,10 +247,43 @@ export function artifactTable(c: Ctx): El {
         h("td", { class: "num" }, f ? h("button", { class: "iconb", "aria-label": `Download ${a.name}`, title: `Download ${f[0]}`, onclick: () => downloadBlob(f[0], new Blob([f[1]], { type: "text/plain" })) }, "⤓") : null)); })));
 }
 
-export function dispositionDrawer(c: Ctx, f: Finding) {
+/** Resolve findings: one decision per open finding, all recorded at once. Answers use the suggested value; accept risk,
+ *  defer, not applicable and reject need a rationale (a shared one, or the row's own). */
+export function resolveFindings(c: Ctx) {
+  const r = c.room; const open = Rules.openFindings(r); const approver = Rules.has(r, "approver");
+  const CHOICES: [string, string][] = [["", "Leave open"], ["answer", "Use suggested answer"], ["accepted_risk", "Accept risk"], ["deferred", "Defer"], ["not_applicable", "Not applicable"], ["rejected", "Reject finding"]];
+  const rows = open.map(f => ({ f, sel: createRef<HTMLSelectElement>(), why: createRef<HTMLInputElement>() }));
+  const shared = createRef<HTMLTextAreaElement>(); const all = createRef<HTMLSelectElement>(); const err = createRef<HTMLDivElement>();
+  const apply = async () => {
+    const picked = rows.map(x => ({ ...x, d: x.sel.current!.value, w: x.why.current!.value.trim() || shared.current!.value.trim() })).filter(x => x.d);
+    if (!picked.length) { err.current!.textContent = "Choose a decision for at least one finding."; return; }
+    const missing = picked.filter(x => x.d !== "answer" && !x.w); if (missing.length) { err.current!.textContent = `A rationale is needed for ${missing.map(x => x.f.id).join(", ")}: write one for the row or a shared one.`; return; }
+    let ok = 0; const failed: string[] = [];
+    for (const x of picked) {
+      const res: any = x.d === "answer" ? await c.callRaw("answer_question", { finding_id: x.f.id, answer: x.f.sample })
+        : await c.callRaw("disposition_finding", { finding_id: x.f.id, disposition: x.d, rationale: x.w });
+      if (res?.ok) { ok++; c.setRoom(res.room, c.screen, true); } else failed.push(`${x.f.id}: ${res?.message || "refused"}`);
+    }
+    if (failed.length) { err.current!.textContent = `Recorded ${ok}; not recorded: ${failed.join("; ")}`; return; }
+    c.close(); c.toast(`Recorded ${plural(ok, "decision")}.`);
+  };
+  const setAll = () => { const v = all.current!.value; rows.forEach(x => { const o = Array.from(x.sel.current!.options).find(o => o.value === v && !o.disabled); if (o) x.sel.current!.value = v; }); };
+  c.drawer("Resolve findings", h("div", {},
+    h("p", { class: "note", style: "margin-top:0" }, "Choose a decision per finding and record them together. Accepted risks and deferrals stay visible in the readiness report and the handoff summary."),
+    h("div", { class: "grid2 tight" }, h("label", { class: "field" }, h("span", {}, "Set every row to"), h("select", { ref: all, "aria-label": "Set every row to", onchange: setAll }, CHOICES.map(([v, l]) => h("option", { value: v, disabled: v === "accepted_risk" && !approver }, l))))),
+    h("label", { class: "field" }, h("span", {}, "Shared rationale"), h("textarea", { ref: shared, rows: 2, "aria-label": "Shared rationale", placeholder: "Used for every decision without its own rationale" })),
+    h("div", { class: "rlist" }, rows.map(x => h("div", { class: "rrow" },
+      h("div", { style: "flex:1;min-width:0" }, h("b", {}, `${x.f.id} · ${x.f.title}`), h("small", {}, x.f.sample ? `Suggested answer: ${x.f.sample}` : "No suggested answer")),
+      h("select", { ref: x.sel, "aria-label": `Decision for ${x.f.id}` }, CHOICES.map(([v, l]) => h("option", { value: v, disabled: (v === "answer" && !x.f.sample) || (v === "accepted_risk" && !approver) }, l))),
+      h("input", { ref: x.why, "aria-label": `Rationale for ${x.f.id}`, placeholder: "Own rationale (optional)" })))),
+    h("div", { ref: err, class: "why", role: "alert" })),
+    h("div", { class: "btns" }, btn("Record decisions", apply, "solid"), btn("Cancel", () => c.close(), "quiet")));
+}
+
+export function dispositionDrawer(c: Ctx, f: Finding, preset?: string) {
   const sel = createRef<HTMLSelectElement>(), ta = createRef<HTMLTextAreaElement>();
   c.drawer(`Decide ${f.id}`, h("div", {}, h("div", { class: "bubble" }, h("b", {}, f.title), h("p", { style: "margin:6px 0 0" }, f.explanation)),
-    h("label", { class: "field" }, h("span", {}, "Decision"), h("select", { ref: sel }, h("option", { value: "accepted_risk" }, "Accept risk (approver only)"), h("option", { value: "deferred" }, "Defer"), h("option", { value: "not_applicable" }, "Not applicable"), h("option", { value: "rejected" }, "Reject finding"))),
+    h("label", { class: "field" }, h("span", {}, "Decision"), h("select", { ref: sel }, [["accepted_risk", "Accept risk (approver only)"], ["deferred", "Defer"], ["not_applicable", "Not applicable"], ["rejected", "Reject finding"]].map(([v, l]) => h("option", { value: v, selected: preset === v }, l)))),
     h("label", { class: "field" }, h("span", {}, "Rationale"), h("textarea", { ref: ta, rows: 4, placeholder: "Rationale (required)" })),
     h("p", { class: "note" }, "Accepting a risk or deferring keeps the finding visible in the readiness report and the handoff summary.")),
     h("div", { class: "btns" }, btn("Record decision", async () => { if (await c.act("disposition_finding", { finding_id: f.id, disposition: sel.current!.value, rationale: ta.current!.value })) c.close(); }, "solid")));

@@ -388,14 +388,21 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:
 .iconb:hover { background: rgba(255,255,255,.08); color: var(--text); }
 .btn.delete { background: var(--red); border-color: var(--red); color: #fff; }
 /* validation findings, compact (wireframe p6) */
-.flist .fitem { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
-.flist .fitem:last-child { border-bottom: 0; }
+.flist .fitem { display: flex; gap: 14px; align-items: center; padding: 10px 0; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; }
+.fitem .fmain { display: flex; gap: 14px; align-items: center; flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; border-radius: 6px; }
+.fitem .fmain:hover { background: rgba(255,255,255,.04); } .fitem .fmain:focus-visible { outline: 2px solid var(--teal); }
+.btn.small { padding: 4px 9px; font-size: 11px; white-space: nowrap; }
+.flist .fitem .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pill.needs { background: #c8402f; color: #fff; }
+/* the recording's boxed sections: a soft panel; the findings box scrolls inside */
+.secbox { border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.025); padding: 14px 14px 6px; }
+.secbox.scrollbox { max-height: 560px; overflow-y: auto; overscroll-behavior: contain; }
+.secbox.scrollbox:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 /* the findings list scrolls inside the section, so a long list does not push the rest of the room down */
-.flist.scroll { max-height: 420px; overflow-y: auto; padding-right: 8px; overscroll-behavior: contain; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
 .flist.scroll:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .flist .fitem b { font-size: 12px; } .flist .fitem p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-2); }
 .flist .links { display: flex; gap: 14px; margin-top: 4px; }
-.flist .fitem > .pill { margin-top: 18px; }
+
 /* beyond the wireframe: readiness and model rules sit below a divider */
 .extras { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line-soft); }
 .inline-interp .doccard { margin-bottom: 40px; }
@@ -500,7 +507,7 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:
 .discussion .suggest { margin: 4px 0 6px 34px; }
 /* room: sections expand to the page (⤢) and collapse (⤡) */
 .secwrap { position: relative; min-width: 0; }
-.secwrap .secx { position: absolute; top: -4px; right: 0; opacity: .7; }
+.secwrap .secx { position: absolute; top: 8px; right: 8px; opacity: .7; z-index: 1; }
 .secwrap .secx:hover, .secwrap .secx:focus-visible { opacity: 1; }
 .secwrap.focused { margin-top: 8px; }
 .dlist .drow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
@@ -516,3 +523,9 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:
 .report .acard .linkish { color: #1b2430; font-weight: 600; margin-top: 6px; }
 .report .acard .pill.green { background: #8bd17c; color: #10351a; }
 .createp .field { position: relative; } .createp .field .count { position: absolute; right: 10px; bottom: 8px; font-size: 10.5px; color: var(--text-3); }
+/* Resolve findings drawer: one row per open finding */
+.rlist .rrow { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.rlist .rrow b { display: block; font-size: 12px; } .rlist .rrow small { display: block; font-size: 11px; color: var(--text-2); margin-top: 2px; }
+.rlist select, .rlist input { width: 100%; }
+.nextstep { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--teal); border-radius: 8px; background: rgba(43,127,158,.12); }
+.nextstep b { font-size: 13px; } .nextstep p { margin: 4px 0 0; font-size: 12px; color: var(--text-2); }

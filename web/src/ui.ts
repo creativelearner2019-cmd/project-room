@@ -1,3 +1,4 @@
+import { dispositionDrawer } from "./screens-room";
 import { h } from "./vdom";
 import type { El, Kid as VKid } from "./vdom";
 import { createRef } from "preact";
@@ -177,10 +178,7 @@ export function actionsPanel(c: Ctx) {
   // one primary action per state, worded as in the recording; the review queue and release steps follow when they apply
   if (c.screen !== "home") {
     const qs = Rules.openFindings(r);
-    const confirmAll = async () => {
-      for (const it of r.interpretations.filter(x => x.status !== "confirmed")) if (!(await c.act("confirm_interpretation", { interp_id: it.id }))) return;
-      if (c.be.mode === "host" && !r.plan.tasks.length) await sendAsk(c, "Ask the assistant to propose a plan", promptPlan(c.room), "Interpretation confirmed. Asked the assistant to prepare the resolution plan.");
-    };
+    const confirmAll = () => confirmInterpretations(c);
     if (!r.sources.length) act("Documents", "Low", "Upload documents for the agent", "The agent starts reviewing as soon as the documents are captured.", "Capture documents", () => uploadDrawer(c));
     if (c.screen !== "room") aiSteps(r).forEach(askAct);
     if (qs.length) act("Specialist input required", "High", "The agent has questions about your documents", `Answer the questions in Project discussion, then review the evidence. ${plural(qs.length, "question")} open: ${qs.map(f => f.title).join("; ")}.`, "Answer questions", () => openQuestions(c));
@@ -213,6 +211,13 @@ export function actionsPanel(c: Ctx) {
 // Project discussion (the recording): the agent asks one question at a time in a chat beside the page. The answered
 // questions stay in the transcript; "Use sample answer" fills the composer, "Answer remaining with samples" answers the rest.
 // With `correct`, the same chat takes a correction to the interpretation of an answered finding.
+/** Confirm every proposed interpretation; in Claude, then ask the assistant for the resolution plan. */
+export async function confirmInterpretations(c: Ctx) {
+  const r = c.room;
+  for (const it of r.interpretations.filter(x => x.status !== "confirmed")) if (!(await c.act("confirm_interpretation", { interp_id: it.id }))) return;
+  if (c.be.mode === "host" && !c.room.plan.tasks.length) await sendAsk(c, "Ask the assistant to propose a plan", promptPlan(c.room), "Interpretation confirmed. Asked the assistant to prepare the resolution plan.");
+}
+
 export function openQuestions(c: Ctx, onlyId?: string, opts: { correct?: Finding } = {}) {
   const r = c.room; const all = Rules.openFindings(r);
   const cur = opts.correct ? undefined : all.find(x => x.id === onlyId) || all[0];
@@ -234,6 +239,7 @@ export function openQuestions(c: Ctx, onlyId?: string, opts: { correct?: Finding
         cur.sample ? h("p", { style: "margin:8px 0 0" }, `Proposed value: ${cur.sample}. Reply “confirm” to use it, or enter the verified value.`) : null),
       cur.sample ? h("button", { class: "suggest", onclick: () => { ref.current!.value = cur.sample!; ref.current!.focus(); } }, h("b", {}, "› Use sample answer"), h("span", {}, cur.sample)) : null,
       withSample.length > 1 ? h("button", { class: "suggest", onclick: answerRest }, h("b", {}, "› Answer remaining with samples"), h("span", {}, "Save the answers, then review evidence and interpretation.")) : null,
+      h("div", { class: "btns" }, h("button", { class: "linkish", title: "Accept the risk, defer, mark not applicable or dismiss, with a rationale", onclick: () => { c.close(); dispositionDrawer(c, cur); } }, "Other decision…")),
       all.length > 1 ? h("div", { class: "btns" }, all.filter(x => x.id !== cur.id).map(x => h("button", { class: "linkish", onclick: () => openQuestions(c, x.id) }, `${x.id}: ${x.title}`))) : null]
     : [bot(h("p", {}, answered.length ? "All specialist questions are answered. Review the evidence and the proposed interpretation, then select Confirm interpretation. The agent prepares the resolution plan only after that confirmation." : "No open questions."))];
   const send = async () => {

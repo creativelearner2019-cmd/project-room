@@ -36,8 +36,22 @@ def walk():
         expect(d.get_by_text("Sections used as evidence")).to_be_visible()
         d.get_by_role("button", name="Close").click()
 
+        # Resolve findings: one decision per finding, recorded together; decisions other than answers need a rationale
+        page.get_by_role("button", name="Resolve findings").click()
+        d = drawer(page, "Resolve findings")
+        d.get_by_label("Decision for FD-2").select_option("deferred")
+        d.get_by_label("Decision for FD-4").select_option("rejected")
+        d.get_by_role("button", name="Record decisions").click()
+        expect(d.get_by_text(re.compile(r"A rationale is needed for FD-2, FD-4"))).to_be_visible()
+        d.get_by_label("Rationale for FD-4").fill("Covered by the activation runbook")
+        d.get_by_label("Shared rationale").fill("Decided in the design review")
+        d.get_by_role("button", name="Record decisions").click()
+        toast(page, "Recorded 2 decisions.")
+        expect(page.locator(".fitem", has_text="Activation failure behaviour not specified")).to_contain_text(re.compile("rejected", re.I))
+
         # a disposition that needs a rationale is refused without one
-        page.get_by_role("button", name="Other decision…").first.click()
+        page.get_by_role("button", name=re.compile(r"^Answer FD-")).first.click()
+        page.get_by_role("dialog", name="Project discussion").get_by_role("button", name="Other decision…").click()
         d = drawer(page, re.compile(r"Decide FD-\d"))
         d.get_by_role("button", name="Record decision").click()
         toast(page, "A rationale is required for this decision.")

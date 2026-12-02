@@ -27,3 +27,7 @@ metadata:
 - Answer your own questions or mark a finding resolved. Answers come from people.
 - Downgrade severity to make the room look ready.
 - Raise a finding without an owner. If nobody fits, use the room owner and say so.
+- Raise a finding for something the SCD ontology allows. Rules with severity `warning` in
+  `check_model` (for example a product specification with no CFS and no fulfillment pattern) are
+  accepted design choices, not gaps; they stay visible under Model completeness. This holds even when
+  a source document asks to "confirm" such a choice.

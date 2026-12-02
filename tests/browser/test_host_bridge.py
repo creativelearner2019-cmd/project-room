@@ -91,7 +91,7 @@ def walk():
         assert methods()[:2] == ["ui/initialize", "ui/notifications/initialized"], methods()
 
         # an approval on the screen reaches the server and is stored with the person's identity
-        app.get_by_role("button", name="Answer FD-2", exact=True).click()
+        app.get_by_role("button", name=re.compile(r"^Answer FD-2:")).click()
         d = app.get_by_role("dialog", name="Project discussion")
         d.locator("button.suggest", has_text="Use sample answer").first.click()
         d.get_by_role("button", name="Send", exact=True).click()
@@ -105,7 +105,8 @@ def walk():
             app.get_by_role("dialog", name="Project discussion").get_by_role("button", name="Close").click()
 
         # a refusal from the server is shown and nothing changes
-        app.get_by_role("button", name="Other decision…").first.click()
+        app.get_by_role("button", name=re.compile(r"^Answer FD-")).first.click()
+        app.get_by_role("dialog", name="Project discussion").get_by_role("button", name="Other decision…").click()
         app.get_by_role("dialog").get_by_role("button", name="Record decision").click()
         expect(app.locator(".toast.err").filter(has_text="A rationale is required for this decision.")).to_be_visible()
         app.get_by_role("dialog").get_by_role("button", name="Close").click()
