@@ -339,8 +339,7 @@ export const Model = (() => {
     for (const k of ["productSpecifications", "customerFacingServices"]) (sm[k] || []).forEach((x: any, i: number) => { if (x.domain && !doms.has(x.domain)) xref.push(`${k}[${i}]: domain ${x.domain} is not in domains`); });
     const mandatory: string[] = []; const scope: string[] = r.room.scope || []; const osm = scope.some(s => ["OSM COM", "OSM SOM"].includes(s));
     if (osm && !(sm.productSpecifications || []).length) mandatory.push("At least one approved product specification is required for OSM.");
-    const mapped = new Set<string>([...(sm.productSpecFulfillmentPatternMappings || []).map((m: any) => m.productSpecification), ...(sm.productSpecCfsMappings || []).filter((m: any) => m.fulfillmentPattern).map((m: any) => m.productSpecification)]);
-    if (osm) mandatory.push(...[...ps].filter(p => !mapped.has(p)).sort(cmp).map(p => `Product specification ${p} has no fulfillment pattern mapping.`));
+    // a product may have no CFS and no fulfillment pattern (ontology 1.3): the ontology warns, the handoff is not blocked
     mandatory.push(...(sm.fulfillmentPatterns || []).filter((p: any) => !p.functionSequence.length).map((p: any) => `Fulfillment pattern ${p.name} has an empty function sequence.`));
     const onto = checkModel(r, true);
     const inc = spec["x-scd"]?.incremental;

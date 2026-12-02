@@ -484,8 +484,7 @@ def validate_spec(r: dict, spec: dict) -> dict:
     scope = set(r["room"].get("scope", []))
     if scope & {"OSM COM", "OSM SOM"} and not sm.get("productSpecifications"):
         mandatory.append("At least one approved product specification is required for OSM.")
-    mapped = {m["productSpecification"] for m in sm.get("productSpecFulfillmentPatternMappings", [])} | {m["productSpecification"] for m in sm.get("productSpecCfsMappings", []) if m["fulfillmentPattern"]}
-    mandatory += [f"Product specification {p} has no fulfillment pattern mapping." for p in sorted(ps - mapped)] if scope & {"OSM COM", "OSM SOM"} else []
+    # a product may have no CFS and no fulfillment pattern (ontology 1.3): the ontology warns, the handoff is not blocked
     mandatory += [f"Fulfillment pattern {p['name']} has an empty function sequence." for p in sm.get("fulfillmentPatterns", []) if not p["functionSequence"]]
     onto = check_model(r, settled=True)
     inc = (spec.get("x-scd") or {}).get("incremental")

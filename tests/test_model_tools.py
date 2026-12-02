@@ -120,7 +120,9 @@ async def run() -> list[str]:
         await call("approve_input_package", task_id=t); await call("run_task", task_id=t)
         await call("submit_task_output", task_id=t, output_ref=f"{t}.json"); await call("review_output", task_id=t, decision="approve")
     # validation runs for real at the handoff task: break the model first, then fix it
-    await call("review_item", item_id="FP1", decision="reject", rationale="Testing the handoff validation")
+    # (a product without a pattern is allowed since ontology 1.3, so break a rule that still blocks: CFS1 loses its RFS while UIM is in scope)
+    for rfs in ("RFS1", "RFS2"):
+        await call("review_item", item_id=rfs, decision="reject", rationale="Testing the handoff validation")
     await call("approve_plan") if (await call("get_room"))["room"]["plan"]["status"] != "approved" else None
     room = (await call("get_room"))["room"]
     for t in room["plan"]["tasks"]:
@@ -132,7 +134,8 @@ async def run() -> list[str]:
     t5 = next(t for t in bad["room"]["plan"]["tasks"] if t["id"] == "T5")
     assert t5["status"] == "failed" and bad["room"]["handoff"]["validation"] == "failed" and not bad["room"]["handoff"]["report"]["checks"]["ontology"]["passed"]
     log.append("handoff task failed on purpose: " + "; ".join(bad["room"]["handoff"]["report"]["checks"]["mandatory"]["errors"][:2]))
-    await call("review_item", item_id="FP1", decision="approve")
+    for rfs in ("RFS1", "RFS2"):
+        await call("review_item", item_id=rfs, decision="approve")
     await call("approve_plan")
     await call("retry_task", task_id="T5")
     await call("approve_input_package", task_id="T5"); await call("run_task", task_id="T5")

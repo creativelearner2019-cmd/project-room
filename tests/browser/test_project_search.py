@@ -1,4 +1,4 @@
-"""Edit project: details, people and roles, delete; and room search (demo mode)."""
+"""Edit project: details, people and roles, delete (at once); and room search (demo mode)."""
 import re
 import sys
 import pathlib
@@ -88,14 +88,7 @@ def walk():
         card(page, "Capture documents").get_by_role("button", name="Close", exact=True).last.click()
         page.get_by_role("button", name="Edit project").click()
         d = card(page, "Edit Project")
-        d.get_by_role("button", name="🗑 Delete project").click()
-        delete = d.get_by_role("button", name="Delete project", exact=True)
-        expect(delete).to_be_disabled()
-        d.get_by_label("Type the project name to confirm").fill("Scratch")
-        expect(delete).to_be_disabled()
-        d.get_by_label("Type the project name to confirm").fill("Scratch Room")
-        expect(delete).to_be_enabled()
-        delete.click()
+        d.get_by_role("button", name="🗑 Delete project").click()  # no name to type: the action runs at once
         toast(page, "Moved Scratch Room to the trash folder. It can be restored from there.")
         expect(page.get_by_role("heading", name="Developer Assist")).to_be_visible()
         expect(page.get_by_text("Scratch Room")).to_have_count(0)

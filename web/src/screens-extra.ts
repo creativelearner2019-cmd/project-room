@@ -382,11 +382,8 @@ function Editor({ edRef, html }: { edRef: RefObject<HTMLDivElement>; html: strin
   const [initial] = useState(html);
   return h("div", { ref: edRef, class: "editor", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": "Message", dangerouslySetInnerHTML: { __html: initial } });
 }
+// Delete acts at once (the folder moves to the trash folder and can be restored); the server still checks the role.
 function DeleteZone({ c, name }: { c: Ctx; name: string }) {
-  const [open, setOpen] = useState(false); const [typed, setTyped] = useState("");
-  const del = async () => { const res = await c.callRaw("delete_room", { confirm_name: typed }); c.toast(res.message, !res.ok); if (res.ok) c.setRoom(res.room, "home"); };
-  if (!open) return h("button", { class: "btn delete", onclick: () => setOpen(true) }, "🗑 Delete project");
-  return h("div", { class: "danger-zone" }, h("p", { class: "note", style: "margin:0 0 6px" }, "The folder moves to the trash folder and can be restored. Only an approver can delete. Type the project name to confirm."),
-    h("div", { class: "btns", style: "margin:0" }, h("input", { placeholder: name, "aria-label": "Type the project name to confirm", value: typed, oninput: (e: Event) => setTyped((e.target as HTMLInputElement).value) }),
-      btn("Delete project", del, "delete", typed.trim() !== name), btn("Keep it", () => setOpen(false), "quiet")));
+  const del = async () => { const res = await c.callRaw("delete_room", { confirm_name: name }); c.toast(res.message, !res.ok); if (res.ok) c.setRoom(res.room, "home"); };
+  return h("button", { class: "btn delete", onclick: del, title: "Moves the project folder to the trash folder; it can be restored from there." }, "🗑 Delete project");
 }

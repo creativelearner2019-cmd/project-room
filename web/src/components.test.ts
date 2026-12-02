@@ -144,17 +144,12 @@ describe("components", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save people and roles" }));
     expect(c.act).toHaveBeenCalledWith("update_roles", expect.objectContaining({ rationale: "Priya joins", people: expect.arrayContaining([expect.objectContaining({ id: "u-priya", roles: ["reviewer"] })]) }));
   });
-  it("deleting a project needs its exact name", async () => {
+  it("deleting a project acts at once", async () => {
     const { c, shown } = ctx(); editProjectDrawer(c);
     expect(shown.title).toBe("Edit Project");
     render(h("div", {}, shown.body, shown.footer));
-    fireEvent.click(screen.getByRole("button", { name: "🗑 Delete project" }));  // the red button asks for the name first
-    const del = await waitFor(() => screen.getByRole("button", { name: "Delete project" }) as HTMLButtonElement);
-    expect(del.disabled).toBe(true);
-    fireEvent.input(screen.getByLabelText("Type the project name to confirm"), { target: { value: "Northstar Systems" } });
-    await waitFor(() => expect(del.disabled).toBe(false));
-    fireEvent.click(del);
-    expect(c.callRaw).toHaveBeenCalledWith("delete_room", { confirm_name: "Northstar Systems" });
+    fireEvent.click(screen.getByRole("button", { name: "🗑 Delete project" }));
+    await waitFor(() => expect(c.callRaw).toHaveBeenCalledWith("delete_room", { confirm_name: "Northstar Systems" }));
   });
   it("capture documents: the connectivity example is ready to upload", async () => {
     const { c, shown } = ctx(); uploadDrawer(c);

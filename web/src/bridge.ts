@@ -19,7 +19,7 @@ export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: 
 // rule), sends ui/message, and reports size changes to the host itself (autoResize).
 export class HostBackend implements Backend {
   mode: "host" = "host"; theme?: string; initialView?: any;
-  private app = new App({ name: "scd-studio-ui", version: "0.2.0" }, {}, { autoResize: true });
+  private app = new App({ name: "scd-studio-ui", version: "0.2.1" }, {}, { autoResize: true });
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
   constructor() {
     this.first = new Promise(res => (this.resolveFirst = res));
@@ -234,7 +234,7 @@ export class DemoBackend implements Backend {
       }
       case "delete_room": {
         if (!Rules.has(r, "approver")) return this.fail("Only an approver can delete a project.");
-        if ((a.confirm_name || "").trim() !== r.room.name) return this.fail("Type the project name exactly to confirm.");
+        if ((a.confirm_name || "").trim() !== r.room.name) return this.fail("This screen shows a different project than the active one. Reopen the project room and try again.");
         const gone = r.room.name; this.rooms.delete(r.room.id); this.r.portfolio = this.r.portfolio.filter(p => p.id !== r.room.id);
         const next = [...this.rooms.values()][0]; if (!next) return this.fail("The demo needs at least one project.");
         next.user = r.user; next.portfolio = r.portfolio; this.r = next;

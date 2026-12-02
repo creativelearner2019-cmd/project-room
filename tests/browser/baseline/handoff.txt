@@ -265,7 +265,7 @@ oracle-communications-studio-model-spec/v2 · the cartridge generator's input fo
 },
 "x-scd": {
 "format": "scd-handoff/1.0",
-"ontology": "1.2.1",
+"ontology": "1.3.0",
 "label": "DRAFT — NOT APPROVED",
 "baseline": {
 "version": null,
@@ -404,7 +404,7 @@ oracle-communications-studio-model-spec/v2 · the cartridge generator's input fo
 }
 Validation
 spec.json passes every check.
-oracle-communications-studio-model-spec/v2 · fingerprint sha256:918cbda8e14b1418 · the handoff task has not run yet
+oracle-communications-studio-model-spec/v2 · fingerprint sha256:76f40ab6f1dabb9a · the handoff task has not run yet
 Generator schema Passed
 Cross-references Passed
 Mandatory content Passed

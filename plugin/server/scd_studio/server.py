@@ -427,13 +427,13 @@ def update_roles(people: list[dict], rationale: str = "") -> CallToolResult:
     return _out(_room().apply("update_roles", {"people": people, "rationale": rationale}))
 
 
-@_app_tool("delete_room", "Move the active project room to the trash folder. Needs the approver role and the project name typed to confirm.")
+@_app_tool("delete_room", "Move the active project room to the trash folder (it can be restored from there). Needs the approver role. confirm_name is the project's name, which the screen sends with the click, so a screen showing another room cannot delete this one.")
 def delete_room(confirm_name: str) -> CallToolResult:
     rm = _room(); r = rm.r
     if not R.has(r, "approver"):
         return _out(rm.result(False, "Only an approver can delete a project."))
     if confirm_name.strip() != r["room"]["name"]:
-        return _out(rm.result(False, "Type the project name exactly to confirm."))
+        return _out(rm.result(False, "This screen shows a different project than the active one. Reopen the project room and try again."))
     pinned = os.environ.get("SCD_ROOM")
     if pinned and pathlib.Path(pinned).resolve() == rm.folder.resolve():
         return _out(rm.result(False, "This project is pinned by the SCD_ROOM setting, so it can't be deleted here. Remove the setting first."))

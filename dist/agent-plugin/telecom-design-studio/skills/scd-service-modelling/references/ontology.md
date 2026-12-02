@@ -1,4 +1,4 @@
-# SCD ontology 1.2.1 (generated — edit scd-ontology.json, not this file)
+# SCD ontology 1.3.0 (generated — edit scd-ontology.json, not this file)
 
 Item types and link types the server accepts. A link whose type is not a relation allowed between its two item types is refused.
 Use the canonical id or any alias as the link `type`; put a qualifier in brackets, for example `uses pattern (Mobile)`, `step 3`, `maps to (auxiliary)`.
@@ -128,9 +128,9 @@ Use the canonical id or any alias as the link `type`; put a qualifier in bracket
 
 | Rule | Applies to | Severity | Scope |
 |---|---|---|---|
-| Every product specification is realized by a CFS (intangible goods) or a resource specification (tangible goods), or is mapped straight to a fulfillment pattern (billing-only, installation or other products without a service). | `product_spec` | blocking | OSM COM, OSM SOM |
+| A product specification is usually realized by a CFS (intangible goods) or a resource specification (tangible goods), or mapped straight to a fulfillment pattern. A product with none of these (for example a commercial, bundle or catalog-only product) is allowed; this rule only points it out. | `product_spec` | warning | OSM COM, OSM SOM |
 | A product specification is realized either as CFSs or as resource specifications, not both (SID: the two realizations are mutually exclusive). | `product_spec` | blocking | always |
-| Every product specification selects a fulfillment pattern, directly or through its CFS. | `product_spec` | blocking | OSM COM, OSM SOM |
+| A product specification usually selects a fulfillment pattern, directly or through its CFS. A product without one is allowed (it is not fulfilled through an orchestration pattern); this rule only points it out. | `product_spec` | warning | OSM COM, OSM SOM |
 | Every product specification belongs to a domain (a domain item, the domain property, or the qualifier on its pattern link). | `product_spec` | blocking | OSM COM, OSM SOM |
 | Every fulfillment pattern orders at least one fulfillment function. | `fulfillment_pattern` | blocking | always |
 | Function positions in a pattern are unique. | `fulfillment_pattern` | blocking | always |

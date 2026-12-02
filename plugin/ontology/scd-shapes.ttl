@@ -1,8 +1,8 @@
 @prefix scd: <https://telecom-design-studio.dev/ontology/scd#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-scd:SH_PS_CFS a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Violation ;
-  sh:message "Every product specification is realized by a CFS (intangible goods) or a resource specification (tangible goods), or is mapped straight to a fulfillment pattern (billing-only, installation or other products without a service)."
+scd:SH_PS_CFS a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Warning ;
+  sh:message "A product specification is usually realized by a CFS (intangible goods) or a resource specification (tangible goods), or mapped straight to a fulfillment pattern. A product with none of these (for example a commercial, bundle or catalog-only product) is allowed; this rule only points it out."
   ; sh:property [ sh:path [ sh:alternativePath ( scd:realizes scd:realizedAsResource scd:selectsPattern ) ] ; sh:minCount 1 ]
   ; rdfs:comment "Applies when the project scope includes OSM COM or OSM SOM." .
 
@@ -10,8 +10,8 @@ scd:SH_PS_REALIZATION_EXCLUSIVE a sh:NodeShape ; sh:targetClass scd:ProductSpec 
   sh:message "A product specification is realized either as CFSs or as resource specifications, not both (SID: the two realizations are mutually exclusive)."
   ; rdfs:comment "Checked by the scd-studio server (exclusive)." .
 
-scd:SH_PS_PATTERN a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Violation ;
-  sh:message "Every product specification selects a fulfillment pattern, directly or through its CFS."
+scd:SH_PS_PATTERN a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Warning ;
+  sh:message "A product specification usually selects a fulfillment pattern, directly or through its CFS. A product without one is allowed (it is not fulfilled through an orchestration pattern); this rule only points it out."
   ; rdfs:comment "Path selects_pattern|realizes/uses_pattern (composition) is checked by the scd-studio server."
   ; rdfs:comment "Applies when the project scope includes OSM COM or OSM SOM." .
 

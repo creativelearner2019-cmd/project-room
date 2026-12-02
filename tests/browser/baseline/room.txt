@@ -96,7 +96,7 @@ Requirement baseline Not approved
 Handoff release Not approved
 Model completeness
 0 blocking rules and 9 warnings across the design.
-SCD ontology 1.2.1, aligned with TM Forum SID. Approved content passes; blocking findings on unreviewed items are fixed during review.
+SCD ontology 1.3.0, aligned with TM Forum SID. Approved content passes; blocking findings on unreviewed items are fixed during review.
 WarningEvery fulfillment function says which system executes it. (7)
 WarningEvery fulfillment function that an orchestration stage runs is executed by a subprocess. (2)
 Actions and communications

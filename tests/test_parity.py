@@ -20,8 +20,8 @@ from scd_studio import model as M, rules as R, server as S  # noqa: E402
 
 PKG = ROOT / "plugin" / "server" / "scd_studio"
 # spec.json fingerprints recorded on the code before the stack migration (fixed clock and folder); every step must keep them
-FINGERPRINTS = {"northstar seed": "sha256:918cbda8e14b1418", "pilot": "sha256:8c3dfaf4c27c3179",
-                "approved + workspace": "sha256:159ecfa15888068c", "broken": "sha256:427638d4e4f401be"}
+FINGERPRINTS = {"northstar seed": "sha256:76f40ab6f1dabb9a", "pilot": "sha256:49a59ff29da064af",
+                "approved + workspace": "sha256:b5901cc43261b65c", "broken": "sha256:963ef25de26699bd"}
 
 
 def _sc(res):
