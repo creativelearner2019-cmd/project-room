@@ -16,7 +16,7 @@ def walk():
         page.get_by_text("Northstar Systems").first.click()
         ready_for_baseline(page)
 
-        tab(page, "Handoff")
+        tab(page, "Report")
         expect(page.locator(".draft-mark").first).to_have_text("DRAFT — NOT APPROVED")
         val = section(page, "Validation")
         expect(val.locator("h3")).to_have_text("spec.json passes every check.")
@@ -38,7 +38,7 @@ def walk():
         act_as(page, "Arjun Rao")
         page.get_by_role("button", name="Release bundle to cartridge generator").click()
         toast(page, "Bundle released to the cartridge generator.")
-        expect(page.get_by_role("heading", name="Reviewed inputs are ready for COM workspace generation.")).to_be_visible()
+        expect(page.get_by_role("heading", name="Reviewed inputs are ready for COM workspace generation.", level=2)).to_be_visible()
         with page.expect_download() as dl:
             page.get_by_role("button", name="Download spec.json").click()
         assert dl.value.suggested_filename == "spec-room-northstar-v1.json"
@@ -75,7 +75,7 @@ def walk():
         section(page, "Rework").get_by_role("button", name="Open plan board").click()
         # the plan board offers Start again for the reworked task (fixed: it used to show the old run as completed)
         expect(page.get_by_text(re.compile(r"Resolution plan v\d+ completed"))).to_have_count(0)
-        page.get_by_text("Step by step", exact=True).click()
+        page.get_by_label("Run mode").select_option("step")
         page.get_by_role("button", name="Start", exact=True).click()
         toast(page, "Plan v1 started.")
         t5 = page.locator("ul.steps li", has_text="T5 ·")
@@ -92,7 +92,7 @@ def walk():
         d.get_by_role("button", name="Approve output").click()
         toast(page, "Output approved.")
         expect(page.get_by_text("Resolution plan v1 completed").first).to_be_visible()  # the step-by-step run ends with its last output
-        tab(page, "Handoff")
+        tab(page, "Report")
         rw = section(page, "Rework")
         expect(rw).to_contain_text("Every reworked task is done.")
         rw.locator("textarea").fill("Regenerated and checked")

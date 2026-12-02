@@ -1,7 +1,7 @@
 import { Model } from "./model";
 import { MODEL_TYPES, REQ_TYPES, Rules, SETTLED } from "./rules";
 import type { GNode, Room, Task, ViewSpec } from "./rules";
-import { ITEM_STATUS, TYPE_LABEL, btn, color, download, fmt, gated, header, headline, pill, plural, sec } from "./ui";
+import { ITEM_STATUS, TYPE_LABEL, askBox, btn, color, download, fmt, gated, header, headline, pill, plural, sec } from "./ui";
 import { h, s } from "./vdom";
 import type { El } from "./vdom";
 import { createRef } from "preact";
@@ -9,7 +9,8 @@ import type { Ctx } from "./ui";
 import { layered, statusLegend, wrap } from "./screens-model";
 import { FlowDiagram, dagreLayout } from "./diagrams";
 import type { FEdge, FNode } from "./diagrams";
-import { emailEditor, planRunPanel, reportReceipt } from "./screens-extra";
+import { approvedAdjustments, artifactFiles, downloadBlob, dur, emailEditor, zip, liveSince, parseT, planChangeDrawer, planRunPanel, progressPanel, reportReceipt } from "./screens-extra";
+import { artifactTable } from "./screens-room";
 import { compareView, flowView, manifestBlock, reworkCard, validationCard, versionCard } from "./screens-model2";
 
 // Plan board (wireframe p14–p18), Handoff cockpit (p19–p21, p26–p29), Exploration view.
@@ -41,13 +42,52 @@ export function manifest(r: Room, t: Task) {
     sourceRefs: r.sources.map(sr => `${sr.id}@${sr.version}:${sr.checksum}`), expectedOutputs: [`${t.id}-output.json`], correlationId: `corr-${t.id}-${r.audit.length}` };
 }
 
+// The plan as the wireframe's execution view (p16–p18): the goal, one headline, the Full Auto card with the steps,
+// then (beyond the wireframe) the task graph and the per-task controls for step-by-step runs.
+export let goalOpen = false;
 export function screenPlan(c: Ctx): El {
   const r = c.room; const why = Rules.planGate(r).filter(w => !w.startsWith("Plan is already"));
-  const approved = r.plan.status === "approved";
-  const t = approved ? (r.plan.tasks.every(x => x.status === "done") ? `Resolution plan v${r.plan.version} completed` : `Executing approved plan v${r.plan.version}.`)
-    : why.length ? `The cartridge preparation plan v${r.plan.version} is waiting on ${plural(why.length, "condition")}.` : `The OSM cartridge preparation plan v${r.plan.version} is ready for approval.`;
-  const auto = r.plan.run?.status === "running" && r.plan.run.mode === "full_auto";
-  const steps = h("ul", { class: "steps" }, r.plan.tasks.map(tk => {
+  const approved = r.plan.status === "approved"; const run = r.plan.run; const running = run?.status === "running";
+  const allDone = r.plan.tasks.length > 0 && r.plan.tasks.every(x => x.status === "done");
+  const goal = r.plan.goal || "Prepare the OSM cartridge engineering handoff.";
+  const title = allDone ? `Resolution plan v${r.plan.version} completed` : running ? `Executing approved plan v${r.plan.version}.` : approved ? `Plan v${r.plan.version} is approved and ready to run.`
+    : why.length ? `The cartridge preparation plan v${r.plan.version} is waiting on ${plural(why.length, "condition")}.` : "The OSM cartridge preparation plan is ready for execution.";
+  const bar = h("div", { class: "ptop" }, h("h1", {}, r.room.name), h("div", { class: "ptools" }, h("span", { class: "meta" }, "Developer Assist"),
+    h("button", { class: "iconb boxed", "aria-label": "Project room", title: "Project room", onclick: () => c.go("room") }, "ⓘ"),
+    h("button", { class: "iconb boxed", "aria-label": "Adjust plan details", title: "Adjust plan details", onclick: () => planChangeDrawer(c) }, "⋯"),
+    h("button", { class: "iconb boxed", "aria-label": "Report", title: "Report", onclick: () => c.go("handoff") }, "🗀")));
+  const goalEl = h("div", { class: `pgoal ${goalOpen ? "open" : ""}` }, h("p", {}, goal),
+    h("button", { class: "iconb", "aria-expanded": goalOpen, "aria-label": goalOpen ? "Show less" : "Show the whole goal", onclick: () => { goalOpen = !goalOpen; c.go("plan", c.param); } }, goalOpen ? "⌃" : "⌄"));
+  const tools = h("div", { class: "pactions" }, h("button", { class: "iconb", "aria-label": "Copy the goal", title: "Copy the goal", onclick: () => { navigator.clipboard?.writeText(goal).then(() => c.toast("Copied the goal."), () => c.toast("Copy is not available here.", true)); } }, "⧉"),
+    h("button", { class: "iconb", "aria-label": "Refresh", title: "Refresh", onclick: () => c.go("plan", c.param) }, "↻"));
+  const stepsDone = h("ul", { class: "ticks" }, r.plan.tasks.map(tk => { const st = Rules.taskState(r, tk);
+    return h("li", { class: st.state === "done" ? "done" : st.state === "running" ? "active" : "" }, h("span", { class: "tick", "aria-hidden": "true" }, st.state === "done" ? "✓" : ""),
+      h("div", {}, h("b", {}, tk.title), h("ul", {}, h("li", {}, `${tk.agent}${st.state === "done" ? " · Completed successfully" : ""}`), tk.output && st.state === "done" ? h("li", {}, tk.output) : null))); }));
+  let hero: El;
+  if (allDone) hero = h("div", {}, tools, h("h2", { class: "phead" }, title),
+    h("p", { class: "meta" }, run?.finishedAt ? `Finished ${fmt(run.finishedAt)}${run.startedAt ? ` · took ${dur(Math.max(0, Math.round((parseT(run.finishedAt) - parseT(run.startedAt)) / 1000)))}` : ""}` : "Every task output is approved."),
+    stepsDone, approvedAdjustments(r), h("div", { class: "btns" }, btn("Open report", () => c.go("handoff"), "solid")),
+    h("div", { class: "pfollow" }, askBox(c, "Ask a follow-up question?")));
+  else if (running) hero = h("div", { class: "card runbox" }, h("div", { class: "meta" }, run!.mode === "full_auto" ? "Full Auto run" : "Step-by-step run", " · ", liveSince(run!.startedAt, "Working for ")),
+    h("p", { style: "margin:8px 0 4px;font-weight:600" }, goal.split(/(?<=\.)\s/)[0]), stepsDone,
+    progressPanel(c, ["executing"]) || h("p", { class: "note" }, "Waiting for the assistant to pick up the first task…"),
+    h("p", { class: "toastish" }, "The agent is executing the approved plan. Progress appears above as each step completes."), approvedAdjustments(r));
+  else hero = h("div", {}, tools, h("h2", { class: "phead" }, title), h("p", { class: "meta" }, "Cartridge planning agent · Approved input adjustments, source references, and engineering handoff artifacts. Original source files are preserved."),
+    h("div", { class: "fullauto" }, planRunPanel(c)));
+  return h("div", { class: "planview" }, bar, goalEl, hero,
+    h("div", { class: "extras" },
+      h("div", { class: "card" }, h("div", { class: "sec-label" }, "Task graph"), taskGraph(c),
+        h("div", { class: "legend" }, Object.values(TASK_ST).map(([l, , col]) => h("span", {}, h("i", { style: `background:${col}` }), l))),
+        (() => { const groups = new Map<string, string[]>(); r.plan.tasks.forEach(x => { const k = x.deps.join(","); groups.set(k, [...(groups.get(k) || []), x.id]); }); const par = [...groups.values()].filter(g => g.length > 1);
+          return par.length ? h("p", { class: "note" }, `Parallel path: ${par.map(g => g.join(" and ")).join("; ")} can run at the same time once their shared predecessor is approved.`) : null; })()),
+      h("div", { class: "card", style: "margin-top:24px" }, h("div", { class: "meta" }, "◇ Resolution plan · Cartridge planning agent"),
+        h("h3", { style: "font:700 16px var(--sans);margin:10px 0" }, goal), taskList(c),
+        approved ? h("p", { class: "note", style: "margin-top:12px" }, `Plan v${r.plan.version} approved. A material change to an approved input sends it back for re-review.`) : null)));
+}
+
+function taskList(c: Ctx): El {
+  const r = c.room; const auto = r.plan.run?.status === "running" && r.plan.run.mode === "full_auto";
+  return h("ul", { class: "steps" }, r.plan.tasks.map(tk => {
     const st = Rules.taskState(r, tk); const [lbl, cls] = TASK_ST[st.state];
     const acts: El[] = [];
     if (auto) return h("li", {}, h("span", { class: `dot ${st.state === "done" ? "done" : ""}` }), h("div", {}, h("b", {}, `${tk.id} · ${tk.title}`), h("p", {}, `${tk.agent} · ${tk.capability} · ${tk.detail}`),
@@ -64,16 +104,6 @@ export function screenPlan(c: Ctx): El {
         tk.deps.length ? h("p", { class: "note" }, `Depends on ${tk.deps.join(", ")}`) : null, acts.length ? h("div", { class: "btns", style: "margin-top:6px" }, acts) : null),
       h("span", { class: `pill ${cls}` }, lbl));
   }));
-  const parallel = (() => { const groups = new Map<string, string[]>(); r.plan.tasks.forEach(x => { const k = x.deps.join(","); groups.set(k, [...(groups.get(k) || []), x.id]); }); return [...groups.values()].filter(g => g.length > 1); })();
-  return h("div", {}, header(c),
-    headline(t, approved ? `Approved by ${r.plan.approvedBy} on ${fmt(r.plan.approvedAt)}. Every task needs an approved input package; every output is reviewed before use.` : `Plan v${r.plan.version} is generated from reviewed knowledge-graph content. Nothing runs until an authorised reviewer approves this version.`),
-    h("div", { style: "margin-bottom:24px" }, planRunPanel(c)),
-    h("div", { class: "card" }, h("div", { class: "sec-label" }, "Task graph"), taskGraph(c),
-      h("div", { class: "legend" }, Object.values(TASK_ST).map(([l, , col]) => h("span", {}, h("i", { style: `background:${col}` }), l))),
-      parallel.length ? h("p", { class: "note" }, `Parallel path: ${parallel.map(g => g.join(" and ")).join("; ")} can run at the same time once their shared predecessor is approved.`) : null),
-    h("div", { class: "card", style: "margin-top:24px" }, h("div", { class: "meta" }, "◇ Resolution plan · Cartridge planning agent"),
-      h("h3", { style: "font:700 16px var(--sans);margin:10px 0" }, r.plan.goal), steps,
-      approved ? h("p", { class: "note", style: "margin-top:12px" }, `Plan v${r.plan.version} approved. A material change to an approved input sends it back for re-review.`) : null));
 }
 
 export function packageDrawer(c: Ctx, t: Task) {
@@ -93,6 +123,10 @@ export function outputDrawer(c: Ctx, t: Task) {
       btn("Reject output", async () => { if (await c.act("review_output", { task_id: t.id, decision: "reject", rationale: taRef.current!.value })) c.close(); }, "danger")));
 }
 
+// The Report (wireframe p19, p27): red bar with Regenerate and Report receipt, the cream report with tiles,
+// "Completed on your behalf", the page viewer and the cartridge artifacts; then (beyond the wireframe)
+// the gates, approval and release, the spec.json preview, validation, versions and rework.
+export let receiptOpen = false;
 export function screenHandoff(c: Ctx): El {
   const r = c.room; const { spec, excluded } = Rules.spec(r);
   const bGate = Rules.baselineGate(r).filter(w => !w.startsWith("Baseline already")); const rGate = Rules.releaseGate(r).filter(w => !w.startsWith("Bundle already"));
@@ -109,36 +143,66 @@ export function screenHandoff(c: Ctx): El {
     [approved, "Approved requirement baseline", approved ? `v${r.baseline.version} by ${r.baseline.approvedBy}.` : "Needs an approver."],
     [released, "Released the bundle", released ? `By ${r.handoff.releasedBy}.` : "Needs a release authority."],
   ];
-  const label = released ? "Released" : approved ? "Approved · not released" : "Draft · Not approved";
+  const confirmed = r.interpretations.filter(x => x.status === "confirmed");
+  const files = artifactFiles(r); const base = `${r.room.id}${approved ? "" : "-DRAFT"}`;
+  const regen = async () => {
+    if (!(await c.act("regenerate_report"))) return;
+    if (c.be.mode === "host") await c.be.ask(`The report for project room "${c.room.room.name}" was regenerated (version ${c.room.report?.version}). Summarise what changed since the previous version.`);
+  };
+  const doneOnBehalf: [boolean, string, string][] = [
+    [r.sources.length > 0, "Captured source context", `${plural(r.sources.length, "source document")} retained for cartridge preparation.`],
+    [r.plan.status === "approved", "Applied the approved preparation scope", `Plan v${r.plan.version} retains confirmed interpretations and source traceability.`],
+    [r.plan.tasks.length > 0 && r.plan.tasks.every(t => t.status === "done"), "Assembled the engineering handoff", "Specification inputs, input review, approved generation plan, preparation history, and report."],
+  ];
+  const receipt = receiptOpen ? h("div", { class: "rreceipt" }, h("h3", {}, "COM input review receipt"),
+    h("div", { class: "cols3" },
+      h("div", {}, h("b", {}, "Approved preparation"), h("p", {}, `Plan version: ${r.plan.version}`), h("p", {}, `Approval: ${r.plan.status === "approved" ? "explicit Start action" : "not approved yet"}`), h("p", {}, `Input adjustments: ${confirmed.length}`)),
+      h("div", {}, h("b", {}, "Source context"), r.sources.map(x => h("div", {}, h("p", {}, x.title), h("p", { class: "dim" }, "Original source retained for engineering traceability")))),
+      h("div", {}, h("b", {}, "Build and deployment boundary"), h("p", {}, "Design Studio generation emits native project entities, schemas, XML/XQuery assets, descriptors, manifests and reports. Cartridge archives are downstream products of the Design Studio build. This prepares the engineering handoff; generation, toolchain builds and deployment are not connected."),
+        h("p", { class: "rule" }, `Inputs reviewed · Build not run`))),
+    confirmed.length ? h("div", {}, h("h4", {}, "Approved input adjustments"), confirmed.map(i => h("div", { class: "adj" }, h("b", {}, "✓ " + (i.headline || i.id)), h("p", {}, i.fields.map(f => `${f.key}: ${f.value}`).join(". "))))) : null) : null;
+  const report = h("div", { class: "report" },
+    h("div", { class: `banner ${released || approved ? "ok" : ""}` },
+      h("span", {}, `⚙ ${r.plan.run?.mode === "step" ? "Step by step" : "Full Auto"} • ${fmt((r.report?.generatedAt || r.room.updated).slice(0, 10))}`, !approved ? " · Draft · Not approved" : ""),
+      h("span", { class: "bactions" }, h("button", { onclick: regen }, r.report ? "↻ Regenerate" : "↻ Generate report"),
+        h("button", { "aria-expanded": receiptOpen, onclick: () => { receiptOpen = !receiptOpen; c.go("handoff", c.param); } }, "Report receipt ", receiptOpen ? "⌄" : "›"))),
+    receipt,
+    h("div", { class: "in" },
+      !approved ? h("div", { class: "draft-mark", style: "margin-bottom:10px" }, "DRAFT — NOT APPROVED") : null,
+      h("h2", {}, title),
+      h("p", {}, "Source context, confirmed interpretations, and the approved plan are available. spec.json contains only approved items, approved links, accepted decisions and assumptions, and resolved or formally accepted gaps. Native Design Studio generation, toolchain builds, and deployment are not connected."),
+      h("div", { class: "tiles" },
+        h("div", {}, h("small", {}, "Source documents"), h("strong", {}, String(r.sources.length)), h("span", {}, "Retained with source references")),
+        h("div", {}, h("small", {}, "Approved plan"), h("strong", {}, r.plan.status === "approved" ? `v${r.plan.version}` : "—"), h("span", {}, "Preparation scope")),
+        h("div", {}, h("small", {}, "Toolchain build"), h("strong", {}, "Not run"), h("span", {}, "Separate engineering stage")),
+        h("div", {}, h("small", {}, "Input files"), h("strong", {}, String(files.length)), h("span", {}, "Ready for engineering review"))),
+      h("h3", { class: "serif" }, "Completed on your behalf"),
+      h("div", { class: "done-list" }, doneOnBehalf.map(([ok, b, d]) => h("div", { class: ok ? "ok" : "no" }, h("b", {}, b), d))),
+      reportReceipt(c),
+      h("div", { class: "sec-label", style: "color:#1b2430;margin-top:22px" }, "Cartridge artifacts"),
+      h("h3", { class: "bold" }, "Generation inputs are available; workspace and build outputs are pending."),
+      h("p", { class: "dim" }, "Packaging agent · COM generation inputs and delivery status"),
+      artifactTable(c),
+      h("p", { class: "dim", style: "margin-top:10px" }, `• ${plural(r.sources.length, "source document")} · ${r.plan.status === "approved" ? `Approved plan v${r.plan.version}` : `Plan v${r.plan.version} not approved`}`)));
   const specText = JSON.stringify(spec, null, 2);
-  return h("div", {}, header(c, { crumb: "Report", title: "Handoff", pill: null, meta: "Cartridge preparation scope, source traceability, and engineering handoff artifacts." }),
-    reportReceipt(c),
-    h("div", { class: "report" },
-      h("div", { class: `banner ${released || approved ? "ok" : ""}` }, h("span", {}, `◇ ${label} · ${fmt(r.room.updated)}`), h("span", {}, r.handoff.bundleId ? `${r.handoff.bundleId} · ${r.handoff.checksum}` : "No bundle built yet")),
-      h("div", { class: "in" },
-        !approved ? h("div", { class: "draft-mark", style: "margin-bottom:10px" }, "DRAFT — NOT APPROVED") : null,
-        h("h2", {}, title),
-        h("p", {}, "spec.json contains only approved items, approved links, accepted decisions and assumptions, and resolved or formally accepted gaps. Dashboard layout and unapproved notes are never exported."),
-        h("div", { class: "tiles" },
-          h("div", {}, h("small", {}, "Source documents"), h("strong", {}, String(r.sources.length)), h("span", {}, "Retained with source references")),
-          h("div", {}, h("small", {}, "Approved plan"), h("strong", {}, r.plan.status === "approved" ? `v${r.plan.version}` : "—"), h("span", {}, "Preparation scope")),
-          h("div", {}, h("small", {}, "Included / excluded"), h("strong", {}, `${spec["x-scd"].traceability.length} / ${excluded.length}`), h("span", {}, r.workspace ? "Incremental update" : "Net-new workspace")),
-          h("div", {}, h("small", {}, "Validation"), h("strong", {}, r.handoff.validation === "passed" ? "Passed" : "Not run"), h("span", {}, "Cartridge-generator schema"))),
-        h("div", { class: "sec-label", style: "color:#1b2430" }, "Gates"),
-        h("div", { class: "done-list" }, checks.map(([ok, b, d]) => h("div", { class: ok ? "ok" : "no" }, h("b", {}, b), d))),
-        h("div", { class: "sec-label", style: "color:#1b2430" }, "Cartridge artifacts"),
-        h("table", { class: "t" }, h("thead", {}, h("tr", {}, h("th", {}, "Artifact"), h("th", {}, "Status"), h("th", {}, "Summary"))),
-          h("tbody", {}, r.artifacts.map(a => h("tr", {}, h("td", {}, a.name), h("td", {}, h("span", { class: `pill ${["Approved", "Passed", "Ready to generate"].includes(a.status) ? "green" : a.status === "Draft" ? "amber" : "outline"}` }, a.status)), h("td", {}, a.summary))))),
-        excluded.length ? h("p", { style: "margin-top:14px" }, h("b", {}, "Held back from spec.json: "), excluded.map(n => `${n.label} (${(ITEM_STATUS[n.status] || [n.status])[0].toLowerCase()})`).join("; ") + ".") : null)),
-    h("div", { class: "grid2" },
-      sec("Approval", approved ? `Baseline v${r.baseline.version} approved by ${r.baseline.approvedBy}.` : "Approve the complete requirement baseline.", "Completing tasks is not approval. An authorised person confirms requirements, links, gaps, plan, outputs and validation.",
-        approved ? null : gated("Approve baseline", bGate, () => c.act("approve_baseline")),
-        h("div", { style: "margin-top:14px" }, released ? h("p", {}, `Released by ${r.handoff.releasedBy} on ${fmt(r.handoff.releasedAt)}.`) : gated("Release bundle to cartridge generator", rGate, () => c.act("release_bundle"))),
-        h("div", { class: "btns" }, btn(approved ? "Download spec.json" : "Download draft spec.json", () => download(approved ? `spec-${r.room.id}-v${r.baseline.version}.json` : `DRAFT-NOT-APPROVED-spec-${r.room.id}.json`, specText), "quiet"),
-          btn("Write email", () => emailEditor(c), "quiet"))),
-      sec("spec.json preview", approved ? "Approved content" : "Draft — not approved", `${spec.schema} · the cartridge generator's input format · built deterministically from the approved graph`, h("pre", { class: "code", tabindex: 0, role: "region", "aria-label": "spec.json preview" }, specText))),
-    h("div", { class: "grid2", style: "margin-top:28px" }, validationCard(c), versionCard(c)),
-    (() => { const rw = reworkCard(c); return rw ? h("div", { style: "margin-top:28px" }, rw) : null; })());
+  return h("div", {},
+    h("div", { class: "title-row" }, h("h1", {}, "Report"), h("button", { class: "iconb", style: "margin-left:auto", onclick: () => c.go("room"), "aria-label": "Back to the project room", title: "Back to the project room" }, "⤡")),
+    h("div", { class: "meta" }, "Cartridge preparation scope, source traceability, and engineering handoff artifacts."), askBox(c),
+    report,
+    h("button", { class: "btn dlall", onclick: () => { downloadBlob(`artifacts-${base}.zip`, zip(files)); c.toast(`Downloaded ${files.length} files as one zip.`); } }, "Download all artifacts"),
+    h("div", { class: "extras" },
+      h("div", { class: "sec-label" }, "Gates"),
+      h("div", { class: "done-list" }, checks.map(([ok, b, d]) => h("div", { class: ok ? "ok" : "no" }, h("b", {}, b), d))),
+      excluded.length ? h("p", { class: "note", style: "margin-bottom:24px" }, h("b", {}, "Held back from spec.json: "), excluded.map(n => `${n.label} (${(ITEM_STATUS[n.status] || [n.status])[0].toLowerCase()})`).join("; ") + ".") : null,
+      h("div", { class: "grid2" },
+        sec("Approval", approved ? `Baseline v${r.baseline.version} approved by ${r.baseline.approvedBy}.` : "Approve the complete requirement baseline.", "Completing tasks is not approval. An authorised person confirms requirements, links, gaps, plan, outputs and validation.",
+          approved ? null : gated("Approve baseline", bGate, () => c.act("approve_baseline")),
+          h("div", { style: "margin-top:14px" }, released ? h("p", {}, `Released by ${r.handoff.releasedBy} on ${fmt(r.handoff.releasedAt)}.`) : gated("Release bundle to cartridge generator", rGate, () => c.act("release_bundle"))),
+          h("div", { class: "btns" }, btn(approved ? "Download spec.json" : "Download draft spec.json", () => download(approved ? `spec-${r.room.id}-v${r.baseline.version}.json` : `DRAFT-NOT-APPROVED-spec-${r.room.id}.json`, specText), "quiet"),
+            btn("Write email", () => emailEditor(c), "quiet"))),
+        sec("spec.json preview", approved ? "Approved content" : "Draft — not approved", `${spec.schema} · the cartridge generator's input format · built deterministically from the approved graph`, h("pre", { class: "code", tabindex: 0, role: "region", "aria-label": "spec.json preview" }, specText))),
+      h("div", { class: "grid2", style: "margin-top:28px" }, validationCard(c), versionCard(c)),
+      (() => { const rw = reworkCard(c); return rw ? h("div", { style: "margin-top:28px" }, rw) : null; })()));
 }
 
 export const PRESETS: { ask: string; spec: any }[] = [

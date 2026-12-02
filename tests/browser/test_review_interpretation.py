@@ -49,13 +49,13 @@ def walk():
         tab(page, "Project room")
         page.get_by_role("button", name="Answer questions").first.click()
         d = drawer(page, "Answer Validation Questions")
-        expect(d.locator(".bubble .meta").first).to_contain_text("FD-2")
+        expect(d.get_by_text(re.compile(r"^Question 1 of 4 · FD-2"))).to_be_visible()  # one question at a time
         d.locator("button.suggest", has_text="Use sample answer").first.click()
         d.get_by_role("button", name="Send", exact=True).click()
         toast(page, "Answer recorded.")
         d = drawer(page, "Answer Validation Questions")
-        expect(d.locator(".bubble .meta", has_text="FD-2")).to_have_count(0)
-        expect(d.locator(".bubble .meta")).to_have_count(3)
+        expect(d.get_by_text(re.compile(r"^Question 1 of 3 · FD-3"))).to_be_visible()
+        expect(d.get_by_role("button", name=re.compile("^FD-2:"))).to_have_count(0)
         d.get_by_role("button", name="Close").click()
 
         # answer the open questions, then confirm both interpretations

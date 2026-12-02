@@ -8,6 +8,7 @@ import type { Backend } from "./bridge";
 import { newProjectDrawer, uploadDrawer } from "./screens-intake";
 import { agentBusy, dismiss, editProjectDrawer, emailEditor, isDismissed, micButton, panelCollapsed, setPanelCollapsed, undismissAll } from "./screens-extra";
 import { rolesBanner, syncFromHeader } from "./screens-team";
+import { openInterpretation } from "./screens-room";
 import { extractionWork, promptContinueRun, promptInterpretation, promptPlan, promptProposeItems, promptReadDocuments } from "./prompts";
 
 // Small DOM helpers and the shared page chrome (header, Ask box, actions panel, drawers).
@@ -45,6 +46,8 @@ export interface Ctx {
   go(screen: string, param?: string): void; act(tool: string, args?: any): Promise<boolean>; toast(msg: string, err?: boolean): void;
   callRaw(tool: string, args?: any): Promise<Result>; setRoom(room: Room, screen?: string, keepOverlay?: boolean): void;
   drawer(title: string, body: VKid, footer?: VKid): void; sheet(title: string, sub: string, body: VKid, footer?: VKid): void; close(): void;
+  /** a card in the page, under the Ask box (wireframe p3, p23); inlineCard is the open one, if any */
+  inline(title: string, sub: string, body: VKid, footer?: VKid): void; readonly inlineCard?: El | null;
 }
 
 /** "Branch main · remote origin · 2 ahead, 0 behind", as Team sharing in Edit project shows it. */
@@ -61,10 +64,10 @@ export function header(c: Ctx, opts: { crumb?: string; title?: string; pill?: HT
         // shown only in a host, for a room inside a git repository: share without opening Edit project
         c.be.mode === "host" && (r as any).git?.repo ? h("button", { class: "btn quiet", onclick: () => syncFromHeader(c, () => editProjectDrawer(c)),
           title: gitLine((r as any).git) }, "⟳ Sync with team") : null,
-        h("button", { class: "btn quiet", onclick: () => editProjectDrawer(c), "aria-label": "Edit project" }, "✎ Edit project")) : null),
+        h("button", { class: "iconb", onclick: () => editProjectDrawer(c), "aria-label": "Edit project", title: "Edit project" }, "✎")) : null),
     h("div", { class: "meta" }, opts.meta ?? `Owner: ${r.room.owner} · Last updated: ${fmt(r.room.updated)}`),
     rolesBanner(c),
-    askBox(c));
+    askBox(c), c.inlineCard ?? null);
 }
 
 export function askBox(c: Ctx, placeholder = "Ask Oracle") {
@@ -160,11 +163,23 @@ export function actionsPanel(c: Ctx) {
       h("button", { class: "x", "aria-label": `Dismiss: ${st.title}`, title: "Dismiss", onclick: () => { dismiss(r, st.title); c.go(c.screen, c.param); } }, "×"))),
       h("b", {}, st.title), h("p", { title: st.text }, st.text), aiButton(c, st)));
   };
-  if (!r.sources.length) act("Documents", "High", "No documents captured", "Nothing can start until the project has source documents.", "Capture documents", () => uploadDrawer(c));
-  if (c.screen !== "room") aiSteps(r).forEach(askAct);
+  // the portfolio home lists the projects that wait on the person (wireframe p1, p22)
+  if (c.screen === "home") {
+    const pf = r.portfolio.map(p => (p.id === r.room.id ? { ...p, status: r.room.status } : p));
+    const open = async (id: string) => { if (id === r.room.id) return c.go("room"); const res = await c.callRaw("select_room", { room_id: id }); if (res.ok) c.setRoom(res.room, "room"); else c.toast(res.message, true); };
+    const per: Record<string, [string, string]> = { needs_review: ["Specialist input needed", "The agent has questions about source context for cartridge preparation."],
+      confirm_interpretation: ["Interpretations ready", "All questions are answered; interpretations await confirmation."], awaiting_approval: ["Resolution plan ready", "The cartridge preparation plan awaits execution approval."] };
+    // one per kind of wait, the most recently updated project first
+    const firsts = Object.keys(per).map(k => [...pf].sort((a, b) => b.updated.localeCompare(a.updated)).find(p => p.status === k)).filter(Boolean) as typeof pf;
+    firsts.forEach(p => act("Projects", "High", `${per[p.status][0]}: ${p.name}`, per[p.status][1], "Open project", () => open(p.id)));
+  }
+  if (c.screen !== "home") {
+  if (!r.sources.length) act("Documents", "Low", "No documents captured", "Validation has not started because the project has no source records.", "Capture documents", () => uploadDrawer(c));
+  if (c.screen !== "room" && c.screen !== "home") aiSteps(r).forEach(askAct);
   const qs = Rules.openFindings(r);
-  if (qs.length) act("Specialist input required", "High", `${plural(qs.length, "question")} remain${qs.length === 1 ? "s" : ""} unanswered`, qs.map(f => f.title).join("; "), "Answer questions", () => openQuestions(c));
-  else if (r.interpretations.length && !Rules.interpsConfirmed(r)) act("Interpretation confirmation required", "High", "Interpretations awaiting confirmation", "All questions are answered; the interpretation awaits confirmation.", "Review interpretations", () => c.go("review"));
+  if (qs.length) act("Specialist input required", "High", `${plural(qs.length, "validation question")} remain${qs.length === 1 ? "s" : ""} unanswered`, qs.length === 1 ? `${qs[0].title} accounts for the single finding.` : qs.map(f => f.title).join("; "), "Answer questions", () => openQuestions(c));
+  else if (r.interpretations.length && !Rules.interpsConfirmed(r)) { const n = r.interpretations.filter(x => x.status !== "confirmed").length;
+    act("Interpretation confirmation required", "High", "Interpretations awaiting confirmation", `${plural(n, "interpretation")} remain${n === 1 ? "s" : ""} unconfirmed. ${r.interpretations.find(x => x.status !== "confirmed")?.headline || ""}`, "Review interpretations", () => openInterpretation(c)); }
   const queue = r.nodes.filter(n => ["proposed", "inferred", "conflict", "incomplete", "rework"].includes(n.status));
   if (queue.length) act("Review queue", qs.length ? "Low" : "High", `${plural(queue.length, "item")} to review`, "Proposed, inferred and incomplete items stay out of the spec until reviewed.", "Open review queue", () => c.go("review"));
   if (r.plan.status !== "approved" && r.plan.tasks.length && Rules.interpsConfirmed(r)) act("Your approval required", "High", `Execution plan v${r.plan.version} awaits approval`, "The cartridge preparation scope is ready. Execution awaits your approval.", "Review resolution plan", () => c.go("plan"));
@@ -172,7 +187,8 @@ export function actionsPanel(c: Ctx) {
     act("Execution", "High", "Tasks need your input", "Approve input packages or task outputs to continue.", "Open plan board", () => c.go("plan"));
   if (!Rules.baselineGate(r).length) act("Your approval required", "High", "Requirement baseline ready", "All gates pass. Approve the baseline to finalise spec.json.", "Open handoff", () => c.go("handoff"));
   if (r.baseline.status === "approved" && !r.handoff.released) act("Release", "High", "Bundle ready for release", "A release authority other than the baseline approver releases it.", "Open handoff", () => c.go("handoff"));
-  if (r.handoff.released) act("Cartridge preparation complete", "Low", "spec.json handoff released", "Source context, confirmed interpretations and the approved plan are in the bundle.", "View report", () => c.go("handoff"));
+  if (r.handoff.released) act("Cartridge preparation complete", "Low", "COM generation inputs and report ready", "Source context, confirmed interpretations, and the approved plan are in the bundle.", "View report", () => c.go("handoff"));
+  }
   if (panelCollapsed()) return h("aside", { class: "side collapsed" }, h("button", { class: "card expand", onclick: () => { setPanelCollapsed(false); c.go(c.screen, c.param); }, "aria-label": `Show actions (${acts.length})`, title: "Show actions and communications" },
     h("span", {}, "⇤"), acts.length ? h("span", { class: "badge" }, String(acts.length)) : null));
   return h("aside", { class: "side" }, h("div", { class: "card" },
@@ -181,20 +197,23 @@ export function actionsPanel(c: Ctx) {
       h("span", {}, "◎"), h("div", { style: "flex:1" }, h("b", {}, "New project"), h("small", {}, "Provide source context for OSM cartridge creation")), h("span", {}, "›")) : null,
     h("div", { class: "prio" }, `Priority actions (${acts.length})`), acts.length ? acts : h("p", { class: "empty" }, "Nothing needs you right now."),
     hidden ? h("button", { class: "linkish", style: "margin-top:8px", onclick: () => { undismissAll(r); c.go(c.screen, c.param); } }, `Show ${plural(hidden, "dismissed action")}`) : null,
-    r.handoff.released ? h("div", {}, h("div", { class: "prio", style: "margin-top:16px" }, "Communications"),
-      h("div", { class: "item", style: "border:0" }, h("b", {}, "Email · COM generation inputs ready"), h("p", {}, `${r.room.name}: the handoff bundle and report are available.`), btn("Write email", () => emailEditor(c), "quiet"))) : null));
+    r.handoff.released && c.screen !== "home" ? h("div", {}, h("div", { class: "prio", style: "margin-top:22px" }, "Communications"),
+      h("button", { class: "comm", onclick: () => emailEditor(c), "aria-label": "Write email: COM generation inputs ready" }, h("span", { class: "ic", "aria-hidden": "true" }, "✉"),
+        h("span", {}, h("small", {}, "Email"), h("b", {}, "COM generation inputs ready"), h("span", {}, `${r.room.name}: the COM generation inputs and report are available.`)))) : null));
 }
 
+// One question at a time, as a conversation (wireframe p7): the question, the sample answer, and a composer.
 export function openQuestions(c: Ctx, onlyId?: string) {
-  const r = c.room; const qs = Rules.openFindings(r).filter(f => !onlyId || f.id === onlyId);
-  let current = qs[0];
+  const r = c.room; const all = Rules.openFindings(r); const f = all.find(x => x.id === onlyId) || all[0];
   const ref = createRef<HTMLTextAreaElement>();
-  const body = h("div", {}, !qs.length ? h("p", { class: "empty" }, "No open questions.") : null, qs.map(f => [
-    h("div", { class: "bubble" }, h("div", { class: "meta" }, `${f.id} · ${f.category} · owner ${f.owner}`), h("p", { style: "margin:6px 0 0" }, f.explanation), h("p", { style: "margin:8px 0 0;font-weight:600" }, f.question)),
-    h("button", { class: "suggest", onclick: () => { current = f; ref.current!.value = f.sample; ref.current!.focus(); } }, h("b", {}, "› Use sample answer"), h("span", {}, f.sample)),
-    h("button", { class: "suggest", onclick: () => { current = f; ref.current!.placeholder = `Answer ${f.id}`; ref.current!.focus(); } }, h("b", {}, `› Answer ${f.id} myself`))]));
-  const send = async () => { if (current && (await c.act("answer_question", { finding_id: current.id, answer: ref.current!.value }))) { c.close(); if (Rules.openFindings(c.room).length) openQuestions(c); } };
-  const foot = h("div", {}, h("div", { class: "compose" }, h("textarea", { ref, rows: 3, placeholder: "Describe your answer", "aria-label": "Answer" }), btn("Send", send, "solid")), h("div", { class: "note" }, "Answers are saved as human rationale, with your name and the time, in the room's audit log."));
+  const body = !f ? h("p", { class: "empty" }, "No open questions.") : h("div", {},
+    h("div", { class: "meta", style: "margin-bottom:6px" }, `Question ${all.indexOf(f) + 1} of ${all.length} · ${f.id} · ${f.category} · owner ${f.owner}`),
+    h("div", { class: "chat" }, h("span", { class: "av", "aria-hidden": "true" }, "◒"), h("div", { class: "bubble" }, h("p", { style: "margin:0" }, f.explanation), h("p", { style: "margin:8px 0 0;font-weight:600" }, f.question))),
+    f.sample ? h("button", { class: "suggest", onclick: () => { ref.current!.value = f.sample; ref.current!.focus(); } }, h("b", {}, "› Use sample answer"), h("span", {}, f.sample)) : null,
+    all.length > 1 ? h("div", { class: "btns" }, all.filter(x => x.id !== f.id).map(x => h("button", { class: "linkish", onclick: () => openQuestions(c, x.id) }, `${x.id}: ${x.title}`))) : null);
+  const send = async () => { if (f && (await c.act("answer_question", { finding_id: f.id, answer: ref.current!.value }))) { c.close(); if (Rules.openFindings(c.room).length) openQuestions(c); } };
+  const foot = f ? h("div", {}, h("div", { class: "compose" }, h("span", { class: "ring", "aria-hidden": "true" }), h("textarea", { ref, rows: 2, placeholder: "Describe your answer", "aria-label": "Answer" }), btn("Send", send, "quiet")),
+    h("div", { class: "note" }, "Answers are saved as human rationale, with your name and the time, in the room's audit log.")) : undefined;
   c.drawer("Answer Validation Questions", body, foot);
 }
 

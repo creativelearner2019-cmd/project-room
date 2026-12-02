@@ -44,15 +44,22 @@ export function progressPanel(c: Ctx, kinds?: string[]): El | null {
     else c.toast("Demo mode: the simulated agent resumes on its own.");
   };
   const toggle = () => { progressOpen = !progressOpen; save("scd-progress-open", progressOpen); c.go(c.screen, c.param); };
-  return h("div", { class: `progress card ${p.status}`, role: "status", "aria-live": "polite" },
-    h("div", { class: "top" }, h("span", { class: `spin ${running && !stale ? "on" : ""}`, "aria-hidden": "true" }),
-      h("div", { style: "flex:1" }, h("b", {}, p.label),
-        h("div", { class: "meta" }, running ? (stale ? `No update for ${dur(since(p.updated))}` : `${p.done} of ${p.total} steps`) : p.status === "done" ? `Completed · ${p.total} steps` : `${p.status} · ${p.done} of ${p.total} steps`,
-          running && !stale ? " · " : "", running && !stale ? liveSince(p.started) : null, p.detail ? ` · ${p.detail}` : "")),
-      h("button", { class: "linkish", onclick: toggle, "aria-expanded": progressOpen }, progressOpen ? "Hide progress" : "Show progress")),
-    h("div", { class: "bar" }, h("i", { class: p.status === "done" ? "good" : stale ? "warn" : "", style: `width:${pct}%` })),
-    progressOpen ? steps : null,
-    stale || p.status === "paused" ? h("div", { class: "btns" }, btn("Resume activity", resume, "quiet")) : null);
+  const AGENT: Record<string, string> = { validating: "Source review agent · Document checks", extracting: "Source review agent · Extraction", interpreting: "Interpretation agent · Service flow",
+    planning: "Cartridge planning agent · Resolution plan", executing: "Preparation agents · Plan execution" };
+  const state = running ? (stale ? `No update for ${dur(since(p.updated))}` : `${p.done} of ${p.total} steps`) : p.status === "done" ? `Completed · ${p.total} steps` : `${p.status} · ${p.done} of ${p.total} steps`;
+  const queued = p.steps.filter(x => x.state === "pending").length;
+  // collapsed: one line with the bar (wireframe p24); open: the activity card (p5, p14)
+  if (!progressOpen) return h("div", { class: `progress pslim ${p.status}`, role: "status", "aria-live": "polite" },
+    h("span", { class: `spin ${running && !stale ? "on" : ""}`, "aria-hidden": "true" }), h("span", { class: "lbl" }, p.label),
+    h("div", { class: "bar" }, h("i", { class: p.status === "done" ? "good" : stale ? "warn" : "", style: `width:${pct}%` })), h("span", { class: "pct" }, `${pct}%`),
+    h("span", { class: "meta" }, state), h("button", { class: "linkish", onclick: toggle, "aria-expanded": false }, "Show progress"));
+  return h("div", { class: `progress inline-card ${p.status}`, role: "status", "aria-live": "polite" },
+    h("header", {}, h("div", { style: "flex:1;min-width:0" }, h("div", { class: "meta" }, AGENT[p.kind] || "Agent activity"), h("b", {}, p.label)),
+      h("button", { class: "x", onclick: toggle, "aria-expanded": true, "aria-label": "Hide progress", title: "Hide progress" }, "×")),
+    h("div", { class: "body" }, h("p", { class: "meta", style: "margin:0 0 14px" }, state, p.detail ? ` · ${p.detail}` : ""),
+      running && !stale ? h("div", { style: "display:flex;gap:8px;align-items:center" }, h("span", { class: "spin on", "aria-hidden": "true" }), liveSince(p.started)) : null,
+      steps, running && queued ? h("p", { class: "note" }, `${plural(queued, "step")} queued`) : null,
+      stale || p.status === "paused" ? h("div", { class: "btns" }, btn("Resume activity", resume)) : null));
 }
 
 // ---------- plan execution (Start / Full Auto / follow-up) ----------
@@ -73,21 +80,28 @@ export function planRunPanel(c: Ctx): El {
     h("div", { class: "btns" }, btn("Open handoff", () => c.go("handoff"), "solid")),
     h("div", { class: "sec-label", style: "margin-top:16px" }, "Follow-up"), askBox(c, "Ask a follow-up question about this run"));
   const mode = store<string>("scd-run-mode", "full_auto");
-  const radios = ([["full_auto", "Full Auto", "Approve every input package now; the assistant runs each task and validated outputs are accepted. A failure stops the run."],
-    ["step", "Step by step", "You approve each input package and review each output yourself."]] as [string, string, string][]).map(([v, l, d]) =>
-    h("label", { class: `radio ${mode === v ? "on" : ""}` }, h("input", { type: "radio", name: "runmode", value: v, checked: mode === v, onchange: () => { save("scd-run-mode", v); c.go("plan", c.param); } }), h("div", {}, h("b", {}, l), h("small", {}, d))));
   const start = async () => {
     const m = store<string>("scd-run-mode", "full_auto");
     if (!(await c.act("start_plan", { mode: m }))) return;
     if (c.be.mode === "host" && m === "full_auto") await c.be.ask(`Run plan v${r.plan.version} of project room "${r.room.name}" in Full Auto: call next_task, execute it with its capability skill, call submit_task_output, and repeat until next_task reports nothing left. Report each step with report_progress. Stop on the first failure and tell me why.`);
   };
   const blocked = run?.status === "stopped" ? h("p", { class: "why" }, `The last run stopped: ${run.reason || "a task failed"}. Reopen the failed task, then start again.`) : null;
+  const confirmed = r.interpretations.filter(x => x.status === "confirmed");
+  // the Full Auto card (wireframe p16): mode, goal, the steps, the approved input adjustments, Start and "Adjust plan details?"
   return h("div", { class: "card runbox" },
-    h("div", { class: "sec-label" }, r.plan.status === "approved" ? `Plan v${r.plan.version} approved` : `Start plan v${r.plan.version}`),
-    h("p", { class: "meta" }, r.plan.status === "approved" ? "Choose how the remaining tasks run." : "Starting is your approval of this plan version. Nothing runs before you press Start."),
-    blocked, h("div", { class: "radios" }, radios),
-    h("div", { style: "margin-top:12px" }, gated(r.plan.status === "approved" ? "Start" : `Approve and start plan v${r.plan.version}`, r.plan.status === "approved" ? [] : why, start)),
-    h("div", { class: "btns" }, r.plan.status === "approved" ? null : btn("Approve only", () => c.act("approve_plan"), "quiet", why.length > 0, why.join(" ")), adjust),
+    h("div", { class: "meta" }, mode === "full_auto" ? "⚙ Full Auto" : "⚙ Step by step", " · ", r.plan.status === "approved" ? `Plan v${r.plan.version} approved` : `Start plan v${r.plan.version}`),
+    h("h3", { class: "rgoal" }, (r.plan.goal || "Prepare the OSM cartridge engineering handoff.").split(/(?<=\.)\s/)[0]),
+    h("ul", { class: "circles" }, r.plan.tasks.map(t => h("li", {}, h("b", {}, t.title), h("p", {}, `${t.agent} · ${t.detail}`)))),
+    confirmed.length ? h("details", { class: "adjust" }, h("summary", {}, `View ${plural(confirmed.length, "approved input adjustment")}`),
+      h("ul", {}, confirmed.map(i => h("li", {}, `${r.sources.find(x => x.id === i.source)?.title || i.source} · ${i.headline}`)))) : null,
+    h("p", { class: "meta", style: "margin:12px 0 0" }, r.plan.status === "approved" ? "Choose how the remaining tasks run." : "Starting is your approval of this plan version. Nothing runs before you press Start."),
+    blocked,
+    h("div", { class: "startrow" }, gated(r.plan.status === "approved" ? "Start" : `Approve and start plan v${r.plan.version}`, r.plan.status === "approved" ? [] : why, start),
+      h("label", { class: "modesel" }, h("span", { class: "sr" }, "Run mode"), h("select", { "aria-label": "Run mode", onchange: (e: Event) => { save("scd-run-mode", (e.target as HTMLSelectElement).value); c.go("plan", c.param); } },
+        h("option", { value: "full_auto", selected: mode === "full_auto", title: "Approve every input package now; the assistant runs each task and validated outputs are accepted. A failure stops the run." }, "Full Auto"),
+        h("option", { value: "step", selected: mode === "step", title: "You approve each input package and review each output yourself." }, "Step by step"))),
+      r.plan.status === "approved" ? null : btn("Approve only", () => c.act("approve_plan"), "quiet", why.length > 0, why.join(" "))),
+    h("button", { class: "composer", onclick: () => planChangeDrawer(c) }, h("span", { class: "ring", "aria-hidden": "true" }), h("span", { style: "flex:1" }, "Adjust plan details?"), h("span", { "aria-hidden": "true" }, "↑")),
     changeRequests(r));
 }
 export function approvedAdjustments(r: Room) {
@@ -175,29 +189,27 @@ export function zip(files: [string, string][]): Blob {
 }
 export function downloadBlob(name: string, blob: Blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
-export let reportPage = 0;
+export let reportPage = 0; export let reportBig = false;
+/** The report's page viewer (wireframe p19): the file name, a pager, download and expand; page 1 is the cover. */
 export function reportReceipt(c: Ctx): El {
-  const r = c.room; const pages = reportPages(r); reportPage = Math.min(reportPage, pages.length - 1); const p = pages[reportPage];
-  const draft = r.baseline.status !== "approved"; const base = `${r.room.id}${draft ? "-DRAFT" : ""}`;
-  const regen = async () => {
-    if (!(await c.act("regenerate_report"))) return;
-    if (c.be.mode === "host") await c.be.ask(`The report for project room "${c.room.room.name}" was regenerated (version ${c.room.report?.version}). Summarise what changed since the previous version.`);
-  };
+  const r = c.room; const draft = r.baseline.status !== "approved"; const base = `${r.room.id}${draft ? "-DRAFT" : ""}`;
+  const cover: RPage = { title: "Cover", md: `# ${r.room.name}\n\nCOM generation inputs · plan v${r.plan.version}\n`, body: () => h("div", { class: "cover" },
+    h("small", {}, `COM GENERATION INPUTS · PLAN V${r.plan.version}`), h("h3", {}, r.handoff.released ? "Reviewed inputs are ready for COM workspace generation." : "The COM generation inputs are in review."),
+    h("p", {}, "Source context, confirmed interpretations, and the approved plan are available. Workspace generation and the Design Studio build have not run."),
+    h("div", { class: "cols3" }, h("div", {}, h("b", {}, "Source documents"), String(r.sources.length)), h("div", {}, h("b", {}, "Approved plan"), r.plan.status === "approved" ? `v${r.plan.version}` : "Not approved"),
+      h("div", {}, h("b", {}, "Approved spec.json"), r.handoff.released ? "Released" : r.baseline.status === "approved" ? "Approved" : "Pending"))) };
+  const pages = [cover, ...reportPages(r)]; reportPage = Math.min(reportPage, pages.length - 1); const p = pages[reportPage];
   const go = (d: number) => { reportPage = (reportPage + d + pages.length) % pages.length; c.go("handoff", c.param); };
-  return h("div", { class: "receipt-wrap" },
-    h("div", { class: "card receipt" },
-      h("div", { class: "top" }, h("span", { class: "okmark", "aria-hidden": "true" }, r.report ? "✓" : "◇"),
-        h("div", { style: "flex:1" }, h("b", {}, r.report ? `Report v${r.report.version} generated` : "Report not generated yet"),
-          h("div", { class: "meta" }, r.report ? `${fmt(r.report.generatedAt)} · ${r.report.by} · ${pages.length} pages · ${draft ? "draft content" : "approved content"}` : "Pages below are built live from the room; Regenerate records a numbered version.")),
-        btn(r.report ? "Regenerate" : "Generate report", regen, "quiet")),
-      h("div", { class: "btns" }, btn("Download report", () => downloadBlob(`report-${base}.md`, new Blob([reportMarkdown(r)], { type: "text/markdown" })), "quiet"),
-        btn("Download all artifacts", () => { const files = artifactFiles(r); downloadBlob(`artifacts-${base}.zip`, zip(files)); c.toast(`Downloaded ${files.length} files as one zip.`); }, "solid"))),
-    h("div", { class: "report pages" },
-      h("div", { class: `banner ${draft ? "" : "ok"}` }, h("span", {}, `Page ${reportPage + 1} of ${pages.length} · ${p.title}`),
-        h("span", { class: "pager light" }, h("button", { onclick: () => go(-1), "aria-label": "Previous page" }, "‹"), h("button", { onclick: () => go(1), "aria-label": "Next page" }, "›"),
-          h("button", { onclick: () => downloadBlob(`report-${base}-p${reportPage + 1}.md`, new Blob([p.md], { type: "text/markdown" })), "aria-label": "Download this page", title: "Download this page" }, "⤓"))),
-      h("div", { class: "in" }, draft ? h("div", { class: "draft-mark", style: "margin-bottom:10px" }, "DRAFT — NOT APPROVED") : null, h("h3", { style: "font:400 22px var(--serif);margin:0 0 10px" }, p.title), p.body()),
-      h("div", { class: "thumbs" }, pages.map((pg, i) => h("button", { class: i === reportPage ? "on" : "", onclick: () => { reportPage = i; c.go("handoff", c.param); } }, `${i + 1}. ${pg.title}`)))));
+  const name = `com-generation-input-report-${base}.md`;
+  return h("div", { class: `viewer ${reportBig ? "big" : ""}` },
+    h("div", { class: "vbar" }, h("span", {}, name, h("span", { class: "dim" }, r.report ? ` · report v${r.report.version} · ${fmt(r.report.generatedAt)} · ${r.report.by}` : " · live from the room, not generated yet")),
+      h("span", { class: "pager light" }, h("button", { onclick: () => go(-1), "aria-label": "Previous page" }, "‹"), `${reportPage + 1} of ${pages.length}`, h("button", { onclick: () => go(1), "aria-label": "Next page" }, "›"),
+        h("button", { onclick: () => downloadBlob(`${base}-p${reportPage + 1}.md`, new Blob([p.md], { type: "text/markdown" })), "aria-label": "Download this page", title: "Download this page" }, "⤓"),
+        h("button", { onclick: () => downloadBlob(name, new Blob([reportMarkdown(r)], { type: "text/markdown" })), "aria-label": "Download report", title: "Download the whole report" }, "⇩"),
+        h("button", { onclick: () => { reportBig = !reportBig; c.go("handoff", c.param); }, "aria-label": reportBig ? "Shrink the page" : "Expand the page", title: reportBig ? "Shrink" : "Expand" }, "⤢"))),
+    h("div", { class: `vpage ${reportPage === 0 ? "green" : ""}`, "aria-label": `Page ${reportPage + 1} of ${pages.length} · ${p.title}`, role: "region" },
+      reportPage === 0 ? p.body() : h("div", {}, draft ? h("div", { class: "draft-mark", style: "margin-bottom:10px" }, "DRAFT — NOT APPROVED") : null, h("h3", {}, p.title), p.body())),
+    h("div", { class: "thumbs" }, pages.map((pg, i) => h("button", { class: i === reportPage ? "on" : "", onclick: () => { reportPage = i; c.go("handoff", c.param); } }, `${i + 1}. ${pg.title}`))));
 }
 
 // ---------- email editor (p21) ----------
@@ -219,14 +231,18 @@ export function editProjectDrawer(c: Ctx) {
   const v = (k: keyof typeof refs) => refs[k].current!.value;
   const split = (s: string) => s.split(",").map(x => x.trim()).filter(Boolean);
   const saveIt = async () => { if (await c.act("update_room", { name: v("name"), owner: v("owner"), description: v("desc"), lifecycle: v("life"), release: v("rel"), workspace_baseline: v("base"), participants: split(v("parts")), jira_refs: split(v("jira")) })) c.close(); };
-  c.drawer("Edit project", h("div", {},
-    f("Project name", h("input", { ref: refs.name, defaultValue: r.name })), f("Owner", h("input", { ref: refs.owner, defaultValue: r.owner })), f("Description", h("textarea", { ref: refs.desc, rows: 3, value: r.description || r.purpose || "" })),
-    h("div", { class: "grid2 tight" }, f("Lifecycle stage", h("select", { ref: refs.life, defaultValue: r.lifecycle || "Active" }, ["Draft", "Active", "On hold", "Closed"].map(x => h("option", { value: x, selected: (r.lifecycle || "Active") === x }, x)))),
-      f("Target release", h("input", { ref: refs.rel, defaultValue: r.release || "", placeholder: "e.g. 2026.4" }))),
-    f("Workspace baseline", h("input", { ref: refs.base, defaultValue: r.workspaceBaseline || "", placeholder: "e.g. COM workspace 7.4.1" })), f("Participants", h("input", { ref: refs.parts, defaultValue: (r.participants || []).join(", "), placeholder: "Names, comma separated" })),
-    f("Jira references", h("input", { ref: refs.jira, defaultValue: (r.jiraRefs || []).join(", "), placeholder: "e.g. SCD-104, SCD-221" })),
-    peopleEditor(c), teamPanel(c), h(DeleteZone, { c, name: r.name })),
-    h("div", { class: "btns" }, btn("Save changes", saveIt, "solid"), btn("Cancel", () => c.close(), "quiet")));
+  // inline card in the page (wireframe p23): two-column fields, Delete project on the left, Cancel and Save on the right
+  c.inline("Edit Project", "", h("div", {},
+    h("div", { class: "grid2 tight" }, f("Project name", h("input", { ref: refs.name, defaultValue: r.name })), f("Project owner", h("input", { ref: refs.owner, defaultValue: r.owner }))),
+    f("Project description", h("textarea", { ref: refs.desc, rows: 2, value: r.description || r.purpose || "" })),
+    h("div", { class: "grid2 tight" }, f("Lifecycle state", h("select", { ref: refs.life, defaultValue: r.lifecycle || "Draft" }, ["Draft", "Active", "On hold", "Closed"].map(x => h("option", { value: x, selected: (r.lifecycle || "Draft") === x }, x)))),
+      f("Participants", h("input", { ref: refs.parts, defaultValue: (r.participants || []).join(", "), placeholder: "Names separated by commas" })),
+      f("Jira references", h("input", { ref: refs.jira, defaultValue: (r.jiraRefs || []).join(", "), placeholder: "e.g. SCD-104, SCD-108" })),
+      f("Release", h("input", { ref: refs.rel, defaultValue: r.release || "" })),
+      f("Workspace baseline", h("input", { ref: refs.base, defaultValue: r.workspaceBaseline || "" }))),
+    h("details", { class: "adjust" }, h("summary", {}, "People, roles and team sharing"), peopleEditor(c), teamPanel(c))),
+    h("div", { class: "btns", style: "justify-content:space-between;width:100%" }, h(DeleteZone, { c, name: r.name }),
+      h("div", { class: "btns", style: "margin:0" }, btn("Cancel", () => c.close()), btn("Save changes", saveIt, "quiet"))));
 }
 
 // ---------- evidence summary (p9) ----------
@@ -367,8 +383,10 @@ function Editor({ edRef, html }: { edRef: RefObject<HTMLDivElement>; html: strin
   return h("div", { ref: edRef, class: "editor", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": "Message", dangerouslySetInnerHTML: { __html: initial } });
 }
 function DeleteZone({ c, name }: { c: Ctx; name: string }) {
-  const [typed, setTyped] = useState("");
+  const [open, setOpen] = useState(false); const [typed, setTyped] = useState("");
   const del = async () => { const res = await c.callRaw("delete_room", { confirm_name: typed }); c.toast(res.message, !res.ok); if (res.ok) c.setRoom(res.room, "home"); };
-  return h("div", { class: "danger-zone" }, h("b", {}, "Delete project"), h("p", { class: "note" }, "The project folder moves to the trash folder and can be restored from there. Only an approver can delete. Type the project name to confirm."),
-    h("input", { placeholder: name, "aria-label": "Type the project name to confirm", value: typed, oninput: (e: Event) => setTyped((e.target as HTMLInputElement).value) }), btn("Delete project", del, "danger", typed.trim() !== name));
+  if (!open) return h("button", { class: "btn delete", onclick: () => setOpen(true) }, "🗑 Delete project");
+  return h("div", { class: "danger-zone" }, h("p", { class: "note", style: "margin:0 0 6px" }, "The folder moves to the trash folder and can be restored. Only an approver can delete. Type the project name to confirm."),
+    h("div", { class: "btns", style: "margin:0" }, h("input", { placeholder: name, "aria-label": "Type the project name to confirm", value: typed, oninput: (e: Event) => setTyped((e.target as HTMLInputElement).value) }),
+      btn("Delete project", del, "delete", typed.trim() !== name), btn("Keep it", () => setOpen(false), "quiet")));
 }

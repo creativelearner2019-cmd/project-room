@@ -4,7 +4,7 @@ import sys
 import pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from harness import act_as, browser_page, drawer, expect, run, tab, toast  # noqa: E402
+from harness import card, act_as, browser_page, drawer, expect, run, tab, toast  # noqa: E402
 
 
 def walk():
@@ -40,20 +40,21 @@ def walk():
         # edit project details
         tab(page, "Project room")
         page.get_by_role("button", name="Edit project").click()
-        d = drawer(page, "Edit project")
+        d = card(page, "Edit Project")
         expect(d.get_by_label("Project name", exact=True)).to_have_value("Northstar Systems")
-        d.get_by_label("Target release").fill("2027.1")
+        d.get_by_label("Release", exact=True).fill("2027.1")
         d.get_by_label("Jira references").fill("SCD-104, nope")
         d.get_by_role("button", name="Save changes").click()
         toast(page, "Not a Jira key: nope (expected e.g. SCD-104).")
-        expect(d.get_by_label("Target release")).to_have_value("2027.1")  # a refusal keeps what was typed
+        expect(d.get_by_label("Release", exact=True)).to_have_value("2027.1")  # a refusal keeps what was typed
         d.get_by_label("Jira references").fill("SCD-104, SCD-221")
         d.get_by_role("button", name="Save changes").click()
         toast(page, "Project details saved.")
 
         # people and roles
         page.get_by_role("button", name="Edit project").click()
-        d = drawer(page, "Edit project")
+        d = card(page, "Edit Project")
+        d.get_by_text("People, roles and team sharing").click()
         team = d.locator(".team").first
         expect(team).to_contain_text("No approved roles file yet.")
         expect(team.get_by_label("Logins of Maya Devlin")).to_be_disabled()
@@ -66,14 +67,15 @@ def walk():
         team.get_by_placeholder("Why do people or roles change? (required)").fill("Priya joins as reviewer")
         team.get_by_role("button", name="Save people and roles").click()
         toast(page, "People and roles saved (version 1).")
-        expect(page.get_by_role("dialog", name="Edit project")).to_have_count(0)  # a saved change re-renders the room
+        expect(page.get_by_role("region", name="Edit Project")).to_have_count(0)  # a saved change re-renders the room
         # the new person shows in Acting as; without the approver role, saving roles is not offered
         act_as(page, "Priya Nair")
         page.get_by_role("button", name="Edit project").click()
-        d = drawer(page, "Edit project")
+        d = card(page, "Edit Project")
+        d.get_by_text("People, roles and team sharing").click()
         expect(d.get_by_role("button", name="Save people and roles")).to_be_disabled()
         expect(d.locator(".team").last).to_contain_text("Demo mode: in an AI host, a room inside a git repository is shared")
-        d.get_by_role("button", name="Close").click()
+        d.get_by_role("button", name="Close Edit Project").click()
         act_as(page, "Maya Devlin")
 
         # delete: create a throwaway project, then delete it by typing its name
@@ -83,10 +85,11 @@ def walk():
         d.get_by_label("Project name", exact=True).fill("Scratch Room")
         d.get_by_label("Purpose").fill("To be deleted")
         d.get_by_role("button", name="Create project").click()
-        drawer(page, "Capture documents").get_by_role("button", name="Close", exact=True).last.click()
+        card(page, "Capture documents").get_by_role("button", name="Close", exact=True).last.click()
         page.get_by_role("button", name="Edit project").click()
-        d = drawer(page, "Edit project")
-        delete = d.get_by_role("button", name="Delete project")
+        d = card(page, "Edit Project")
+        d.get_by_role("button", name="🗑 Delete project").click()
+        delete = d.get_by_role("button", name="Delete project", exact=True)
         expect(delete).to_be_disabled()
         d.get_by_label("Type the project name to confirm").fill("Scratch")
         expect(delete).to_be_disabled()

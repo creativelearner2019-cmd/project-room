@@ -30,18 +30,19 @@ export function interpFlow(steps: IStep[]) {
 }
 
 export let interpIdx = 0;
-export function interpretationCard(c: Ctx) {
+export function interpretationCard(c: Ctx, onClose?: () => void) {
   const r = c.room; const its = r.interpretations;
   if (!its.length) return h("div", { class: "doccard" }, h("div", { class: "in" }, h("p", { class: "empty" }, "No interpretation yet. The interpretation agent proposes one after the documents are extracted.")));
   interpIdx = Math.min(interpIdx, its.length - 1);
   const it = its[interpIdx]; const src = r.sources.find(x => x.id === it.source);
   const why = Rules.interpretationGate(r); if (it.status === "revision_requested") why.push("A correction is waiting for the revised interpretation.");
   const confirmed = it.status === "confirmed"; const revising = it.status === "revision_requested";
-  const page = (d: number) => { interpIdx = (interpIdx + d + its.length) % its.length; c.go("review", c.param); };
+  const page = (d: number) => { interpIdx = (interpIdx + d + its.length) % its.length; c.go(c.screen, c.param); };
   return h("div", { class: "doccard" },
     h("header", {}, h("span", {}, "▤ ", src?.title || it.source),
       h("span", { class: "pager" }, its.length > 1 ? h("button", { onclick: () => page(-1), "aria-label": "Previous interpretation" }, "‹") : null, `${interpIdx + 1} of ${its.length}`,
-        its.length > 1 ? h("button", { onclick: () => page(1), "aria-label": "Next interpretation" }, "›") : null, confirmed ? pill("approved") : null)),
+        its.length > 1 ? h("button", { onclick: () => page(1), "aria-label": "Next interpretation" }, "›") : null, confirmed ? pill("approved") : null,
+        onClose ? h("button", { onclick: onClose, "aria-label": "Close interpretation" }, "×") : null)),
     h("div", { class: "in" },
       h("div", { class: "meta" }, `${it.agent} · ${confirmed ? "Confirmed" : revising ? "Revising after your correction" : "Awaiting confirmation"}${it.version > 1 ? ` · version ${it.version}` : ""}`),
       h("h3", { style: "font:400 18px var(--serif);margin:10px 0 2px" }, it.headline),

@@ -91,7 +91,7 @@ def walk():
         assert methods()[:2] == ["ui/initialize", "ui/notifications/initialized"], methods()
 
         # an approval on the screen reaches the server and is stored with the person's identity
-        app.get_by_role("button", name="Answer", exact=True).first.click()
+        app.get_by_role("button", name="Answer FD-2", exact=True).click()
         d = app.get_by_role("dialog", name="Answer Validation Questions")
         d.locator("button.suggest", has_text="Use sample answer").first.click()
         d.get_by_role("button", name="Send", exact=True).click()
@@ -134,7 +134,7 @@ def walk():
         expect(app.locator(".live[role=status] .toast").filter(has_text="Asked the assistant to open the knowledge graph.")).to_be_visible()
         msg = [x for x in page.evaluate("hostLog") if x["method"] == "ui/message"]
         assert msg[-1]["params"]["content"][0]["text"] == "Open the knowledge graph (open_knowledge_graph).", msg[-1]
-        expect(nav.get_by_role("button", name="Handoff", exact=True)).to_have_attribute("aria-current", "page")  # the page stays where it was
+        expect(nav.get_by_role("button", name="Report", exact=True)).to_have_attribute("aria-current", "page")  # the page stays where it was
         nav.get_by_role("button", name="Project room", exact=True).click()  # a screen this page carries still opens in place
         expect(nav.get_by_role("button", name="Project room", exact=True)).to_have_attribute("aria-current", "page")
         page.evaluate("document.getElementById('app').src = 'room.html'")

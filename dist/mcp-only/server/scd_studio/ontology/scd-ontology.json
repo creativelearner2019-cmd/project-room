@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema#ontology",
  "id": "https://telecom-design-studio.dev/ontology/scd",
- "version": "1.2.0",
+ "version": "1.2.1",
  "title": "SCD design ontology",
  "license": "Apache-2.0",
  "description": "Classes, link types and completeness rules for telecom service and cartridge design. Covers the full Design Studio cartridge ontology \u2014 catalog, PSR, OSM orchestration, runtime, lifecycle and security \u2014 and is aligned with the Design Studio cartridge ontology (OSM, UIM, Network Inventory, ASAP) and the oracle-communications-studio-model-spec/v2 handoff format. Machine-readable source of truth; Turtle/OWL, SHACL and JSON-LD files are generated from it.",
@@ -2999,9 +2999,9 @@
   {
    "id": "SH-PS-CFS",
    "class": "product_spec",
-   "description": "Every product specification is realized by at least one CFS (intangible goods) or resource specification (tangible goods).",
+   "description": "Every product specification is realized by a CFS (intangible goods) or a resource specification (tangible goods), or is mapped straight to a fulfillment pattern (billing-only, installation or other products without a service).",
    "severity": "blocking",
-   "path": "realizes|realized_as_resource",
+   "path": "realizes|realized_as_resource|selects_pattern",
    "minCount": 1,
    "scope": [
     "OSM COM",

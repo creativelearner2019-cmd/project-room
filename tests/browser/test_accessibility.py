@@ -13,7 +13,7 @@ from harness import ROOT, browser_page, expect, run  # noqa: E402
 
 AXE = (ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js").read_text()
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
-SCREENS = ["Projects", "Project room", "Review", "Graph", "Service fulfillment", "Network & resources", "Plan", "Handoff", "Explore"]
+SCREENS = ["Projects", "Project room", "Review", "Graph", "Service fulfillment", "Network & resources", "Plan", "Report", "Explore"]
 STRICT = ["nav.tabs", "nav.rail", ".live"]
 
 
@@ -83,7 +83,7 @@ def keyboard():
         nav = page.get_by_role("navigation", name="Screens")
         expect(nav.get_by_role("button", name="Graph, opens in the dashboard", exact=True)).to_be_visible()
         expect(nav.get_by_role("button", name="Project room", exact=True)).to_be_visible()
-        expect(page.get_by_role("navigation", name="Shortcuts").get_by_role("button", name="Explore, opens in the dashboard", exact=True)).to_be_visible()
+        expect(page.get_by_role("navigation", name="Screens").get_by_role("button", name="Explore, opens in the dashboard", exact=True)).to_be_visible()
 
 
 def walk():

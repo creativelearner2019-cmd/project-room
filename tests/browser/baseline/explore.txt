@@ -1,5 +1,12 @@
-▦
+◫
+‹
 ‹›
+☑
+⌘
+⇢
+⧉
+☰
+▤
 ◎
 ☾
 MD
@@ -7,15 +14,6 @@ Demo mode — opened outside an AI host. Actions run against a local copy of the
 Maya Devlin (reviewer, approver)
 Lena Fischer (technical lead, reviewer)
 Arjun Rao (release authority)
-Projects
-Project room
-Review
-Graph
-Service fulfillment
-Network & resources
-Plan
-Handoff
-Explore
 Projects
 Northstar Systems
 Needs review

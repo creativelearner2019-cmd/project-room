@@ -24,6 +24,7 @@ function ctx(room = seed()) {
     room, be: { mode: "demo", call: async () => ({ ok: true, message: "", room }), ask: async () => {}, load: async () => room } as any, screen: "room", param: undefined, dashboard: true,
     go: vi.fn(), act: vi.fn(async () => true), toast: vi.fn(), callRaw: vi.fn(async () => ({ ok: true, message: "ok", room })), setRoom: vi.fn(),
     drawer: (title, body, footer) => Object.assign(shown, { title, body, footer }), sheet: (title, _s, body, footer) => Object.assign(shown, { title, body, footer }), close: vi.fn(),
+    inline: (title, _s, body, footer) => Object.assign(shown, { title, body, footer }),
   };
   return { c, shown };
 }
@@ -120,7 +121,9 @@ describe("components", () => {
     const { c } = ctx(); render(screenRoom(c));
     expect(screen.getByText("4 open questions must be answered before the cartridge plan.")).toBeTruthy();
     expect(screen.getByText("connectivity-architecture.md")).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: "Answer" })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /^Answer FD-\d$/ })).toHaveLength(4);
+    expect(screen.getByText("Validation findings")).toBeTruthy();  // the wireframe's section names
+    expect(screen.getByRole("columnheader", { name: "Actions" })).toBeTruthy();
   });
   it("search finds items, sections and findings and opens an item", async () => {
     const { c } = ctx(); render(searchBox(c));
@@ -143,9 +146,10 @@ describe("components", () => {
   });
   it("deleting a project needs its exact name", async () => {
     const { c, shown } = ctx(); editProjectDrawer(c);
-    expect(shown.title).toBe("Edit project");
+    expect(shown.title).toBe("Edit Project");
     render(h("div", {}, shown.body, shown.footer));
-    const del = screen.getByRole("button", { name: "Delete project" }) as HTMLButtonElement;
+    fireEvent.click(screen.getByRole("button", { name: "🗑 Delete project" }));  // the red button asks for the name first
+    const del = await waitFor(() => screen.getByRole("button", { name: "Delete project" }) as HTMLButtonElement);
     expect(del.disabled).toBe(true);
     fireEvent.input(screen.getByLabelText("Type the project name to confirm"), { target: { value: "Northstar Systems" } });
     await waitFor(() => expect(del.disabled).toBe(false));
@@ -158,7 +162,7 @@ describe("components", () => {
     render(h("div", {}, shown.body, shown.footer));
     const up = screen.getByRole("button", { name: "Upload" }) as HTMLButtonElement;
     expect(up.disabled).toBe(true);
-    fireEvent.click(screen.getByText("› Use connectivity example"));
+    fireEvent.click(screen.getByRole("button", { name: "Use connectivity example" }));
     await waitFor(() => expect(screen.getByText("business-connectivity-example.md")).toBeTruthy());
     expect(screen.getByText("Ready")).toBeTruthy();
     await waitFor(() => expect(up.disabled).toBe(false));

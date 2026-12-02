@@ -5,7 +5,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix sid: <https://tmforum.org/sid#> .
 
-<https://telecom-design-studio.dev/ontology/scd> a owl:Ontology ; owl:versionInfo "1.2.0" ; rdfs:label "SCD design ontology" ;
+<https://telecom-design-studio.dev/ontology/scd> a owl:Ontology ; owl:versionInfo "1.2.1" ; rdfs:label "SCD design ontology" ;
   rdfs:comment "Classes, link types and completeness rules for telecom service and cartridge design. Covers the full Design Studio cartridge ontology — catalog, PSR, OSM orchestration, runtime, lifecycle and security — and is aligned with the Design Studio cartridge ontology (OSM, UIM, Network Inventory, ASAP) and the oracle-communications-studio-model-spec/v2 handoff format. Machine-readable source of truth; Turtle/OWL, SHACL and JSON-LD files are generated from it." .
 
 scd:Requirement a owl:Class ; rdfs:label "Requirement" ; rdfs:comment "A normalized functional, integration, lifecycle, non-functional or delivery expectation." ;

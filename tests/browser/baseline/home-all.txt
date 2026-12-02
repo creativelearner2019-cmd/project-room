@@ -1,5 +1,12 @@
-▦
+◫
+‹
 ‹›
+☑
+⌘
+⇢
+⧉
+☰
+▤
 ◎
 ☾
 MD
@@ -8,15 +15,7 @@ Maya Devlin (reviewer, approver)
 Lena Fischer (technical lead, reviewer)
 Arjun Rao (release authority)
 Projects
-Project room
-Review
-Graph
-Service fulfillment
-Network & resources
-Plan
-Handoff
-Explore
-Projects
+⤡
 12 projects
 📎
 🎙
@@ -37,7 +36,6 @@ Pioneer IoT Needs review Nov 6, 2026
 Vista Ethernet Needs review Nov 5, 2026
 Orion Wholesale Confirm interpretation Nov 4, 2026
 Meridian Cloud Connect Capturing documents Nov 3, 2026
-Back
 New project
 Actions and communications
 ⇥
@@ -45,16 +43,22 @@ Actions and communications
 New project
 Provide source context for OSM cartridge creation
 ›
-Priority actions (2)
-Specialist input required
+Priority actions (3)
+Projects
 High Priority
 ×
-4 questions remain unanswered
-"Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete
-Answer questions
-Review queue
-Low Priority
+Specialist input needed: Northstar Systems
+The agent has questions about source context for cartridge preparation.
+Open project
+Projects
+High Priority
 ×
-31 items to review
-Proposed, inferred and incomplete items stay out of the spec until reviewed.
-Open review queue
+Interpretations ready: Eastgate Mobile
+All questions are answered; interpretations await confirmation.
+Open project
+Projects
+High Priority
+×
+Resolution plan ready: Cobalt SD-WAN
+The cartridge preparation plan awaits execution approval.
+Open project

@@ -14,40 +14,45 @@ PAGES = ["Summary", "Source documents", "Interpretations", "Findings and decisio
 def walk():
     with browser_page() as page:
         page.get_by_text("Northstar Systems").first.click()
-        tab(page, "Handoff")
+        tab(page, "Report")
 
-        # report receipt and page viewer
-        rc = page.locator(".receipt")
-        expect(rc).to_contain_text("Report not generated yet")
-        rc.get_by_role("button", name="Generate report").click()
+        # the red bar: Generate / Regenerate and the report receipt
+        bar = page.locator(".report .banner")
+        viewer = page.locator(".viewer")
+        expect(viewer.locator(".vbar")).to_contain_text("not generated yet")
+        bar.get_by_role("button", name="↻ Generate report").click()
         toast(page, "Report regenerated (version 1).")
-        expect(rc).to_contain_text("Report v1 generated")
-        expect(rc).to_contain_text("6 pages · draft content")
-        pages = page.locator(".report.pages")
+        expect(viewer.locator(".vbar")).to_contain_text("report v1")
+        bar.get_by_role("button", name=re.compile("Report receipt")).click()
+        expect(page.locator(".rreceipt")).to_contain_text("COM input review receipt")
+        # page viewer: the cover, then the six report pages
+        vpage = viewer.get_by_role("region")
+        expect(vpage).to_have_attribute("aria-label", "Page 1 of 7 · Cover")
         for i, title in enumerate(PAGES):
-            expect(pages.locator(".banner")).to_contain_text(f"Page {i + 1} of 6 · {title}")
-            expect(pages.locator("h3")).to_have_text(title)
             page.get_by_role("button", name="Next page").click()
-        expect(pages.locator(".banner")).to_contain_text("Page 1 of 6 · Summary")
+            expect(vpage).to_have_attribute("aria-label", f"Page {i + 2} of 7 · {title}")
+            expect(vpage.locator("h3")).to_have_text(title)
+        page.get_by_role("button", name="Next page").click()
+        expect(vpage).to_have_attribute("aria-label", "Page 1 of 7 · Cover")
         page.get_by_role("button", name="Previous page").click()
-        expect(pages.locator(".banner")).to_contain_text("Page 6 of 6 · Traceability")
-        pages.locator(".thumbs").get_by_role("button", name="3. Interpretations").click()
-        expect(pages.locator("h3")).to_have_text("Interpretations")
-        expect(pages.locator("table.t")).to_contain_text("INT-1")
+        expect(vpage).to_have_attribute("aria-label", "Page 7 of 7 · Traceability")
+        viewer.locator(".thumbs").get_by_role("button", name="4. Interpretations").click()
+        expect(vpage.locator("h3")).to_have_text("Interpretations")
+        expect(vpage.locator("table.t")).to_contain_text("INT-1")
         with page.expect_download() as dl:
             page.get_by_role("button", name="Download this page").click()
-        assert dl.value.suggested_filename == "report-room-northstar-DRAFT-p3.md"
+        assert dl.value.suggested_filename == "room-northstar-DRAFT-p4.md"
         assert "## Interpretations" in pathlib.Path(dl.value.path()).read_text()
-        rc.get_by_role("button", name="Regenerate").click()
+        bar.get_by_role("button", name="↻ Regenerate").click()
         toast(page, "Report regenerated (version 2).")
         with page.expect_download() as dl:
-            rc.get_by_role("button", name="Download report").click()
+            viewer.get_by_role("button", name="Download report").click()
         md = pathlib.Path(dl.value.path()).read_text()
         assert md.startswith("# Northstar Systems — cartridge preparation report (v2)") and "**DRAFT — NOT APPROVED**" in md, md[:200]
 
         # one zip with every artifact
         with page.expect_download() as dl:
-            rc.get_by_role("button", name="Download all artifacts").click()
+            page.get_by_role("button", name="Download all artifacts").click()
         assert dl.value.suggested_filename == "artifacts-room-northstar-DRAFT.zip"
         toast(page, "Downloaded 6 files as one zip.")
         z = zipfile.ZipFile(io.BytesIO(pathlib.Path(dl.value.path()).read_bytes()))

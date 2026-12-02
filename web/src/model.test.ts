@@ -7,8 +7,8 @@ describe("Model", () => {
   it("builds spec.json in the generator's format, deterministically", () => {
     const { spec, excluded } = Model.buildSpec(seed());
     expect(spec.schema).toBe("oracle-communications-studio-model-spec/v2");
-    expect(spec["x-scd"].ontology).toBe("1.2.0");
-    expect(Model.validateSpec(seed(), spec).specFingerprint).toBe("sha256:de0f7609ba976d19");  // the same as the Python server
+    expect(spec["x-scd"].ontology).toBe("1.2.1");
+    expect(Model.validateSpec(seed(), spec).specFingerprint).toBe("sha256:918cbda8e14b1418");  // the same as the Python server
     expect(excluded.length).toBeGreaterThan(0);
     expect(Model.buildSpec(seed()).spec).toEqual(spec);
   });
@@ -16,12 +16,12 @@ describe("Model", () => {
     expect(Model.validateSpec(seed(), Model.buildSpec(seed()).spec).passed).toBe(true);
     const rep = Model.validateSpec(pilot(), Model.buildSpec(pilot()).spec);
     expect(rep.passed).toBe(false);
-    expect(rep.specFingerprint).toBe("sha256:3c350ce07590c302");
+    expect(rep.specFingerprint).toBe("sha256:8c3dfaf4c27c3179");
     expect(Object.keys(rep.checks)).toEqual(["schema", "crossReferences", "mandatory", "ontology", "incremental"]);
   });
   it("checks the ontology rules", () => {
     expect(Model.checkModel(seed())).toHaveLength(9);
-    expect(Model.checkModel(pilot())).toHaveLength(46);
+    expect(Model.checkModel(pilot())).toHaveLength(28);
     expect(Model.checkModel(seed(), true).filter((v: any) => v.severity === "blocking")).toEqual([]);
   });
   it("resolves link wording to ontology relations", () => {

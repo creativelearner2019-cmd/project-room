@@ -1,5 +1,12 @@
-▦
+◫
+‹
 ‹›
+☑
+⌘
+⇢
+⧉
+☰
+▤
 ◎
 ☾
 MD
@@ -7,69 +14,71 @@ Demo mode — opened outside an AI host. Actions run against a local copy of the
 Maya Devlin (reviewer, approver)
 Lena Fischer (technical lead, reviewer)
 Arjun Rao (release authority)
-Projects
-Project room
-Review
-Graph
-Service fulfillment
-Network & resources
-Plan
-Handoff
-Explore
 Report
-Handoff
+⤡
 Cartridge preparation scope, source traceability, and engineering handoff artifacts.
 📎
 🎙
 ↑
-◇
-Report not generated yet
-Pages below are built live from the room; Regenerate records a numbered version.
-Generate report
-Download report
-Download all artifacts
-Page 1 of 6 · Summary
-‹
-›
-⤓
-DRAFT — NOT APPROVED
-Summary
-Northstar Systems — Prepare the OSM cartridge engineering handoff for Northstar Systems from the source context and confirmed interpretations.
-Field Value
-Status Needs review
-Owner Maya Devlin
-Scope OSM COM, UIM
-Lifecycle Active
-Release 2026.12
-Plan v1 · draft
-Baseline Not approved
-Handoff Not released
-Items in spec / held back 10 / 31
-Workspace mode net-new
-spec.json format oracle-communications-studio-model-spec/v2
-1. Summary
-2. Source documents
-3. Interpretations
-4. Findings and decisions
-5. Execution
-6. Traceability
-◇ Draft · Not approved · Nov 10, 2026, 10:30 AM
-No bundle built yet
+⚙ Full Auto • Nov 10, 2026 · Draft · Not approved
+↻ Generate report
+Report receipt ›
 DRAFT — NOT APPROVED
 The handoff is a draft until the baseline is approved.
-spec.json contains only approved items, approved links, accepted decisions and assumptions, and resolved or formally accepted gaps. Dashboard layout and unapproved notes are never exported.
+Source context, confirmed interpretations, and the approved plan are available. spec.json contains only approved items, approved links, accepted decisions and assumptions, and resolved or formally accepted gaps. Native Design Studio generation, toolchain builds, and deployment are not connected.
 Source documents
 2
 Retained with source references
 Approved plan
 —
 Preparation scope
-Included / excluded
-10 / 31
-Net-new workspace
-Validation
+Toolchain build
 Not run
-Cartridge-generator schema
+Separate engineering stage
+Input files
+6
+Ready for engineering review
+Completed on your behalf
+Captured source context
+2 source documents retained for cartridge preparation.
+Applied the approved preparation scope
+Plan v1 retains confirmed interpretations and source traceability.
+Assembled the engineering handoff
+Specification inputs, input review, approved generation plan, preparation history, and report.
+com-generation-input-report-room-northstar-DRAFT.md · live from the room, not generated yet
+‹
+1 of 7
+›
+⤓
+⇩
+⤢
+COM GENERATION INPUTS · PLAN V1
+The COM generation inputs are in review.
+Source context, confirmed interpretations, and the approved plan are available. Workspace generation and the Design Studio build have not run.
+Source documents
+2
+Approved plan
+Not approved
+Approved spec.json
+Pending
+1. Cover
+2. Summary
+3. Source documents
+4. Interpretations
+5. Findings and decisions
+6. Execution
+7. Traceability
+Cartridge artifacts
+Generation inputs are available; workspace and build outputs are pending.
+Packaging agent · COM generation inputs and delivery status
+Artifact Status Summary Download
+Approved specification (spec.json) Draft Reviewed source records; approved spec.json pending baseline approval. ⤓
+Evidence manifest Draft Source references for every included element. ⤓
+Validation report Not run Schema, cross-reference and mandatory-field checks. ⤓
+Generation summary Draft Scope, included and excluded items, assumptions, warnings. ⤓
+COM workspace Not generated Produced by the cartridge generator from the released bundle.
+• 2 source documents · Plan v1 not approved
+Download all artifacts
 Gates
 Captured source context
 2 source documents retained with checksums.
@@ -89,13 +98,6 @@ Approved requirement baseline
 Needs an approver.
 Released the bundle
 Needs a release authority.
-Cartridge artifacts
-Artifact Status Summary
-Approved specification (spec.json) Draft Reviewed source records; approved spec.json pending baseline approval.
-Evidence manifest Draft Source references for every included element.
-Validation report Not run Schema, cross-reference and mandatory-field checks.
-Generation summary Draft Scope, included and excluded items, assumptions, warnings.
-COM workspace Not generated Produced by the cartridge generator from the released bundle.
 Held back from spec.json: Customer-managed routers skip configuration (proposed); Access bandwidth (proposed); Service bandwidth (proposed); Decompose to provisioning (proposed); Order validation (inferred); Configure router (proposed); Activation prerequisite check (incomplete); Activate service (proposed); Complete order (inferred); Activation failure handling (incomplete); Aggregation PE router (inferred); Business connectivity order item (proposed); Business connectivity orchestration (proposed); Business connectivity order (proposed); Fulfillment sequence (proposed); No cancellation after activation (proposed); Activate only when access is ready (proposed); Router configuration applies to every order (conflict); Router Configuration RFS (proposed); Access line (VLAN + IP block) (proposed); Provisioning operator (proposed); CPE router (incomplete); Access port (proposed); Provision access subprocess (proposed); Provision stage (proposed); Activate stage (proposed); UIM inventory (inferred); Router activation (ASAP) (proposed); Send access request (proposed); Confirm access readiness (proposed); Access request (proposed).
 Approval
 Approve the complete requirement baseline.
@@ -263,7 +265,7 @@ oracle-communications-studio-model-spec/v2 · the cartridge generator's input fo
 },
 "x-scd": {
 "format": "scd-handoff/1.0",
-"ontology": "1.2.0",
+"ontology": "1.2.1",
 "label": "DRAFT — NOT APPROVED",
 "baseline": {
 "version": null,
@@ -402,7 +404,7 @@ oracle-communications-studio-model-spec/v2 · the cartridge generator's input fo
 }
 Validation
 spec.json passes every check.
-oracle-communications-studio-model-spec/v2 · fingerprint sha256:de0f7609ba976d19 · the handoff task has not run yet
+oracle-communications-studio-model-spec/v2 · fingerprint sha256:918cbda8e14b1418 · the handoff task has not run yet
 Generator schema Passed
 Cross-references Passed
 Mandatory content Passed
@@ -414,18 +416,3 @@ Versions
 No approved version yet.
 Every baseline approval keeps an exact copy of spec.json; compare any two, or a version with the current draft.
 Approve the baseline to record v1; later approvals can then be compared.
-Actions and communications
-⇥
-Priority actions (2)
-Specialist input required
-High Priority
-×
-4 questions remain unanswered
-"Access ready" has no completion condition; Router ownership conflict; Activation failure behaviour not specified; CPE router resource mapping incomplete
-Answer questions
-Review queue
-Low Priority
-×
-31 items to review
-Proposed, inferred and incomplete items stay out of the spec until reviewed.
-Open review queue

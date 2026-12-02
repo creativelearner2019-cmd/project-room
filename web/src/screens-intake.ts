@@ -59,7 +59,7 @@ export function uploadDrawer(c: Ctx, replaces?: Source) {
       await sendAsk(c, EXTRACT_LABEL, promptProposeItems(room, added), `Uploaded ${added.length} document${added.length > 1 ? "s" : ""} and read their sections. Sent the extraction request to the assistant: allow it or press Enter if Claude asks.`);
     } else c.toast(`Uploaded ${added.length} document${added.length > 1 ? "s" : ""}. In an AI host the assistant now extracts them; demo mode stops here.`);
   };
-  c.drawer(replaces ? `Upload new version · ${replaces.title}` : "Capture documents", h(UploadBody, { st, replaces }),
+  c.inline(replaces ? `Upload new version · ${replaces.title}` : "Capture documents", "Source intake agent · Capture and review", h(UploadBody, { st, replaces }),
     h("div", { class: "btns" }, h(UploadButton, { st, upload }), btn("Close", () => c.close(), "quiet")));
 }
 const b64 = (f: File) => new Promise<string>((res, rej) => { const rd = new FileReader(); rd.onload = () => res(String(rd.result).split(",")[1] || ""); rd.onerror = () => rej(rd.error); rd.readAsDataURL(f); });
@@ -86,16 +86,14 @@ function UploadBody({ st, replaces }: { st: any; replaces?: Source }) {
     ondrop: (e: DragEvent) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer?.files || null); } },
     h("b", {}, "Drag and drop documents here"), h("span", {}, "Or click to browse files"),
     h("small", {}, "PDF, Word, Excel, CSV, PowerPoint, Visio, draw.io, images, Markdown, JSON/YAML/XML · up to 20 MB each"));
-  const example = replaces ? null : h("button", { class: "suggest", onclick: () => addFiles([connectivityExampleFile()]) },
-    h("b", {}, "› Use connectivity example"), h("span", {}, "A short business-connectivity requirements document to try the flow with."));
+  const example = replaces ? null : h("div", { class: "btns", style: "margin-top:10px" }, h("button", { class: "btn", title: "A short business-connectivity requirements document to try the flow with.", onclick: () => addFiles([connectivityExampleFile()]) }, "Use connectivity example"));
   const list = h("div", {}, picks.map(p => h("div", { class: "item" },
     h("div", { class: "top" }, h("b", {}, p.file.name), p.state === "done" ? h("span", { class: "pill green" }, "Uploaded") : p.state === "refused" || p.problem ? h("span", { class: "pill red" }, "Not accepted") : p.state === "uploading" ? h("span", { class: "pill teal" }, "Uploading…") : h("span", { class: "pill outline" }, "Ready")),
     h("p", { class: "note" }, `${(p.file.size / 1024).toFixed(0)} KB${p.note ? " · " + p.note : p.problem ? " · " + p.problem : ""}`))));
   return h("div", {},
-    h("p", { class: "meta" }, "Source intake agent · Capture and review"),
     replaces ? h("p", {}, `The new file replaces ${replaces.title} ${replaces.version}. The old version stays on record as superseded, and items that used it are flagged for re-review.`)
       : h("p", {}, "Requirements, design context, generation configuration and referenced contracts inform the COM specification."),
     zone, h("input", { ref: input, type: "file", multiple: !replaces, style: "display:none", accept: UPLOAD.supported.join(","), onchange: () => addFiles(input.current!.files) }),
-    example, h("label", { class: "field" }, h("span", {}, "Classification"), h("select", { "aria-label": "Classification", onchange: (e: Event) => (st.cls = (e.target as HTMLSelectElement).value) }, ["Internal", "Confidential", "Restricted", "Public"].map(x => h("option", { value: x }, x)))), list,
+    example, h("label", { class: "field", style: "margin-top:12px" }, h("span", {}, "Classification"), h("select", { "aria-label": "Classification", onchange: (e: Event) => (st.cls = (e.target as HTMLSelectElement).value) }, ["Internal", "Confidential", "Restricted", "Public"].map(x => h("option", { value: x }, x)))), list,
     h("p", { class: "note" }, "Each file is checked here and again on the server: older Office formats, macro-enabled files and files that are not what their name says are refused."));
 }

@@ -11,7 +11,7 @@ import { screenHome, screenRoom } from "./screens-room";
 import { screenReview } from "./screens-review";
 import { screenGraph, screenNRM, screenSF } from "./screens-model";
 import { screenExplore, screenHandoff, screenPlan } from "./screens-delivery";
-import { panelCollapsed } from "./screens-extra";
+import { panelCollapsed, setPanelCollapsed } from "./screens-extra";
 
 // App shell (Preact): routing, rendering, drawers and toasts. One bundle serves every screen;
 // each MCP App resource just sets a different starting screen. App holds the state; paint() re-renders.
@@ -36,7 +36,7 @@ export function openScreenMessage(sc: string, p?: string): string {
 
 export const SCREENS: [string, string, (c: Ctx) => Kid][] = [
   ["home", "Projects", screenHome], ["room", "Project room", screenRoom], ["review", "Review", screenReview], ["graph", "Graph", screenGraph],
-  ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["plan", "Plan", screenPlan], ["handoff", "Handoff", screenHandoff], ["explore", "Explore", screenExplore],
+  ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["plan", "Plan", screenPlan], ["handoff", "Report", screenHandoff], ["explore", "Explore", screenExplore],
 ];
 /** One entry of the screen switcher or the rail. The current screen carries aria-current="page"; a screen this
  *  page doesn't carry says where it opens, in its accessible name and tooltip, and shows ↗ (hidden from screen readers). */
@@ -57,9 +57,9 @@ function focusScreen() {
     t.focus({ preventScroll: true });
   });
 }
-export const WIDE = new Set(["graph", "sf", "nrm", "explore"]);
+export const WIDE = new Set(["graph", "sf", "nrm", "explore", "plan", "handoff"]);
 
-interface Overlay { kind: "drawer" | "sheet"; title: string; sub?: string; body: Kid; footer?: Kid }
+interface Overlay { kind: "drawer" | "sheet" | "inline"; title: string; sub?: string; body: Kid; footer?: Kid }
 interface Toast { m: string; err: boolean; id: number }
 
 export const App = {
@@ -109,6 +109,8 @@ export const App = {
       setRoom: (room, screen, keepOverlay) => { this.room = room; if (screen) { this.screen = screen; this.param = undefined; } if (keepOverlay) { this.stale = false; this.paint(); } else this.render(); },
       drawer: (title, body, footer) => this.showOverlay({ kind: "drawer", title, body, footer }),
       sheet: (title, sub, body, footer) => this.showOverlay({ kind: "sheet", title, sub, body, footer }),
+      inline: (title, sub, body, footer) => this.showOverlay({ kind: "inline", title, sub, body, footer }),
+      get inlineCard() { const o = App.overlay; return o && o.kind === "inline" ? App.inlineView(o) : null; },
       close: () => this.closeOverlay(),
     };
   },
@@ -131,14 +133,15 @@ export const App = {
   // An open drawer is its own subtree, so the screen behind it updates; text being typed on the screen defers the update.
   refresh(room: Room) {
     const a = document.activeElement as HTMLElement | null;
-    const typing = !!a && (["INPUT", "TEXTAREA"].includes(a.tagName) || a.isContentEditable) && !a.closest(".drawer, .sheet");
+    const typing = !!a && (["INPUT", "TEXTAREA"].includes(a.tagName) || a.isContentEditable) && !a.closest(".drawer, .sheet, .inline-card");
     this.room = room;
     if (typing) { this.stale = true; return; }
     const y = window.scrollY; this.paint(); window.scrollTo(0, y);
   },
   showOverlay(o: Overlay) {
     this.closeOverlay(); this.overlay = o; this.paint();
-    (this.root!.querySelector(".drawer textarea, .drawer select, .drawer button, .sheet textarea, .sheet select, .sheet button") as HTMLElement | null)?.focus();
+    (this.root!.querySelector(".drawer textarea, .drawer select, .drawer button, .sheet textarea, .sheet select, .sheet button, .inline-card input, .inline-card textarea, .inline-card button") as HTMLElement | null)?.focus();
+    if (o.kind === "inline") this.root!.querySelector(".inline-card")?.scrollIntoView({ block: "nearest" });
   },
   closeOverlay() {
     const had = !!this.overlay; this.overlay = null;
@@ -150,9 +153,20 @@ export const App = {
     this.toastTimer = setTimeout(() => { this.toastNow = null; this.paint(); }, err ? 6000 : 3500);
   },
   render() { this.stale = false; this.overlay = null; this.paint(); },
-  overlayView(o: Overlay): El {
+  // Cards that open in the page between the Ask box and the headline (wireframe p3, p5, p9, p23): capture documents,
+  // edit project. Not modal: the page stays usable around them.
+  inlineView(o: Overlay): El {
     const close = () => this.closeOverlay();
-    if (o.kind === "drawer") return h("div", {}, h("div", { class: "scrim", onclick: close }),
+    return h("section", { class: "inline-card", "aria-label": o.title },
+      h("header", {}, h("div", { style: "flex:1;min-width:0" }, o.sub ? h("div", { class: "meta" }, o.sub) : null, h("b", {}, o.title)),
+        h("button", { class: "x", onclick: close, "aria-label": `Close ${o.title}` }, "×")),
+      h("div", { class: "body" }, o.body), o.footer ? h("footer", {}, o.footer) : null);
+  },
+  overlayView(o: Overlay): El | null {
+    const close = () => this.closeOverlay();
+    if (o.kind === "inline") return null;
+    // The left drawer (wireframe p7, p10–p12) sits beside the page and pushes it aside; it doesn't dim it.
+    if (o.kind === "drawer") return h("div", {},
       h("div", { class: "drawer", role: "dialog", "aria-label": o.title }, h("header", {}, o.title, h("button", { onclick: close, "aria-label": "Close" }, "×")), h("div", { class: "body" }, o.body), o.footer ? h("footer", {}, o.footer) : null));
     return h("div", {}, h("div", { class: "scrim", onclick: close }),
       h("div", { class: "sheet", role: "dialog", "aria-label": o.title }, h("header", { style: "padding:16px" }, h("h2", { style: "margin:0;font-size:18px" }, o.title), h("div", { class: "meta" }, o.sub)),
@@ -161,18 +175,24 @@ export const App = {
   paint() {
     const c = this.ctx(); const fn = (SCREENS.find(x => x[0] === this.screen) || SCREENS[1])[2];
     const r = this.room;
-    const rail = h("nav", { class: "rail", "aria-label": "Shortcuts" },
-      navButton(c, "home", "Projects", this.screen, this.be.mode, { icon: "▦", noOn: true }), navButton(c, "room", "Project room", this.screen, this.be.mode, { icon: "‹›" }),
-      navButton(c, "explore", "Explore", this.screen, this.be.mode, { icon: "◎" }), h("div", { class: "grow" }),
+    // The left rail is the navigation (wireframe: no tab bar). Panel toggle, Projects, Project room, then the
+    // screens added beyond the wireframe, each with its name as tooltip and accessible name.
+    const nb = (id: string, label: string, icon: string) => navButton(c, id, label, this.screen, this.be.mode, { icon });
+    const rail = h("nav", { class: "rail", "aria-label": "Screens" },
+      h("button", { class: "railtop", title: panelCollapsed() ? "Show actions and communications" : "Hide actions and communications", "aria-label": panelCollapsed() ? "Show actions panel" : "Hide actions panel",
+        "aria-pressed": !panelCollapsed(), onclick: () => { setPanelCollapsed(!panelCollapsed()); this.paint(); } }, "◫"),
+      nb("home", "Projects", "‹"), nb("room", "Project room", "‹›"), nb("review", "Review", "☑"),
+      h("div", { class: "railsep", "aria-hidden": "true" }),
+      nb("graph", "Graph", "⌘"), nb("sf", "Service fulfillment", "⇢"), nb("nrm", "Network & resources", "⧉"), nb("plan", "Plan", "☰"), nb("handoff", "Report", "▤"), nb("explore", "Explore", "◎"),
+      h("div", { class: "grow" }),
       h("button", { title: "Theme", "aria-label": "Switch between light and dark theme", onclick: () => { const nt = document.documentElement.dataset.theme === "light" ? "dark" : "light"; localStorage.setItem("scd-theme", nt); applyTheme(nt); } }, "☾"),
       h("div", { class: "avatar", title: r.user.name }, r.user.initials || r.user.name.split(" ").map(x => x[0]).join("")));
-    // The screen switcher is navigation, not an ARIA tab widget: each entry replaces the whole screen.
-    const tabs = h("nav", { class: "tabs", "aria-label": "Screens" }, SCREENS.map(([id, label]) => navButton(c, id, label, this.screen, this.be.mode, { label })));
     const demo = this.be.mode === "demo" ? h("div", { class: "mode" }, "Demo mode — opened outside an AI host. Actions run against a local copy of the room with the same rules; nothing is saved. Acting as ",
       h("select", { onchange: (e: Event) => c.act("set_actor", { user_id: (e.target as HTMLSelectElement).value }), "aria-label": "Acting as", value: r.people.find(p => p.name === r.user.name)?.id },
         r.people.map(p => h("option", { value: p.id, selected: p.name === r.user.name }, `${p.name} (${p.roles.join(", ").replace(/_/g, " ")})`)))) : null;
-    const main = h("main", { class: "main" }, demo, tabs, fn(c));
-    const shell = h("div", { class: `shell ${WIDE.has(this.screen) ? "wide" : ""} ${!WIDE.has(this.screen) && panelCollapsed() ? "collapsed" : ""}` }, main, WIDE.has(this.screen) ? null : actionsPanel(c));
+    const main = h("main", { class: "main" }, demo, fn(c));
+    const pushed = this.overlay?.kind === "drawer";
+    const shell = h("div", { class: `shell ${WIDE.has(this.screen) ? "wide" : ""} ${!WIDE.has(this.screen) && panelCollapsed() ? "collapsed" : ""} ${pushed ? "pushed" : ""}` }, main, WIDE.has(this.screen) ? null : actionsPanel(c));
     const t = this.toastNow;
     render(h("div", { style: "display:contents" }, h("div", { class: "strip" }), rail, shell, this.overlay ? this.overlayView(this.overlay) : null,
       // Two live regions that stay in the page, so screen readers announce each message as it appears:

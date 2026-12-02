@@ -92,6 +92,13 @@ def drawer(page: Page, title: str):
     return d
 
 
+def card(page: Page, title: str):
+    """A card that opens in the page under the Ask box (Capture documents, Edit Project)."""
+    d = page.get_by_role("region", name=title)
+    expect(d).to_be_visible()
+    return d
+
+
 def toast(page: Page, text: str | re.Pattern) -> None:
     expect(page.locator(".toast").filter(has_text=text).first).to_be_visible()
 
@@ -109,7 +116,7 @@ def answer_all_questions(page: Page) -> None:
     page.get_by_role("navigation", name="Screens").get_by_role("button", name="Project room", exact=True).click()
     findings = page.locator("section.sec", has=page.locator("h3", has_text=re.compile(r"\d+ findings? across")))
     for _ in range(12):
-        ans = findings.get_by_role("button", name="Answer", exact=True)
+        ans = findings.get_by_role("button", name=re.compile(r"^Answer FD-"))
         if not ans.count():
             break
         ans.first.click()
@@ -121,7 +128,7 @@ def answer_all_questions(page: Page) -> None:
         page.wait_for_timeout(150)
         if page.get_by_role("dialog", name="Answer Validation Questions").count():
             page.get_by_role("dialog", name="Answer Validation Questions").get_by_role("button", name="Close").click()
-    expect(findings.get_by_role("button", name="Answer", exact=True)).to_have_count(0)
+    expect(findings.get_by_role("button", name=re.compile(r"^Answer FD-"))).to_have_count(0)
 
 
 def confirm_all_interpretations(page: Page) -> None:
@@ -159,7 +166,7 @@ def approve_all_items(page: Page) -> int:
 
 def start_full_auto(page: Page) -> None:
     tab(page, "Plan")
-    page.get_by_text("Full Auto", exact=True).click()
+    page.get_by_label("Run mode").select_option("full_auto")
     start = page.get_by_role("button", name=re.compile(r"^(Approve and start plan v\d+|Start)$"))
     expect(start).to_be_enabled()
     start.click()

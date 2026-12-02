@@ -2,8 +2,8 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 scd:SH_PS_CFS a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Violation ;
-  sh:message "Every product specification is realized by at least one CFS (intangible goods) or resource specification (tangible goods)."
-  ; sh:property [ sh:path [ sh:alternativePath ( scd:realizes scd:realizedAsResource ) ] ; sh:minCount 1 ]
+  sh:message "Every product specification is realized by a CFS (intangible goods) or a resource specification (tangible goods), or is mapped straight to a fulfillment pattern (billing-only, installation or other products without a service)."
+  ; sh:property [ sh:path [ sh:alternativePath ( scd:realizes scd:realizedAsResource scd:selectsPattern ) ] ; sh:minCount 1 ]
   ; rdfs:comment "Applies when the project scope includes OSM COM or OSM SOM." .
 
 scd:SH_PS_REALIZATION_EXCLUSIVE a sh:NodeShape ; sh:targetClass scd:ProductSpec ; sh:severity sh:Violation ;
