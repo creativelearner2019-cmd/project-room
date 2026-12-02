@@ -7,7 +7,7 @@ this folder is also a local marketplace (`.agents/plugins/marketplace.json`).
    start, installs their Python dependencies into its cache; after that they run offline), and the Codex CLI
    (`npm i -g @openai/codex`) or the Codex app.
 2. Copy or unzip this folder somewhere permanent, for example `~/plugins/scd-developer-assistant/`
-   (`scd-developer-assistant-0.3.3.zip` holds the plugin folder; keep `.agents/` next to it).
+   (`scd-developer-assistant-0.3.4.zip` holds the plugin folder; keep `.agents/` next to it).
 3. Register the folder as a marketplace:
 
        codex plugin marketplace add ~/plugins/scd-developer-assistant
@@ -16,7 +16,7 @@ this folder is also a local marketplace (`.agents/plugins/marketplace.json`).
 
        codex plugin add scd-developer-assistant@scd-developer-assistant-marketplace
 
-   Codex copies it to `~/.codex/plugins/cache/scd-developer-assistant-marketplace/scd-developer-assistant/0.3.3/` and enables it in `~/.codex/config.toml`.
+   Codex copies it to `~/.codex/plugins/cache/scd-developer-assistant-marketplace/scd-developer-assistant/0.3.4/` and enables it in `~/.codex/config.toml`.
    In the CLI, `/plugins` shows it under the marketplace's tab.
 5. Check the MCP servers: `codex mcp list` shows `scd-studio`, `scd-docparse` and `scd-workspace` started with
    `uvx --from <plugin cache>/server …`. Rooms are kept in Codex's plugin data folder (`SCD_ROOMS_DIR`).
