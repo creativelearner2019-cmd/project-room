@@ -4,7 +4,7 @@ import sys
 import pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from harness import card, browser_page, drawer, expect, run, tab, toast  # noqa: E402
+from harness import open_fold, card, browser_page, drawer, expect, run, tab, toast  # noqa: E402
 
 
 def walk():
@@ -22,6 +22,7 @@ def walk():
         page.get_by_role("link", name="Northstar Systems").click() if page.get_by_role("link", name="Northstar Systems").count() else page.get_by_text("Northstar Systems").first.click()
         expect(page.get_by_role("heading", name="Northstar Systems")).to_be_visible()
         expect(page.get_by_text("4 validation errors. Answer the questions to continue.")).to_be_visible()
+        open_fold(page)
         for s in ["Validation findings", "Captured documents", "Agent activity", "Readiness", "Formal approvals", "Model completeness"]:
             expect(page.get_by_role("heading", name=re.compile(s)).or_(page.locator(".sec-label", has_text=s)).first).to_be_visible()
         page.get_by_role("button", name="View audit log").click()

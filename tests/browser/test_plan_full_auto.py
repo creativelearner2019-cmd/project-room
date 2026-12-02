@@ -4,7 +4,7 @@ import sys
 import pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from harness import (answer_all_questions, browser_page, confirm_all_interpretations, drawer, expect, run, start_full_auto,  # noqa: E402
+from harness import (open_fold, answer_all_questions, browser_page, confirm_all_interpretations, drawer, expect, run, start_full_auto,  # noqa: E402
                      tab, toast, wait_run_finished)
 
 
@@ -14,6 +14,7 @@ def walk():
 
         # before the gates pass, Start is refused with the reasons
         tab(page, "Plan")
+        open_fold(page)
         expect(page.get_by_role("group", name="Task graph")).to_be_visible()
         expect(page.get_by_text(re.compile(r"The cartridge preparation plan v1 is waiting on \d+ conditions?\."))).to_be_visible()
         start = page.get_by_role("button", name="Approve and start plan v1")
@@ -47,6 +48,7 @@ def walk():
         start_full_auto(page)
         expect(page.get_by_text("Executing your approved plan")).to_be_visible()
         expect(page.locator(".progress").filter(has_text="Running plan v1")).to_be_visible()
+        open_fold(page)  # task details are folded during a Full Auto run
         expect(page.get_by_text("Runs automatically when its turn comes.").first).to_be_visible()
         wait_run_finished(page)
         expect(page.get_by_text(re.compile(r"The last run stopped: T5 failed: spec\.json failed validation"))).to_be_visible()
@@ -64,6 +66,7 @@ def walk():
         detail.get_by_role("button", name="Record decision").click()
         toast(page, f"{ps_label} is now approved.")
         tab(page, "Plan")
+        open_fold(page)
         page.locator("ul.steps li", has_text="T5 ·").get_by_role("button", name="Reopen for rework").click()
         toast(page, "Task reopened for rework.")
         start_full_auto(page)

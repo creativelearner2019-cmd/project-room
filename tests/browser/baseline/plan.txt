@@ -42,43 +42,7 @@ Step by step
 Approve only
 Adjust plan details?
 ↑
-Task graph
-Done
-Ready
-Needs input approval
-Blocked
-Waiting
-Plan not approved
-Output to review
-Running
-Failed
-Parallel path: T2 and T3 can run at the same time once their shared predecessor is approved.
-◇ Resolution plan · Cartridge planning agent
-Prepare the OSM cartridge engineering handoff.
-T1 · Apply approved input adjustments
-Preparation agent · scd-preparation · Apply the approved interpretations to the preparation inputs while retaining source traceability.
-The plan version is not approved yet.
-Plan not approved
-T2 · Check preparation inputs
-Source review agent · scd-validate-inputs · Run schema, ontology and traceability checks on the adjusted inputs.
-The plan version is not approved yet.
-Depends on T1
-Plan not approved
-T3 · Map service and resource model
-Service modelling agent · scd-service-modelling · Map CFS and RFS to resource specifications and fulfillment patterns.
-The plan version is not approved yet.
-Depends on T1
-Plan not approved
-T4 · Assemble cartridge preparation package
-Packaging agent · scd-package · Assemble the source snapshot, input review, approved plan, preparation history and report.
-The plan version is not approved yet.
-Depends on T2, T3
-Plan not approved
-T5 · Build and validate spec.json
-Handoff server · scd-spec-handoff · Build spec.json from the approved baseline and validate it against the cartridge generator schema.
-The plan version is not approved yet.
-Depends on T4
-Plan not approved
+Task graph and task details
 Actions and communications
 ⇥
 Priority actions (1)

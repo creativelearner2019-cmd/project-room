@@ -188,3 +188,10 @@ def ready_for_baseline(page: Page) -> None:
     wait_run_finished(page)
     tab(page, "Plan")
     expect(page.get_by_text(re.compile(r"Resolution plan v\d+ completed")).first).to_be_visible()
+
+
+def open_fold(page: Page) -> None:
+    """Open the folded extras (readiness and model rules in the room, task graph and details on the plan)."""
+    f = page.locator("details.fold").first
+    if f.count() and f.get_attribute("open") is None:
+        f.locator(":scope > summary").click()

@@ -88,38 +88,7 @@ Agent review complete: 2 documents checked; 4 source questions found.
 10:28:00 AM
 Captured 2 connectivity source documents.
 View audit log
-Readiness
-Technical readiness and formal approval are tracked separately.
-Computed by the scd-project-room server from the room's current state.
-Requirements
-Requirements, decisions and assumptions reviewed
-40% complete
-Service & resource design
-Product, CFS, RFS, resources and flow reviewed
-22% complete
-Gaps & findings
-Findings resolved, accepted or dismissed with rationale
-20% complete
-Execution
-Task outputs approved
-0% complete
-Model completeness
-Items that satisfy every blocking ontology rule
-100% complete
-Validation
-spec.json schema, cross-reference and mandatory-field checks
-0% complete
-Formal approvals
-Approval is recorded per decision, by an authorised person.
-Interpretations Not approved
-Plan v1 Not approved
-Requirement baseline Not approved
-Handoff release Not approved
-Model completeness
-0 blocking rules and 9 warnings across the design.
-SCD ontology 1.3.0, aligned with TM Forum SID. Approved content passes; blocking findings on unreviewed items are fixed during review.
-WarningEvery fulfillment function says which system executes it. (7)
-WarningEvery fulfillment function that an orchestration stage runs is executed by a subprocess. (2)
+Readiness, formal approvals and model rules
 Actions and communications
 ⇥
 Priority actions (1)

@@ -75,8 +75,10 @@ export function screenPlan(c: Ctx): El {
     stepsDone, approvedAdjustments(r));
   else hero = h("div", {}, h("p", { class: "meta", style: "margin:18px 0 0" }, `${title} Start records approval of this exact plan and runs it once. Original source files are preserved.`),
     h("div", { class: "fullauto" }, planRunPanel(c)));
+  // the task graph and per-task controls fold away unless a task needs a person
+  const needsPerson = r.plan.status === "approved" && r.plan.tasks.some(t => ["needs_package", "ready", "output_review", "failed", "rework"].includes(Rules.taskState(r, t).state));
   return h("div", { class: "planview" }, bar, hero,
-    h("div", { class: "extras" },
+    h("details", { class: "extras fold", open: needsPerson && !(running && run?.mode === "full_auto") }, h("summary", {}, "Task graph and task details"),
       h("div", { class: "card" }, h("div", { class: "sec-label" }, "Task graph"), taskGraph(c),
         h("div", { class: "legend" }, Object.values(TASK_ST).map(([l, , col]) => h("span", {}, h("i", { style: `background:${col}` }), l))),
         (() => { const groups = new Map<string, string[]>(); r.plan.tasks.forEach(x => { const k = x.deps.join(","); groups.set(k, [...(groups.get(k) || []), x.id]); }); const par = [...groups.values()].filter(g => g.length > 1);

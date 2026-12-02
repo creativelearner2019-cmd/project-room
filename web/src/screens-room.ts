@@ -128,7 +128,7 @@ export function screenRoom(c: Ctx): El {
     h("div", { class: "btns" }, btn("Add documents", () => uploadDrawer(c), "", busy)),
     busy ? h("p", { class: "note", style: "margin-top:6px" }, "Unavailable: Wait for the current agent activity to finish.") : null));
   const activity = sec("Agent activity", "Every decision stays visible", undefined,
-    h("div", { class: "timeline" }, r.activity.slice(0, 8).map(a => h("div", { class: "ev" }, h("small", {}, time(a.t)), h("span", {}, a.text)))),
+    h("div", { class: "timeline" }, r.activity.slice(0, 4).map(a => h("div", { class: "ev" }, h("small", {}, time(a.t)), h("span", {}, a.text)))),
     h("div", { class: "btns" }, btn("View audit log", () => auditDrawer(c), "quiet"), ["awaiting_baseline", "completed"].includes(st) ? btn("Start a new case", () => createProject(c), "quiet") : null));
   // the recording's findings box: one bordered box that scrolls; each finding reads "Title · document", the rule, what was observed,
   // and its state; a finding that needs an answer opens the Project discussion at that question
@@ -196,7 +196,9 @@ export function screenRoom(c: Ctx): El {
   const prog = r.progress?.kind === "executing" && r.progress.status !== "running" ? null : progressPanel(c);
   return h("div", {}, header(c), prog, nextStepBanner(c),
     interpCard, headline(t, sub), h("div", { class: "grid2" }, order.map(wrap)),
-    h("div", { class: "extras" }, h("div", { class: "grid2" }, readiness, formal), r.nodes.length ? h("div", { style: "margin-top:28px" }, ontologyPanel(c)) : null));
+    // beyond the recording, folded away so the room stays one screen long
+    h("details", { class: "extras fold" }, h("summary", {}, "Readiness, formal approvals and model rules"),
+      h("div", { class: "grid2" }, readiness, formal), r.nodes.length ? h("div", { style: "margin-top:28px" }, ontologyPanel(c)) : null));
 }
 
 /** Evidence and interpretation (the recording): what the agent will use, per answered finding and interpretation; a name opens its detail. */
