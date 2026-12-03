@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "scd-developer-assistant",
   "display_name": "SCD Developer Assistant",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Governed telecom design project rooms with review, planning and spec.json handoff screens.",
   "author": {
     "name": "SCD Developer Assistant maintainers"

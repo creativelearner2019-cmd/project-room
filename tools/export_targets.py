@@ -116,7 +116,7 @@ def agent_plugin(m: dict) -> None:
     # a local marketplace around the plugin, for clients that install from marketplaces (Codex: codex plugin marketplace add)
     mk = DIST / "agent-plugin" / ".agents" / "plugins"; mk.mkdir(parents=True, exist_ok=True)
     (mk / "marketplace.json").write_text(json.dumps({"name": f"{m['name']}-marketplace", "interface": {"displayName": "SCD Developer Assistant"},
-        "plugins": [{"name": m["name"], "source": {"source": "local", "path": f"./{m['name']}"}, "description": m["description"],
+        "plugins": [{"name": m["name"], "displayName": "SCD Developer Assistant", "source": {"source": "local", "path": f"./{m['name']}"}, "description": m["description"],
                      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}, indent=2) + "\n")
     (DIST / "agent-plugin" / "INSTALL-codex.md").write_text(CODEX_INSTALL.format(name=m["name"], version=m["version"]))
 
@@ -131,6 +131,8 @@ def claude(m: dict) -> None:
     shutil.copy(SRC / "README.md", p / "README.md")
     (p / ".claude-plugin").mkdir(parents=True)
     keep = {k: m[k] for k in ("name", "version", "description", "license", "keywords", "homepage", "repository", "author") if k in m}
+    # claude.ai shows the slug title-cased ("Scd developer assistant") unless displayName is set
+    keep = {"name": keep["name"], "displayName": "SCD Developer Assistant", **keep}
     (p / ".claude-plugin" / "plugin.json").write_text(json.dumps(keep, indent=2))
     sub = lambda v: v.replace("${PLUGIN_ROOT}", "${CLAUDE_PLUGIN_ROOT}").replace("${PLUGIN_DATA}", "${CLAUDE_PLUGIN_DATA}")  # noqa: E731
     # SCD_LAUNCHER marks the Claude plugin's scd-studio, which steps aside inside Claude Desktop when the
@@ -150,7 +152,7 @@ def claude(m: dict) -> None:
     (mk / ".claude-plugin").mkdir(parents=True)
     (mk / ".claude-plugin" / "marketplace.json").write_text(json.dumps({
         "name": f"{m['name']}-marketplace", "description": "Telecom design workspace plugins", "owner": {"name": "SCD Developer Assistant maintainers"},
-        "plugins": [{"name": m["name"], "source": f"./plugins/{m['name']}", "description": m["description"][:160]}]}, indent=2))
+        "plugins": [{"name": m["name"], "displayName": "SCD Developer Assistant", "source": f"./plugins/{m['name']}", "description": m["description"][:160]}]}, indent=2))
     zipdir(p, DIST / "claude" / f"{m['name']}-{m['version']}-claude-upload.zip")
 
 

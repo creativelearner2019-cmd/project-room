@@ -6,6 +6,7 @@
   "plugins": [
     {
       "name": "scd-developer-assistant",
+      "displayName": "SCD Developer Assistant",
       "source": {
         "source": "local",
         "path": "./scd-developer-assistant"
