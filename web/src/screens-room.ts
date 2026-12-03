@@ -232,7 +232,7 @@ function evidenceSection(c: Ctx): El {
     // the next step, said where the person is looking: confirm once no question is open
     !Rules.openFindings(r).length && r.interpretations.length && !confirmed
       ? h("div", { class: "nextstep" }, h("b", {}, "Next step: confirm the interpretation"),
-          h("p", {}, "Every question is answered or decided. Check the evidence above, then confirm; the agent prepares the resolution plan for your approval."),
+          h("p", {}, "Every question is answered or decided. Check the evidence above, then confirm; confirming also approves the extracted items, and the agent prepares the resolution plan for your approval."),
           h("div", { class: "btns" }, btn("Confirm interpretation", () => confirmInterpretations(c), "solid"), btn("Review interpretations", () => openInterpretation(c))))
       : r.interpretations.length ? h("div", { class: "btns" }, btn("Review interpretations", () => openInterpretation(c)),
           confirmed && !r.plan.tasks.length ? h("span", { class: "note" }, "Confirmed. The agent is preparing the resolution plan.") : null,

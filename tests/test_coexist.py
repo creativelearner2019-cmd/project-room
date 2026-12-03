@@ -95,8 +95,8 @@ def tools_listed(env: dict) -> int:
 
 def test_end_to_end():
     assert tools_listed({"SCD_LAUNCHER": "claude-plugin", "SCD_PLUGIN_SERVER": "off"}) == 0   # steps aside: no tools
-    assert tools_listed({"SCD_LAUNCHER": "claude-plugin", "SCD_PLUGIN_SERVER": "on"}) == 59
-    assert tools_listed({}) == 59
+    assert tools_listed({"SCD_LAUNCHER": "claude-plugin", "SCD_PLUGIN_SERVER": "on"}) == 60
+    assert tools_listed({}) == 60
 
 
 def test_exports():

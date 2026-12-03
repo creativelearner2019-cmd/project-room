@@ -306,6 +306,28 @@ class Room:
             msg += f" Not changed: {'; '.join(refused[:5])}{' …' if len(refused) > 5 else ''}"
         return self.result(bool(done), msg)
 
+    def t_set_relationship(self, product_id: str, cfs_id: str, relationship: str, rationale: str = "") -> dict:
+        """Say whether a CFS is the Primary or an Auxiliary service of a product specification (productSpecCfsMappings)."""
+        if not (R.has(self.r, "reviewer") or R.has(self.r, "approver")):
+            return self.result(False, "You need the reviewer role.")
+        rel = str(relationship or "").strip().capitalize()
+        if rel not in ("Primary", "Auxiliary"):
+            return self.result(False, "relationship must be Primary or Auxiliary.")
+        e = next((x for x in self.r["edges"] if x["from"] == product_id and x["to"] == cfs_id and x.get("rel") == "realizes"), None)
+        if not e:
+            return self.result(False, f"{product_id} is not mapped to {cfs_id}.")
+        frm = str(e.get("qualifier") or "not stated")
+        if frm.capitalize() == rel and "qualifier" in e:
+            return self.result(False, f"Already {rel}.")
+        e["qualifier"] = rel
+        nodes = {n["id"]: n for n in self.r["nodes"]}
+        what = f"{nodes.get(product_id, {}).get('label', product_id)} → {nodes.get(cfs_id, {}).get('label', cfs_id)}"
+        self._audit("qualify", f"{product_id}->{cfs_id}", frm, rel, rationale.strip() or None)
+        self._log(f"{what}: {rel}.")
+        if e.get("status") == "approved":
+            self._invalidate(what)
+        return self.result(True, f"{what} is now {rel}.")
+
     def _interp(self, interp_id: str = ""):
         its = self.r["interpretations"]
         return next((x for x in its if x["id"] == interp_id), None) if interp_id else (next((x for x in its if x["status"] != "confirmed"), None) or (its[0] if its else None))
@@ -339,8 +361,22 @@ class Room:
             st["state"] = "ok" if st["state"] == "warn" else st["state"]
         self._audit("confirm", it["id"], "awaiting_confirmation", "confirmed")
         left = sum(1 for x in self.r["interpretations"] if x["status"] != "confirmed")
-        self._log(f"Interpretation {it['id']} confirmed." + (f" {left} still to confirm." if left else " The planning agent can prepare the resolution plan."))
-        return self.result(True, "Interpretation confirmed." + (f" {left} more to confirm." if left else ""))
+        # as in the recording, confirming the interpretation is the review of the evidence behind it: no item-by-item queue
+        n = 0 if left else self._approve_pending("Approved with the confirmed interpretation.")
+        self._log(f"Interpretation {it['id']} confirmed." + (f" {left} still to confirm." if left else
+                  (f" {n} evidence item{'s' if n != 1 else ''} approved with it." if n else "") + " The planning agent can prepare the resolution plan."))
+        return self.result(True, "Interpretation confirmed." + (f" {left} more to confirm." if left else (f" {n} evidence item{'s' if n != 1 else ''} approved with it." if n else "")))
+
+    def _approve_pending(self, rationale: str) -> int:
+        """Approve every proposed or inferred item in one decision; conflicts, incomplete and rework items stay for a person."""
+        ids = [x["id"] for x in self.r["nodes"] if x["status"] in ("proposed", "inferred")]
+        if not ids:
+            return 0
+        self.result = lambda ok, message, **extra: {"ok": ok, "message": message}  # no save per item
+        try:
+            return sum(1 for i in ids if self.t_review_item(i, "approve", rationale)["ok"])
+        finally:
+            del self.result
 
     def t_approve_plan(self) -> dict:
         why = R.plan_gate(self.r)
@@ -1070,10 +1106,18 @@ class Room:
         self._log(f"Assistant started processing {names}.")
         return self.result(True, f"Started processing {names}. Do these steps now: {guide}", sources=[s["id"] for s in todo], steps=steps)
 
-    def t_finish_progress(self, summary: str = "") -> dict:
+    def t_finish_progress(self, summary: str = "", failed: bool = False) -> dict:
         p = self.r.get("progress")
         if not p or p.get("status") != "running":
             return self.result(False, "No activity is running.")
+        # a plan run that stopped finishes as failed: the remaining steps stay queued, never ticked
+        failed = failed or (p.get("kind") == "executing" and (self.r["plan"].get("run") or {}).get("status") == "stopped")
+        if failed:
+            p.update(status="failed", updated=_now(), detail=summary or p.get("detail", ""))
+            for x in p["steps"]:
+                x["state"] = "failed" if x["state"] == "active" else x["state"]
+            self._log(summary or f"{p['label']} stopped.")
+            return self.result(True, "Activity recorded as stopped.")
         p.update(status="done", done=p["total"], updated=_now(), detail=summary or p.get("detail", ""))
         for x in p["steps"]:
             x["state"] = "done" if x["state"] in ("active", "pending") else x["state"]
@@ -1098,6 +1142,15 @@ class Room:
             return self.result(False, "You need the approver role.")
         packages = []
         if mode == "full_auto":
+            # Start after a stopped run picks up where it failed, and covers evidence still waiting for approval
+            for t in p["tasks"]:
+                if t["status"] == "failed":
+                    t["status"] = "not_started"; t["package"] = "pending"
+                    self._audit("rework", t["id"], "failed", "not_started", "Reopened by Start after the run stopped.")
+            if R.interps_confirmed(r):
+                n = self._approve_pending("Approved with the Full Auto start of plan v%s." % p["version"])
+                if n:
+                    self._log(f"{n} evidence item{'s' if n != 1 else ''} approved with the start.")
             for t in p["tasks"]:
                 if t["status"] != "done" and t["package"] != "approved":
                     self._freeze(t); packages.append(t["id"])

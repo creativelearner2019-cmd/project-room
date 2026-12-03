@@ -32,6 +32,16 @@ Inferred
 Incomplete
 Conflict
 Dashed line = not yet approved
+Product to CFS
+Product specification → customer-facing service relationships
+1 product specification · 1 mapping: 0 primary, 0 auxiliary, 1 not stated.
+Product specification Relationship Customer-facing service Fulfillment pattern Review state
+Business Connectivity
+Not stated (Primary by default)
+Primary
+Auxiliary
+Connectivity Service Business connectivity provisioning Approved
+A product has one Primary CFS; Auxiliary CFS add to it. The relationship goes to spec.json as productSpecCfsMappings.relationship. Changing an approved mapping sends the plan back for re-review.
 Catalog mapping
 Product Specification → CFS → RFS → fulfillment → systems and resources
 Coloured bar = review state. Gaps show as Missing.

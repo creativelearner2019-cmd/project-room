@@ -19,7 +19,7 @@ export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: 
 // rule), sends ui/message, and reports size changes to the host itself (autoResize).
 export class HostBackend implements Backend {
   mode: "host" = "host"; theme?: string; initialView?: any;
-  private app = new App({ name: "scd-studio-ui", version: "0.3.8" }, {}, { autoResize: true });
+  private app = new App({ name: "scd-studio-ui", version: "0.3.9" }, {}, { autoResize: true });
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
   constructor() {
     this.first = new Promise(res => (this.resolveFirst = res));
@@ -165,6 +165,21 @@ export class DemoBackend implements Backend {
         this.invalidate(`Finding ${f.id}`);
         return this.done(`${f.id} updated.`);
       }
+      case "set_relationship": {
+        if (!Rules.has(r, "reviewer") && !Rules.has(r, "approver")) return this.fail("You need the reviewer role.");
+        const rel = String(a.relationship || "").trim(); const R2 = rel ? rel[0].toUpperCase() + rel.slice(1).toLowerCase() : "";
+        if (!["Primary", "Auxiliary"].includes(R2)) return this.fail("relationship must be Primary or Auxiliary.");
+        const types: Record<string, string> = Object.fromEntries(r.nodes.map(n => [n.id, n.type]));
+        const e: any = r.edges.find((x: any) => x.from === a.product_id && x.to === a.cfs_id && (x.rel || Model.resolveRelation(x.type || "", types[x.from] || "", types[x.to] || "")[0]) === "realizes");
+        if (!e) return this.fail(`${a.product_id} is not mapped to ${a.cfs_id}.`);
+        const from = String(e.qualifier || "not stated");
+        if ("qualifier" in e && from.toLowerCase() === R2.toLowerCase()) return this.fail(`Already ${R2}.`);
+        e.qualifier = R2;
+        const lab = (id: string) => r.nodes.find(n => n.id === id)?.label || id; const what = `${lab(a.product_id)} → ${lab(a.cfs_id)}`;
+        this.audit("qualify", `${a.product_id}->${a.cfs_id}`, from, R2, a.rationale?.trim() || undefined); this.log(`${what}: ${R2}.`);
+        if (e.status === "approved") this.invalidate(what);
+        return this.done(`${what} is now ${R2}.`);
+      }
       case "review_items": {
         const ids: string[] = a.item_ids || []; if (!ids.length) return this.fail("Select at least one item.");
         let ok = 0; const refused: string[] = [];
@@ -216,8 +231,12 @@ export class DemoBackend implements Backend {
         if (why.length) return this.fail(why.join(" "));
         it.status = "confirmed"; it.fields.forEach(f => (f.state = "ok")); it.steps.forEach(st => (st.state = st.state === "warn" ? "ok" : st.state));
         const left = r.interpretations.filter(x => x.status !== "confirmed").length;
-        this.audit("confirm", it.id, "awaiting_confirmation", "confirmed"); this.log(`Interpretation ${it.id} confirmed.` + (left ? ` ${left} still to confirm.` : " The planning agent can prepare the resolution plan."));
-        return this.done("Interpretation confirmed." + (left ? ` ${left} more to confirm.` : ""));
+        this.audit("confirm", it.id, "awaiting_confirmation", "confirmed");
+        // as in the recording, confirming the interpretation is the review of the evidence behind it
+        const n = left ? 0 : await this.approvePending("Approved with the confirmed interpretation.");
+        const with_ = n ? ` ${n} evidence item${n === 1 ? "" : "s"} approved with it.` : "";
+        this.log(`Interpretation ${it.id} confirmed.` + (left ? ` ${left} still to confirm.` : `${with_} The planning agent can prepare the resolution plan.`));
+        return this.done("Interpretation confirmed." + (left ? ` ${left} more to confirm.` : with_));
       }
       case "update_roles": {
         if (!Rules.has(r, "approver")) return this.fail("Only an approver can change people and roles.");
@@ -269,6 +288,11 @@ export class DemoBackend implements Backend {
         if (p.run?.status === "running") return this.fail("The plan is already running.");
         if (p.status !== "approved") { const why = Rules.planGate(r); if (why.length) return this.fail(why.join(" ")); p.status = "approved"; p.approvedBy = r.user.name; p.approvedAt = this.now(); }
         else if (!Rules.has(r, "approver")) return this.fail("You need the approver role.");
+        if (a.mode !== "step") {
+          // Start after a stopped run picks up where it failed, and covers evidence still waiting for approval
+          p.tasks.filter(t => t.status === "failed").forEach(t => { t.status = "not_started"; t.package = "pending"; this.audit("rework", t.id, "failed", "not_started", "Reopened by Start after the run stopped."); });
+          if (Rules.interpsConfirmed(r)) { const n = await this.approvePending(`Approved with the Full Auto start of plan v${p.version}.`); if (n) this.log(`${n} evidence item${n === 1 ? "" : "s"} approved with the start.`); }
+        }
         const pk: string[] = []; if (a.mode !== "step") p.tasks.forEach(t => { if (t.status !== "done" && t.package !== "approved") { this.freeze(t); pk.push(t.id); } });
         p.run = { mode: a.mode === "step" ? "step" : "full_auto", status: "running", startedBy: r.user.name, startedAt: this.now(), packages: pk };
         this.audit("start", `plan v${p.version}`, "approved", "running", `Explicit Start (${a.mode === "step" ? "step by step" : "Full Auto"})${pk.length ? `; input packages ${pk.join(", ")} approved` : ""}`);
@@ -439,6 +463,13 @@ export class DemoBackend implements Backend {
       if (r.plan.run) { r.plan.run.status = blocked.length ? "stopped" : "completed"; r.plan.run.finishedAt = this.now(); if (blocked.length) r.plan.run.reason = Rules.taskState(r, blocked[0]).why; }
       this.log(blocked.length ? `Run stopped: ${Rules.taskState(r, blocked[0]).why}` : `Resolution plan v${r.plan.version} completed.`);
     }, 1100);
+  }
+  /** Approve every proposed or inferred item in one decision; conflicts, incomplete and rework items stay for a person. */
+  private async approvePending(rationale: string): Promise<number> {
+    let n = 0;
+    for (const x of this.r.nodes.filter(x => x.status === "proposed" || x.status === "inferred"))
+      if ((await this.call("review_item", { item_id: x.id, decision: "approve", rationale })).ok) n++;
+    return n;
   }
   private copies = new Map<string, any>();
   private freeze(t: Task) {

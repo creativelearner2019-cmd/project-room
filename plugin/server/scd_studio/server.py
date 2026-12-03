@@ -298,9 +298,9 @@ def start_processing(source_ids: list[str] | None = None) -> CallToolResult:
     return _out(_room().apply("start_processing", {"source_ids": source_ids or []}))
 
 
-@server.tool(description="Mark the current reported activity as finished, with a one-line summary.")
-def finish_progress(summary: str = "") -> CallToolResult:
-    return _out(_room().apply("finish_progress", {"summary": summary}))
+@server.tool(description="Mark the current reported activity as finished, with a one-line summary. Pass failed=true when it stopped on a failure; a plan run that stopped is recorded as failed either way.")
+def finish_progress(summary: str = "", failed: bool = False) -> CallToolResult:
+    return _out(_room().apply("finish_progress", {"summary": summary, "failed": failed}))
 
 
 @server.tool(description="During a plan run started by a person, get the next ready task and mark it running. Execute it, then call submit_task_output. Repeat until it says all tasks are complete.")
@@ -393,6 +393,11 @@ def review_item(item_id: str, decision: str, rationale: str = "") -> CallToolRes
     return _out(_room().apply("review_item", {"item_id": item_id, "decision": decision, "rationale": rationale}))
 
 
+@_app_tool("set_relationship", "Set whether a customer-facing service is the Primary or an Auxiliary service of a product specification.")
+def set_relationship(product_id: str, cfs_id: str, relationship: str, rationale: str = "") -> CallToolResult:
+    return _out(_room().apply("set_relationship", {"product_id": product_id, "cfs_id": cfs_id, "relationship": relationship, "rationale": rationale}))
+
+
 @_app_tool("review_items", "Give several items the same review decision at once (approve, approve with conditions, reject, return for rework, not applicable).")
 def review_items(item_ids: list[str], decision: str, rationale: str = "") -> CallToolResult:
     return _out(_room().apply("review_items", {"item_ids": item_ids, "decision": decision, "rationale": rationale}))
@@ -403,7 +408,7 @@ def correct_interpretation(text: str, interp_id: str = "") -> CallToolResult:
     return _out(_room().apply("correct_interpretation", {"text": text, "interp_id": interp_id}))
 
 
-@_app_tool("confirm_interpretation", "Confirm a service flow interpretation.")
+@_app_tool("confirm_interpretation", "Confirm a service flow interpretation. Confirming the last one also approves every proposed or inferred item; conflicts and incomplete items stay for a person.")
 def confirm_interpretation(interp_id: str = "") -> CallToolResult:
     return _out(_room().apply("confirm_interpretation", {"interp_id": interp_id}))
 
@@ -464,7 +469,7 @@ def withdraw_source(source_id: str, rationale: str = "") -> CallToolResult:
     return _out(_room().apply("withdraw_source", {"source_id": source_id, "rationale": rationale}))
 
 
-@_app_tool("start_plan", "Explicit Start: approve the plan version and begin the run. full_auto also approves every input package and accepts outputs that pass validation; step keeps each approval manual.")
+@_app_tool("start_plan", "Explicit Start: approve the plan version and begin the run. full_auto also reopens failed tasks of a stopped run, approves evidence still proposed, approves every input package and accepts outputs that pass validation; step keeps each approval manual.")
 def start_plan(mode: str = "full_auto") -> CallToolResult:
     return _out(_room().apply("start_plan", {"mode": mode}))
 

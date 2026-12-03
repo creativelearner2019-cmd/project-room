@@ -34,7 +34,16 @@ export const STALE_SECONDS = 180;
 export let progressHidden = store<boolean>("scd-progress-hidden", false);
 export function agentBusy(r: Room, kinds?: string[]) { return !!r.progress && r.progress.status === "running" && (!kinds || kinds.includes(r.progress.kind)); }
 export function progressPanel(c: Ctx, kinds?: string[]): El | null {
-  const p = c.room.progress; if (!p || (kinds && !kinds.includes(p.kind))) return null;
+  let p = c.room.progress; if (!p || (kinds && !kinds.includes(p.kind))) return null;
+  // a finished plan run is shown from the tasks themselves, so a stopped run never reads as completed
+  const run = c.room.plan.run; const tasks = c.room.plan.tasks;
+  if (p.kind === "executing" && p.status !== "running" && tasks.length) {
+    const TS: Record<string, "done" | "failed" | "active" | "pending"> = { done: "done", failed: "failed", running: "active" };
+    const failed = tasks.find(t => t.status === "failed");
+    p = { ...p, status: run?.status === "stopped" || failed ? "failed" : p.status, done: tasks.filter(t => t.status === "done").length, total: tasks.length,
+      detail: failed ? `Stopped at ${failed.id}. ${run?.reason && !run.reason.startsWith(failed.id) ? run.reason + ". " : ""}Start again from the resolution plan; it picks up from ${failed.id}.` : p.detail,
+      steps: tasks.map(t => ({ label: `${t.id} ${t.title}`, state: TS[t.status] || "pending", detail: t.status === "failed" ? (c.room.audit.slice().reverse().find(e => e.target === t.id && e.action === "fail")?.rationale || "Failed") : undefined })) };
+  }
   const running = p.status === "running"; const stale = running && since(p.updated) > STALE_SECONDS;
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
   const resume = async () => {
@@ -68,7 +77,8 @@ export function progressPanel(c: Ctx, kinds?: string[]): El | null {
       running && !stale ? h("p", { class: "working" }, liveSince(p.started)) : null,
       running && ["validating", "extracting"].includes(p.kind) ? h("p", { class: "note", style: "margin:0 0 8px" }, "No specialist action is needed while the agent works.") : null,
       steps, running && queued ? h("p", { class: "queued" }, `${plural(queued, "step")} queued`) : null,
-      running || p.status === "paused" ? h("div", { class: "btns" }, btn("Resume activity", resume, "", !canResume, canResume ? "" : "The agent is still working; resume is offered if it stops reporting.")) : null));
+      running || p.status === "paused" ? h("div", { class: "btns" }, btn("Resume activity", resume, "", !canResume, canResume ? "" : "The agent is still working; resume is offered if it stops reporting."))
+        : p.kind === "executing" && p.status === "failed" && c.screen !== "plan" ? h("div", { class: "btns" }, btn("Open resolution plan", () => c.go("plan"), "solid")) : null));
 }
 
 // ---------- plan execution (Start / Full Auto / follow-up) ----------
@@ -94,7 +104,7 @@ export function planRunPanel(c: Ctx): El {
     if (!(await c.act("start_plan", { mode: m }))) return;
     if (c.be.mode === "host" && m === "full_auto") await c.be.ask(`Run plan v${r.plan.version} of project room "${r.room.name}" in Full Auto: call next_task, execute it with its capability skill, call submit_task_output, and repeat until next_task reports nothing left. Report each step with report_progress. Stop on the first failure and tell me why.`);
   };
-  const blocked = run?.status === "stopped" ? h("p", { class: "why" }, `The last run stopped: ${run.reason || "a task failed"}. Reopen the failed task, then start again.`) : null;
+  const blocked = run?.status === "stopped" ? h("p", { class: "why" }, `The last run stopped: ${run.reason || "a task failed"}. Start again in Full Auto reopens the failed task and approves evidence still waiting, then continues.`) : null;
   const confirmed = r.interpretations.filter(x => x.status === "confirmed");
   // the Full Auto card (wireframe p16): mode, goal, the steps, the approved input adjustments, Start and "Adjust plan details?"
   return h("div", { class: "card runbox" },

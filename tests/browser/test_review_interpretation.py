@@ -67,15 +67,17 @@ def walk():
         expect(card).to_contain_text("Changes now go through the review queue.")
         page.get_by_role("button", name="Next interpretation").click()
         page.get_by_role("button", name="Confirm interpretation →").click()
-        toast(page, re.compile(r"^Interpretation confirmed\.$"))
+        toast(page, re.compile(r"^Interpretation confirmed\.( \d+ evidence items? approved with it\.)?$"))
 
-        # review queue: filters, evidence, a refused decision and an approval
-        expect(page.get_by_text(re.compile(r"\d+ items? waits? for review before they can enter spec\.json\."))).to_be_visible()
+        # review queue: confirming approved the plain items; what is left needs a person (filters, evidence, a refused decision and an approval)
+        page.get_by_role("navigation", name="Screens").get_by_role("button", name="Review", exact=True).click()
+        expect(page.get_by_role("heading", name="Every item has been reviewed.")).to_be_visible()
         page.get_by_role("button", name="Conflict").click()
         page.get_by_role("button", name="Incomplete").click()
         page.get_by_role("button", name="All", exact=True).click()
-        page.get_by_role("button", name=re.compile(r"^To review \(\d+\)$")).click()
-        first = page.locator("table.t tbody tr").first
+        page.get_by_role("button", name="All", exact=True).click()
+        rows = page.locator(".reviewgrid > section.sec table.t tbody tr")
+        first = rows.first
         label = first.locator("td b").inner_text()
         first.click()
         detail = page.locator("section.sec", has_text="Item under review")
@@ -86,17 +88,16 @@ def walk():
         toast(page, "This decision needs a rationale.")
         # another item starts with a fresh decision form; coming back does too
         detail.locator("textarea").fill("half-typed note")
-        page.locator("table.t tbody tr").nth(1).click()
+        rows.nth(1).click()
         expect(detail.locator("textarea")).to_have_value("")
         expect(detail.locator("select").first).to_have_value("approve")
-        page.locator("table.t tbody tr").first.click()
+        rows.first.click()
         detail.locator("select").first.select_option("approve")
         detail.get_by_role("button", name="Record decision").click()
         toast(page, f"{label} is now approved.")
 
         # show in graph from an item
-        page.get_by_role("button", name=re.compile(r"^To review")).click()
-        page.locator("table.t tbody tr").first.click()
+        rows.first.click()
         page.get_by_role("button", name="Show in graph").click()
         expect(page.get_by_role("button", name="Clear selection")).to_be_visible()
 

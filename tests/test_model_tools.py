@@ -102,7 +102,7 @@ async def run() -> list[str]:
         await call("answer_question", finding_id=f, answer="Answer " + f)
     await call("confirm_interpretation"); await call("confirm_interpretation")
     for n in (await call("get_room"))["room"]["nodes"]:
-        if n["status"] not in ("approved", "approved_conditions"):
+        if n["status"] not in ("approved", "approved_conditions") or n["id"] in ("PS9", "AT8", "ST9", "TK9"):  # confirming approved the rest
             await call("review_item", item_id=n["id"], decision="reject" if n["id"] in ("PS9", "AT8", "ST9", "TK9") else "approve", rationale="Out of scope" if n["id"] in ("PS9", "AT8", "ST9", "TK9") else "")
     assert (await call("approve_plan"))["ok"]
     pk = await call("approve_input_package", task_id="T1")

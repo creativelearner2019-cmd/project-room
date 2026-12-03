@@ -86,7 +86,9 @@ export const QUEUE_ST = ["proposed", "inferred", "conflict", "incomplete", "rewo
 const picked = new Set<string>();
 export function screenReview(c: Ctx): El {
   const r = c.room;
-  const filter = c.param && c.param.startsWith("f:") ? c.param.slice(2) : "pending";
+  // the chosen filter stays while items are opened; with nothing to review the queue shows every item
+  if (c.param?.startsWith("f:")) reviewFilter = c.param.slice(2);
+  const filter = reviewFilter || (r.nodes.some(n => QUEUE_ST.includes(n.status)) ? "pending" : "all");
   const list = r.nodes.filter(n => filter === "all" || (filter === "pending" ? QUEUE_ST.includes(n.status) : n.status === filter));
   const selId = c.param && !c.param.startsWith("f:") ? c.param : list[0]?.id;
   const sel = r.nodes.find(n => n.id === selId);
@@ -129,6 +131,8 @@ export function screenReview(c: Ctx): El {
       sel ? h("div", { class: "itemside" }, itemDetail(c, sel)) : h("div", {})),
     r.sources.length ? h("div", { style: "margin-top:24px" }, evidenceSummary(c)) : null);
 }
+
+let reviewFilter = "";
 
 export function itemDetail(c: Ctx, n: GNode) {
   const r = c.room;

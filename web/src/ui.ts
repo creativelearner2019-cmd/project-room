@@ -182,12 +182,15 @@ export function actionsPanel(c: Ctx) {
     if (!r.sources.length) act("Documents", "Low", "Upload documents for the agent", "The agent starts reviewing as soon as the documents are captured.", "Capture documents", () => uploadDrawer(c));
     if (c.screen !== "room") aiSteps(r).forEach(askAct);
     if (qs.length) act("Specialist input required", "High", "The agent has questions about your documents", `Answer the questions in Project discussion, then review the evidence. ${plural(qs.length, "question")} open: ${qs.map(f => f.title).join("; ")}.`, "Answer questions", () => openQuestions(c));
-    else if (r.interpretations.length && !Rules.interpsConfirmed(r)) act("Your next step", "Low", "Review evidence and interpretation", "Review the source evidence and proposed interpretation. Confirm when ready; the agent then prepares the resolution plan.", "Confirm interpretation", confirmAll);
+    else if (r.interpretations.length && !Rules.interpsConfirmed(r)) act("Your next step", "Low", "Review evidence and interpretation", "Review the source evidence and proposed interpretation. Confirming also approves the extracted items; the agent then prepares the resolution plan.", "Confirm interpretation", confirmAll);
     if (r.plan.status !== "approved" && r.plan.tasks.length && Rules.interpsConfirmed(r)) act("Your approval required", "High", `Review execution plan v${r.plan.version}`, "The agent generated the plan. Open the execution screen to approve and start it.", "Execute plan", () => c.go("plan"));
     if (r.plan.status === "approved" && r.plan.run?.status !== "running" && r.plan.tasks.some(t => ["needs_package", "ready", "output_review"].includes(Rules.taskState(r, t).state)))
       act("Execution", "High", "Tasks need your input", "Approve input packages or task outputs to continue.", "Open resolution plan", () => c.go("plan"));
-    const queue = r.nodes.filter(n => ["proposed", "inferred", "conflict", "incomplete", "rework"].includes(n.status));
-    if (queue.length && !qs.length && (Rules.interpsConfirmed(r) || !r.interpretations.length)) act("Review queue", "Low", `${plural(queue.length, "item")} to review`, "Proposed, inferred and incomplete items stay out of the spec until reviewed.", "Open review queue", () => c.go("review"));
+    if (r.plan.run?.status === "stopped" && r.plan.tasks.some(t => t.status === "failed"))
+      act("Execution", "High", "The run stopped", `${r.plan.run.reason || "A task failed"}. Start again picks up from the failed task.`, "Open resolution plan", () => c.go("plan"));
+    // proposed and inferred items are approved with the interpretation (as in the recording); only items that need a person's decision are listed
+    const queue = r.nodes.filter(n => ["conflict", "incomplete", "rework"].includes(n.status));
+    if (queue.length && !qs.length && (Rules.interpsConfirmed(r) || !r.interpretations.length)) act("Review queue", "Low", `${plural(queue.length, "item")} need a decision`, "Conflicting, incomplete and returned items stay out of the spec until someone decides.", "Open review queue", () => c.go("review"));
     if (!Rules.baselineGate(r).length) act("Your approval required", "High", "Requirement baseline ready", "All gates pass. Approve the baseline to finalise spec.json.", "View outcome", () => c.go("handoff"));
     if (r.baseline.status === "approved" && !r.handoff.released) act("Release", "High", "Bundle ready for release", "A release authority other than the baseline approver releases it.", "View outcome", () => c.go("handoff"));
     if (r.handoff.released || (r.plan.tasks.length && r.plan.tasks.every(t => t.status === "done")))

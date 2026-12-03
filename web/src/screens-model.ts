@@ -7,6 +7,7 @@ import type { GNode } from "./rules";
 import { ITEM_STATUS, TYPE_LABEL, btn, color, evidenceBlock, header, headline, pill, plural, sec } from "./ui";
 import type { Ctx } from "./ui";
 import { sourceDrawer } from "./screens-room";
+import { Model } from "./model";
 import { uploadDrawer } from "./screens-intake";
 import { workspaceCompare } from "./screens-model2";
 
@@ -127,6 +128,7 @@ export function screenSF(c: Ctx): El {
       reqs.length ? h("p", {}, h("b", {}, "Constrained by: "), reqs.map(q => q.label).join("; ")) : null,
       r.findings.filter(f => f.affects.includes(sel.id) && !CLOSED.includes(f.status)).map(f => h("p", { class: "why" }, `${f.id}: ${f.title}`)),
       h("div", { class: "btns" }, btn("Review this step", () => c.go("review", sel.id), "quiet"))) : null,
+    h("div", { style: "margin-top:34px" }, productCfsRelationships(c)),
     h("div", { style: "margin-top:34px" }, sec("Catalog mapping", hasRfs ? "Product Specification → CFS → RFS → fulfillment → systems and resources" : "Product Specification → CFS → fulfillment pattern → steps → systems", "Coloured bar = review state. Gaps show as Missing.",
       hasRfs ? h("table", { class: "t" }, h("thead", {}, h("tr", {}, ["Product Spec", "CFS", "RFS", "Fulfillment steps", "Systems", "Resources"].map(x => h("th", {}, x)))),
         h("tbody", {}, rows.map(rw => h("tr", {}, cell(rw.ps), cell(rw.cfs), cell(rw.rfs), cell(rw.fsteps), cell(rw.sys), cell(rw.res)))))
@@ -170,4 +172,48 @@ export function screenNRM(c: Ctx): El {
         h("table", { class: "t" }, h("tbody", {}, chain.map(n => h("tr", { class: "click", onclick: () => c.go("graph", n.id + "|") }, h("td", {}, TYPE_LABEL[n.type]), h("td", {}, n.label), h("td", { class: "num" }, pill(n.status)))))),
         h("div", { class: "btns" }, btn("Review this item", () => c.go("review", sel.id), "quiet")))
         : sec("Reverse trace", "Select a resource", "The trace lists every service, product and requirement upstream of it.")));
+}
+
+/** Product specification → CFS with the Primary / Auxiliary relationship that spec.json carries in productSpecCfsMappings. */
+export function productCfsRelationships(c: Ctx): El {
+  const r = c.room; const g = new Model.Graph(r);
+  const canDecide = Rules.has(r, "reviewer") || Rules.has(r, "approver");
+  const ps = r.nodes.filter(n => n.type === "product_spec" && !["rejected", "not_applicable"].includes(n.status));
+  const byId = (id: string) => r.nodes.find(n => n.id === id)!;
+  type Row = { p: GNode; cfs?: GNode; e?: any; q: string; pat?: GNode };
+  const rows: Row[] = ps.flatMap((p): Row[] => {
+    const es = g.out(p.id, "realizes");
+    const pat = g.out(p.id, "selects_pattern").map(e => byId(e.to))[0];
+    return es.length ? es.map((e: any) => ({ p, cfs: byId(e.to), e, q: e.qualifier ? String(e.qualifier)[0].toUpperCase() + String(e.qualifier).slice(1).toLowerCase() : "",
+      pat: pat || g.out(e.to, "uses_pattern").map((x: any) => byId(x.to))[0] })) : [{ p, cfs: undefined, e: undefined, q: "", pat }];
+  });
+  // primary first within each CFS, then auxiliaries; products without a CFS last
+  const order = (x: Row) => [x.cfs ? x.cfs.label : "~", x.q === "Auxiliary" ? 1 : 0, x.p.label].join("|");
+  rows.sort((a, b) => order(a).localeCompare(order(b)));
+  const mapped = rows.filter(x => x.cfs);
+  const nPrim = mapped.filter(x => x.q === "Primary").length, nAux = mapped.filter(x => x.q === "Auxiliary").length, nNone = mapped.length - nPrim - nAux;
+  const unmapped = rows.filter(x => !x.cfs).length;
+  const link = (n: GNode) => h("a", { onclick: () => c.go("review", n.id), style: `color:var(--text);border-left:3px solid ${color(n.status)};padding-left:6px`, title: `Open ${n.label} in the review queue` }, n.label);
+  const relCell = (x: Row) => {
+    if (!x.cfs) return h("td", {}, h("span", { class: "note" }, "No CFS"));
+    const tag = x.q ? h("span", { class: `pill ${x.q === "Primary" ? "teal" : "outline"}` }, x.q) : h("span", { class: "pill amber", title: "The source does not say. spec.json uses the ontology default, Primary." }, "Not stated · Primary by default");
+    if (!canDecide) return h("td", {}, tag);
+    return h("td", {}, h("label", { class: "relsel" },
+      h("select", { "aria-label": `Relationship of ${x.p.label} to ${x.cfs.label}`, onchange: async (ev: Event) => {
+        const v = (ev.target as HTMLSelectElement).value; if (!v) return;
+        await c.act("set_relationship", { product_id: x.p.id, cfs_id: x.cfs!.id, relationship: v });
+      } },
+        x.q ? null : h("option", { value: "", selected: true }, "Not stated (Primary by default)"),
+        h("option", { value: "Primary", selected: x.q === "Primary" }, "Primary"), h("option", { value: "Auxiliary", selected: x.q === "Auxiliary" }, "Auxiliary"))));
+  };
+  return sec("Product to CFS", "Product specification → customer-facing service relationships",
+    `${plural(ps.length, "product specification")} · ${mapped.length} mapping${mapped.length === 1 ? "" : "s"}: ${nPrim} primary, ${nAux} auxiliary${nNone ? `, ${nNone} not stated` : ""}${unmapped ? ` · ${unmapped} with no CFS` : ""}.`,
+    rows.length ? h("div", { class: "card" }, h("table", { class: "t" },
+      h("thead", {}, h("tr", {}, ["Product specification", "Relationship", "Customer-facing service", "Fulfillment pattern", "Review state"].map(t => h("th", {}, t)))),
+      h("tbody", {}, rows.map(x => h("tr", {}, h("td", {}, link(x.p)), relCell(x),
+        h("td", {}, x.cfs ? link(x.cfs) : h("span", { class: "note" }, "Allowed: not fulfilled through a CFS")),
+        h("td", {}, x.pat ? x.pat.label : h("span", { class: "note" }, "—")),
+        h("td", {}, pill(x.e && x.e.status !== "approved" ? x.e.status : x.p.status)))))),
+      h("p", { class: "note" }, "A product has one Primary CFS; Auxiliary CFS add to it. The relationship goes to spec.json as productSpecCfsMappings.relationship. Changing an approved mapping sends the plan back for re-review."))
+    : h("p", { class: "empty" }, "No product specifications yet."));
 }

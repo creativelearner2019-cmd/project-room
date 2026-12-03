@@ -39,7 +39,7 @@ async def approved_room(base: pathlib.Path) -> dict:
         await call("answer_question", finding_id=f, answer="A " + f)
     await call("confirm_interpretation"); await call("confirm_interpretation")
     for n in _sc(await call("get_room"))["room"]["nodes"]:
-        if n["status"] not in ("approved", "approved_conditions"):
+        if n["status"] not in ("approved", "approved_conditions") or n["id"] == "AT2":  # confirming approved the rest already
             await call("review_item", item_id=n["id"], decision="approve_conditions" if n["id"] == "AT2" else "approve", rationale="Fibre only")
     await call("start_plan", mode="full_auto")
     while True:
