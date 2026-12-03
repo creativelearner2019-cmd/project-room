@@ -96,10 +96,13 @@ export const Rules = {
   },
   releaseGate(r: Room): string[] {
     const why: string[] = [];
-    if (!Rules.has(r, "release_authority")) why.push("You need the release-authority role.");
+    // separation of duties is off unless the room turns it on (policy.separateRelease): an approver may release
+    const strict = !!(r as any).policy?.separateRelease;
+    if (strict && !Rules.has(r, "release_authority")) why.push("You need the release-authority role.");
+    if (!strict && !Rules.has(r, "release_authority") && !Rules.has(r, "approver")) why.push("You need the approver or release-authority role.");
     if (r.baseline.status !== "approved") why.push("Baseline is not approved.");
     if (r.handoff.validation !== "passed") why.push("Validation has not passed.");
-    if (r.baseline.approvedBy && r.baseline.approvedBy === r.user.name) why.push("Separation of duties: the baseline approver cannot release.");
+    if (strict && r.baseline.approvedBy && r.baseline.approvedBy === r.user.name) why.push("Separation of duties: the baseline approver cannot release.");
     if (r.handoff.released) why.push("Bundle already released.");
     if ((r.reworks || []).some(w => w.status === "open")) why.push("A rework is open.");
     return why;

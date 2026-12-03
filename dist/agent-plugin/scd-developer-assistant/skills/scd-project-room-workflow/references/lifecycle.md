@@ -12,7 +12,7 @@ what is blocking and who can unblock it.
 | Handoff task (`scd-spec-handoff`) succeeds | spec.json passes the generator schema, cross-references, mandatory content, the ontology's blocking rules on approved content, and the incremental-update rules | Fix the model; the task fails with the reasons |
 | Use a task output | Output approved by a person; rejected or failed outputs never flow downstream | Reviewer |
 | Approve baseline | No open findings; every requirement and design item reviewed; plan approved; all outputs approved; spec.json validation passed; no blocking ontology rule on approved content; no open rework | Approver |
-| Release bundle | Release-authority role; baseline approved; validation passed; releaser is not the baseline approver; no open rework | Release authority |
+| Release bundle | Approver or release-authority role; baseline approved; validation passed; no open rework. With `policy.separateRelease` on, only a release authority who is not the baseline approver | Approver (release authority when separation of duties is on) |
 | Open / close rework | Approver; baseline approved; accept needs every reworked task done | Approver |
 
 ## spec.json and the bundle

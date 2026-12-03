@@ -17,8 +17,8 @@ Design Studio cartridge generation. It uses your AI app's model; no model is emb
 ## Setup
 
 Install [uv](https://github.com/astral-sh/uv). The first start installs the server's Python
-dependencies; after that it runs offline. Ask the assistant to create a project room, then add
-a release authority to the room's people list before the first release.
+dependencies; after that it runs offline. Ask the assistant to create a project room. An approver can
+release the approved handoff; to require a separate release authority, set `"policy": {"separateRelease": true}` in room.json.
 
 ## Safety
 

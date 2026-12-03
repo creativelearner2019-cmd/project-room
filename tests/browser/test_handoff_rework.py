@@ -29,13 +29,9 @@ def walk():
         expect(section(page, "Versions").locator("h3")).to_have_text("No approved version yet.")
         expect(page.locator(".done-list .ok", has_text="Validated spec.json")).to_be_visible()
 
-        # approve the baseline; the approver cannot also release
+        # approve the baseline; with separation of duties off (the default) the approver also releases
         page.get_by_role("button", name="Approve baseline").click()
         toast(page, "Baseline v1 approved.")
-        rel = page.get_by_role("button", name="Release bundle to cartridge generator")
-        expect(rel).to_be_disabled()
-        expect(page.get_by_text(re.compile("Separation of duties: the baseline approver cannot release."))).to_be_visible()
-        act_as(page, "Arjun Rao")
         page.get_by_role("button", name="Release bundle to cartridge generator").click()
         toast(page, "Bundle released to the cartridge generator.")
         expect(page.get_by_role("heading", name=re.compile(r"documents? resolved\. \d+ findings? verified\."), level=2)).to_be_visible()
@@ -44,6 +40,7 @@ def walk():
         assert dl.value.suggested_filename == "spec-room-northstar-v1.json"
 
         # rework: only an approver opens it
+        act_as(page, "Arjun Rao")
         rw = section(page, "Rework")
         expect(rw.get_by_role("button", name="Open rework")).to_be_disabled()
         act_as(page, "Maya Devlin")

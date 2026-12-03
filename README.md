@@ -86,7 +86,8 @@ your sync commits, with the extension's "Your name" setting (`SCD_USER_NAME`), e
 full name, else the login; the sample room's first person takes that name. Names can be edited in Edit project >
 People and roles, and **⟳ Sync with team** sits next to Edit project when the room is in a git repository. Unknown people
 can view but not decide. Roles are in each room's `people` list (`logins`, `roles`): reviewer,
-approver, technical_lead, release_authority. Add a release authority before the first release.
+approver, technical_lead, release_authority. An approver can release; set `"policy": {"separateRelease": true}`
+in room.json to require a release authority who is not the baseline approver (separation of duties).
 
 ## What runs automatically, and what asks you or the assistant
 

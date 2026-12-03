@@ -159,7 +159,7 @@ export function screenHandoff(c: Ctx): El {
     [r.handoff.validation === "passed", "Validated spec.json", r.handoff.validation === "passed" ? "Generator schema, cross-references, mandatory content and ontology passed." : r.handoff.validation === "failed" ? "Failed; see Validation." : "Not run."],
     [!Model.checkModel(r, true).some((v: any) => v.severity === "blocking"), "Ontology rules on approved content", `${Model.checkModel(r, true).filter((v: any) => v.severity === "blocking").length} blocking.`],
     [approved, "Approved requirement baseline", approved ? `v${r.baseline.version} by ${r.baseline.approvedBy}.` : "Needs an approver."],
-    [released, "Released the bundle", released ? `By ${r.handoff.releasedBy}.` : "Needs a release authority."],
+    [released, "Released the bundle", released ? `By ${r.handoff.releasedBy}.` : "Ready for an approver to release."],
   ];
   const confirmed = r.interpretations.filter(x => x.status === "confirmed");
   const files = artifactFiles(r); const base = `${r.room.id}${approved ? "" : "-DRAFT"}`;

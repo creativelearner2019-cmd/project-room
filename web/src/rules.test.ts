@@ -16,7 +16,13 @@ describe("Rules", () => {
     const r = seed();
     expect(Rules.planGate(r).join(" ")).toMatch(/2 plan-blocking findings are open \(FD-2, FD-3\)\..*Not every interpretation is confirmed\./);
     expect(Rules.baselineGate(r)).toContain("Execution plan not approved.");
-    expect(Rules.releaseGate(r)[0]).toBe("You need the release-authority role.");
+    expect(Rules.releaseGate(r)[0]).toBe("Baseline is not approved.");
+  });
+  it("lets the baseline approver release unless the room asks for separation of duties", () => {
+    const r = seed(); r.baseline = { ...r.baseline, status: "approved", approvedBy: r.user.name } as any; r.handoff.validation = "passed";
+    expect(Rules.releaseGate(r)).toEqual([]);
+    (r as any).policy = { separateRelease: true };
+    expect(Rules.releaseGate(r)).toEqual(["You need the release-authority role.", "Separation of duties: the baseline approver cannot release."]);
   });
   it("gives each task a state with a reason", () => {
     const r = seed();

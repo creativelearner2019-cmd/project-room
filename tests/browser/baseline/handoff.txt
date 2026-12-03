@@ -121,7 +121,7 @@ Ontology rules on approved content
 Approved requirement baseline
 Needs an approver.
 Released the bundle
-Needs a release authority.
+Ready for an approver to release.
 Held back from spec.json: Customer-managed routers skip configuration (proposed); Access bandwidth (proposed); Service bandwidth (proposed); Decompose to provisioning (proposed); Order validation (inferred); Configure router (proposed); Activation prerequisite check (incomplete); Activate service (proposed); Complete order (inferred); Activation failure handling (incomplete); Aggregation PE router (inferred); Business connectivity order item (proposed); Business connectivity orchestration (proposed); Business connectivity order (proposed); Fulfillment sequence (proposed); No cancellation after activation (proposed); Activate only when access is ready (proposed); Router configuration applies to every order (conflict); Router Configuration RFS (proposed); Access line (VLAN + IP block) (proposed); Provisioning operator (proposed); CPE router (incomplete); Access port (proposed); Provision access subprocess (proposed); Provision stage (proposed); Activate stage (proposed); UIM inventory (inferred); Router activation (ASAP) (proposed); Send access request (proposed); Confirm access readiness (proposed); Access request (proposed).
 Approval
 Approve the complete requirement baseline.
@@ -129,7 +129,7 @@ Completing tasks is not approval. An authorised person confirms requirements, li
 Approve baseline
 Not available yet: 4 findings still open. 31 requirement or design items are not reviewed yet. Execution plan not approved. 5 task outputs not approved. spec.json validation has not passed.
 Release bundle to cartridge generator
-Not available yet: You need the release-authority role. Baseline is not approved. Validation has not passed.
+Not available yet: Baseline is not approved. Validation has not passed.
 Download draft spec.json
 Write email
 spec.json preview

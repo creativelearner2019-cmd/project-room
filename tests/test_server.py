@@ -100,9 +100,7 @@ async def run() -> list[str]:
         await call("submit_task_output", task_id=t, output_ref=f"{t}-out.json")
         await call("review_output", task_id=t, decision="approve")
     assert (await call("approve_baseline"))["ok"]
-    assert not (await call("release_bundle"))["ok"]          # role + separation of duties
-    os.environ["SCD_USER"] = "u-arjun"
-    rel = await call("release_bundle")
+    rel = await call("release_bundle")                        # separation of duties is off by default: the approver releases
     assert rel["ok"] and pathlib.Path(rel["bundlePath"], "spec.json").exists()
     spec = json.loads(pathlib.Path(rel["bundlePath"], "spec.json").read_text())
     assert spec["schema"] == "oracle-communications-studio-model-spec/v2" and spec["x-scd"]["label"] == "APPROVED" and spec["x-scd"]["baseline"]["approver"] == "Maya Devlin"

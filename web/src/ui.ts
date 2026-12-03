@@ -192,7 +192,7 @@ export function actionsPanel(c: Ctx) {
     const queue = r.nodes.filter(n => ["conflict", "incomplete", "rework"].includes(n.status));
     if (queue.length && !qs.length && (Rules.interpsConfirmed(r) || !r.interpretations.length)) act("Review queue", "Low", `${plural(queue.length, "item")} need a decision`, "Conflicting, incomplete and returned items stay out of the spec until someone decides.", "Open review queue", () => c.go("review"));
     if (!Rules.baselineGate(r).length) act("Your approval required", "High", "Requirement baseline ready", "All gates pass. Approve the baseline to finalise spec.json.", "View outcome", () => c.go("handoff"));
-    if (r.baseline.status === "approved" && !r.handoff.released) act("Release", "High", "Bundle ready for release", "A release authority other than the baseline approver releases it.", "View outcome", () => c.go("handoff"));
+    if (r.baseline.status === "approved" && !r.handoff.released) act("Release", "High", "Bundle ready for release", "Release the approved spec.json for cartridge generation.", "View outcome", () => c.go("handoff"));
     if (r.handoff.released || (r.plan.tasks.length && r.plan.tasks.every(t => t.status === "done")))
       act("Resolution complete", "Low", "Your outcome and artifacts are ready", "Review the execution result and download the resolution package.", "View outcome", () => c.go("handoff"));
   }

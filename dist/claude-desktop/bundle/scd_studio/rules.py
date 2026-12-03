@@ -130,13 +130,17 @@ def baseline_gate(r: dict) -> list[str]:
 
 def release_gate(r: dict) -> list[str]:
     why = []
-    if not has(r, "release_authority"):
+    # separation of duties is off unless the room turns it on (policy.separateRelease): an approver may release
+    strict = bool((r.get("policy") or {}).get("separateRelease"))
+    if strict and not has(r, "release_authority"):
         why.append("You need the release-authority role.")
+    if not strict and not (has(r, "release_authority") or has(r, "approver")):
+        why.append("You need the approver or release-authority role.")
     if r["baseline"]["status"] != "approved":
         why.append("Baseline is not approved.")
     if r["handoff"]["validation"] != "passed":
         why.append("Validation has not passed.")
-    if r["baseline"].get("approvedBy") and r["baseline"]["approvedBy"] == r["user"]["name"]:
+    if strict and r["baseline"].get("approvedBy") and r["baseline"]["approvedBy"] == r["user"]["name"]:
         why.append("Separation of duties: the baseline approver cannot release.")
     if r["handoff"]["released"]:
         why.append("Bundle already released.")
