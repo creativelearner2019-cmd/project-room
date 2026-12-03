@@ -74,38 +74,78 @@ def zipdir(folder: pathlib.Path, dest: pathlib.Path, inner: str = "") -> None:
                 z.write(f, str(pathlib.Path(inner) / f.relative_to(folder)))
 
 
-CODEX_INSTALL = """# Install in Codex (CLI or app)
+AGENT_INSTALL = """# Install SCD Developer Assistant {version}
 
-Tested with codex-cli 0.172.0. The plugin is a portable Agent Plugins package (`{name}/plugin.json`, `mcp.json`, `skills/`);
-this folder is also a local marketplace (`.agents/plugins/marketplace.json`).
+This folder is one portable [Agent Plugins 1.0](https://agent-plugins.org/) package. Every app installs the same
+`{name}/` folder (`plugin.json`, `mcp.json`, `skills/`, `server/`); nothing in it is specific to one app. Two small
+catalogue files let apps that install from a "marketplace" find it: `.agents/plugins/marketplace.json` (Codex) and
+`.github/plugin/marketplace.json` (GitHub Copilot). Apps ignore the files that are not theirs.
 
-1. Install the prerequisites: [uv](https://github.com/astral-sh/uv) on the PATH (it starts the MCP servers and, on first
-   start, installs their Python dependencies into its cache; after that they run offline), and the Codex CLI
-   (`npm i -g @openai/codex`) or the Codex app.
-2. Copy or unzip this folder somewhere permanent, for example `~/plugins/scd-developer-assistant/`
-   (`{name}-{version}.zip` holds the plugin folder; keep `.agents/` next to it).
-3. Register the folder as a marketplace:
+## Before you start (every app)
 
-       codex plugin marketplace add ~/plugins/scd-developer-assistant
+1. Install [uv](https://github.com/astral-sh/uv) and make sure `uvx` is on the PATH. It starts the three MCP servers
+   (`scd-studio`, `scd-docparse`, `scd-workspace`); the first start of each takes about a minute while it installs the
+   Python packages, after that they run offline.
+       macOS/Linux:  curl -LsSf https://astral.sh/uv/install.sh | sh
+       Windows:      powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+2. Unzip this package somewhere permanent, for example `~/plugins/{name}` (Windows: `%USERPROFILE%\\plugins\\{name}`).
+   Below, `PKG` means that folder; it contains `{name}/`, `.agents/`, `.github/` and this file.
 
-4. Install and enable the plugin:
+## Codex (CLI or app) — tested with codex-cli 0.169.1 and 0.172.0
 
-       codex plugin add {name}@{name}-marketplace
+    codex plugin marketplace add PKG
+    codex plugin add {name}@{name}-marketplace
+    codex mcp list          # shows scd-studio, scd-docparse, scd-workspace
 
-   Codex copies it to `~/.codex/plugins/cache/{name}-marketplace/{name}/{version}/` and enables it in `~/.codex/config.toml`.
-   In the CLI, `/plugins` shows it under the marketplace's tab.
-5. Check the MCP servers: `codex mcp list` shows `scd-studio`, `scd-docparse` and `scd-workspace` started with
-   `uvx --from <plugin cache>/server …`. Rooms are kept in Codex's plugin data folder (`SCD_ROOMS_DIR`).
-6. Start a new Codex session and ask, for example, "Open the project room". The first start of each server takes a
-   minute while uv installs its dependencies.
+Start a new session and ask "Open the project room". In the CLI, `/plugins` lists it.
+Update: unzip the new version over `PKG`, then run `codex plugin add {name}@{name}-marketplace` again
+(Codex keeps a copy per version, so it must re-copy the new one).
+Remove: `codex plugin remove {name}@{name}-marketplace`.
 
-Notes
-- Approvals (answer, review, approve plan, baseline, release …) are app-only tools: they appear only on the MCP App
-  screens. A client that does not render MCP Apps can propose, read and search, but people approve on the screens
-  (Claude Desktop, or another MCP Apps host) — this is deliberate.
-- Identity: the servers act as the OS login (or `SCD_USER`). Add your login to a room's people list to decide.
-- Update: `codex plugin marketplace upgrade {name}-marketplace` after replacing the folder; remove with
-  `codex plugin remove {name}@{name}-marketplace`.
+## GitHub Copilot CLI — tested with Copilot CLI 1.0.119
+
+    copilot plugin marketplace add PKG
+    copilot plugin install {name}@{name}-marketplace
+    copilot mcp list        # Plugin servers: scd-studio, scd-docparse, scd-workspace
+
+Copilot loads the plugin live from `PKG/{name}`, so unzipping a new version over it updates it at the next session.
+Remove: `copilot plugin uninstall {name}`.
+
+## GitHub Copilot app
+
+Customize → Plugins → add the marketplace from the local folder `PKG`, then install SCD Developer Assistant.
+(Not tested here; the app reads the same marketplace file as the Copilot CLI.)
+
+## VS Code (GitHub Copilot Chat)
+
+1. Turn on agent plugins: setting `chat.plugins.enabled` = `true` (your organisation may manage this setting).
+2. Command Palette → **Chat: Install Plugin from Source** → enter the folder `PKG/{name}`.
+   Or: Agent Customizations editor → Plugins → **+** next to User or Workspace → the same folder.
+3. The three servers appear in the MCP server list (Command Palette → **MCP: List Servers**); start them there if needed.
+(Not tested here; steps follow the VS Code agent plugins documentation.)
+
+## Cursor
+
+1. Copy (do not symlink) the `{name}` folder to `~/.cursor/plugins/local/{name}`
+   (Windows: `%USERPROFILE%\\.cursor\\plugins\\local\\{name}`).
+2. Restart Cursor, or run **Developer: Reload Window**.
+3. If it does not appear under Customize → Plugins, a team admin must turn on **Allow Local Plugin Imports**
+   (Cursor dashboard → Marketplace and Plugins).
+(Not tested here; steps follow Cursor's local plugin instructions.)
+
+## Claude
+
+Claude uses its own packages, not this folder: `{name}-{version}.mcpb` for Claude Desktop (double-click) and
+`{name}-{version}-claude-upload.zip` for claude.ai and Claude Code.
+
+## In every app
+
+- Projects: each app keeps project rooms in its own plugin data folder. To share projects between apps or laptops, set
+  `SCD_ROOMS_DIR` for `scd-studio` to one folder (for example `~/Documents/telecom-rooms`) and use Sync with team.
+- Identity: the servers act as your computer login (or `SCD_USER`). Add that login to a project's people list to decide.
+- Screens: approving, releasing and other decisions happen on the plugin's screens (MCP Apps). In an app that does not
+  show MCP Apps you can still process documents, propose plans, read and search; make the decisions in an app that
+  shows the screens, such as Claude Desktop.
 """
 
 
@@ -118,7 +158,17 @@ def agent_plugin(m: dict) -> None:
     (mk / "marketplace.json").write_text(json.dumps({"name": f"{m['name']}-marketplace", "interface": {"displayName": "SCD Developer Assistant"},
         "plugins": [{"name": m["name"], "displayName": "SCD Developer Assistant", "source": {"source": "local", "path": f"./{m['name']}"}, "description": m["description"],
                      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}, "category": "Productivity"}]}, indent=2) + "\n")
-    (DIST / "agent-plugin" / "INSTALL-codex.md").write_text(CODEX_INSTALL.format(name=m["name"], version=m["version"]))
+    # the same catalogue for GitHub Copilot (CLI and app): copilot plugin marketplace add <folder>
+    gh = DIST / "agent-plugin" / ".github" / "plugin"; gh.mkdir(parents=True, exist_ok=True)
+    (gh / "marketplace.json").write_text(json.dumps({"name": f"{m['name']}-marketplace", "owner": {"name": "SCD Developer Assistant maintainers"},
+        "metadata": {"description": "SCD Developer Assistant"},
+        "plugins": [{"name": m["name"], "source": f"./{m['name']}", "description": m["description"][:160], "version": m["version"]}]}, indent=2) + "\n")
+    (DIST / "agent-plugin" / "INSTALL.md").write_text(AGENT_INSTALL.format(name=m["name"], version=m["version"]))
+    # one download for every Agent Plugins app: the plugin folder, both catalogues and the guide
+    pkg = DIST / "agent-plugin" / f"{m['name']}-{m['version']}-agent-plugins.zip"
+    with zipfile.ZipFile(pkg, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(p for p in (DIST / "agent-plugin").rglob("*") if p.is_file() and p.suffix != ".zip"):
+            z.write(f, f.relative_to(DIST / "agent-plugin").as_posix())
 
 
 def claude(m: dict) -> None:
