@@ -76,7 +76,8 @@ def zipdir(folder: pathlib.Path, dest: pathlib.Path, inner: str = "") -> None:
 
 AGENT_INSTALL = """# Install SCD Developer Assistant {version}
 
-This folder is one portable [Agent Plugins 1.0](https://agent-plugins.org/) package. Every app installs the same
+This package works in Claude, Codex, GitHub Copilot, VS Code and Cursor. Claude uses the two files in `claude/`
+(see the Claude section). Every other app uses the portable [Agent Plugins 1.0](https://agent-plugins.org/) folder: they all install the same
 `{name}/` folder (`plugin.json`, `mcp.json`, `skills/`, `server/`); nothing in it is specific to one app. Two small
 catalogue files let apps that install from a "marketplace" find it: `.agents/plugins/marketplace.json` (Codex) and
 `.github/plugin/marketplace.json` (GitHub Copilot). Apps ignore the files that are not theirs.
@@ -89,7 +90,7 @@ catalogue files let apps that install from a "marketplace" find it: `.agents/plu
        macOS/Linux:  curl -LsSf https://astral.sh/uv/install.sh | sh
        Windows:      powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 2. Unzip this package somewhere permanent, for example `~/plugins/{name}` (Windows: `%USERPROFILE%\\plugins\\{name}`).
-   Below, `PKG` means that folder; it contains `{name}/`, `.agents/`, `.github/` and this file.
+   Below, `PKG` means that folder; it contains `{name}/`, `.agents/`, `.github/`, `claude/` and this file.
 
 ## Codex (CLI or app) — tested with codex-cli 0.169.1 and 0.172.0
 
@@ -135,8 +136,10 @@ Customize → Plugins → add the marketplace from the local folder `PKG`, then 
 
 ## Claude
 
-Claude uses its own packages, not this folder: `{name}-{version}.mcpb` for Claude Desktop (double-click) and
-`{name}-{version}-claude-upload.zip` for claude.ai and Claude Code.
+Claude uses its own packages, in `PKG/claude/` (they also need `uv` from step 1):
+- Claude Desktop: double-click `claude/{name}-{version}.mcpb` and press Install.
+- claude.ai and Claude Code: upload `claude/{name}-{version}-claude-upload.zip` as a plugin.
+Claude shows the plugin's screens, so approving evidence, approving the baseline and releasing the handoff happen there.
 
 ## In every app
 
@@ -164,13 +167,6 @@ def agent_plugin(m: dict) -> None:
         "metadata": {"description": "SCD Developer Assistant"},
         "plugins": [{"name": m["name"], "source": f"./{m['name']}", "description": m["description"][:160], "version": m["version"]}]}, indent=2) + "\n")
     (DIST / "agent-plugin" / "INSTALL.md").write_text(AGENT_INSTALL.format(name=m["name"], version=m["version"]))
-    # one download for every Agent Plugins app: the plugin folder, both catalogues and the guide
-    pkg = DIST / "agent-plugin" / f"{m['name']}-{m['version']}-agent-plugins.zip"
-    with zipfile.ZipFile(pkg, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(p for p in (DIST / "agent-plugin").rglob("*") if p.is_file() and p.suffix != ".zip"):
-            z.write(f, f.relative_to(DIST / "agent-plugin").as_posix())
-
-
 def claude(m: dict) -> None:
     """Claude plugin: .claude-plugin/plugin.json, .mcp.json, skills/, commands/, hooks/."""
     mk = DIST / "claude" / f"{m['name']}-marketplace"
@@ -262,11 +258,22 @@ def no_mcp(m: dict) -> None:
     (out / "instructions.md").write_text("\n".join(parts))
 
 
+def all_apps(m: dict) -> None:
+    """One download for every app: the Agent Plugins folder, both catalogues, INSTALL.md and the Claude packages."""
+    ap, v, n = DIST / "agent-plugin", m["version"], m["name"]
+    claude_files = [DIST / "claude-desktop" / f"{n}-{v}.mcpb", DIST / "claude" / f"{n}-{v}-claude-upload.zip"]
+    with zipfile.ZipFile(DIST / f"{n}-{v}-all-apps.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(p for p in ap.rglob("*") if p.is_file() and p.suffix != ".zip"):
+            z.write(f, f.relative_to(ap).as_posix())
+        for f in claude_files:
+            z.write(f, f"claude/{f.name}")
+
+
 def main() -> None:
     m = manifest()
     if DIST.exists():
         shutil.rmtree(DIST)
-    for fn in (agent_plugin, claude, claude_desktop, mcp_only, no_mcp):
+    for fn in (agent_plugin, claude, claude_desktop, mcp_only, no_mcp, all_apps):
         fn(m)
     for f in sorted(DIST.rglob("*.zip")) + sorted(DIST.rglob("*.mcpb")):
         print(f.relative_to(ROOT))

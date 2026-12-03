@@ -1,6 +1,7 @@
 # Install SCD Developer Assistant 0.3.12
 
-This folder is one portable [Agent Plugins 1.0](https://agent-plugins.org/) package. Every app installs the same
+This package works in Claude, Codex, GitHub Copilot, VS Code and Cursor. Claude uses the two files in `claude/`
+(see the Claude section). Every other app uses the portable [Agent Plugins 1.0](https://agent-plugins.org/) folder: they all install the same
 `scd-developer-assistant/` folder (`plugin.json`, `mcp.json`, `skills/`, `server/`); nothing in it is specific to one app. Two small
 catalogue files let apps that install from a "marketplace" find it: `.agents/plugins/marketplace.json` (Codex) and
 `.github/plugin/marketplace.json` (GitHub Copilot). Apps ignore the files that are not theirs.
@@ -13,7 +14,7 @@ catalogue files let apps that install from a "marketplace" find it: `.agents/plu
        macOS/Linux:  curl -LsSf https://astral.sh/uv/install.sh | sh
        Windows:      powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 2. Unzip this package somewhere permanent, for example `~/plugins/scd-developer-assistant` (Windows: `%USERPROFILE%\plugins\scd-developer-assistant`).
-   Below, `PKG` means that folder; it contains `scd-developer-assistant/`, `.agents/`, `.github/` and this file.
+   Below, `PKG` means that folder; it contains `scd-developer-assistant/`, `.agents/`, `.github/`, `claude/` and this file.
 
 ## Codex (CLI or app) — tested with codex-cli 0.169.1 and 0.172.0
 
@@ -59,8 +60,10 @@ Customize → Plugins → add the marketplace from the local folder `PKG`, then 
 
 ## Claude
 
-Claude uses its own packages, not this folder: `scd-developer-assistant-0.3.12.mcpb` for Claude Desktop (double-click) and
-`scd-developer-assistant-0.3.12-claude-upload.zip` for claude.ai and Claude Code.
+Claude uses its own packages, in `PKG/claude/` (they also need `uv` from step 1):
+- Claude Desktop: double-click `claude/scd-developer-assistant-0.3.12.mcpb` and press Install.
+- claude.ai and Claude Code: upload `claude/scd-developer-assistant-0.3.12-claude-upload.zip` as a plugin.
+Claude shows the plugin's screens, so approving evidence, approving the baseline and releasing the handoff happen there.
 
 ## In every app
 
