@@ -1178,6 +1178,11 @@ class Room:
             run.update(status="completed", finishedAt=_now())
             self._log(f"Resolution plan v{p['version']} completed.")
             return self.result(True, "All tasks are complete.", task=None)
+        failed = [t for t in p["tasks"] if t["status"] == "failed"]
+        if failed:  # nothing can move until a person starts again: end the run so the screens offer Start, not Continue
+            run.update(status="stopped", stoppedAt=_now(), reason=f"{failed[0]['id']} failed")
+            self._log(f"Run stopped: {failed[0]['id']} failed.")
+            return self.result(True, f"The run is stopped: {failed[0]['id']} failed. A person presses Start (Full Auto) on the plan screen; it reopens {failed[0]['id']} and continues.", task=None)
         waiting = [f"{t['id']}: {why}" for t, (st, why) in states if st not in ("done", "ready")]
         return self.result(True, "No task can run now. " + " ".join(waiting), task=None)
 

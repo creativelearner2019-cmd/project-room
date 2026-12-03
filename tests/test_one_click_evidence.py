@@ -66,6 +66,11 @@ def main():
         assert p["tasks"][0]["status"] == "not_started" and p["tasks"][0]["package"] == "approved", p["tasks"][0]
         assert not [n for n in rm.r["nodes"] if n["status"] in PENDING], "Start covers evidence still waiting"
         assert p["run"]["status"] == "running"
+        # a run left "running" with a failed task (pressed Start on an older version) is ended by next_task
+        p["tasks"][0]["status"] = "failed"; p["run"]["status"] = "running"
+        res = rm.apply("next_task", {})
+        assert res["ok"] and p["run"]["status"] == "stopped" and "presses Start" in res["message"], res
+        p["run"]["status"] = "running"; p["tasks"][0]["status"] = "running"
         # the run stops again: finishing its progress records a failure, never a row of ticks
         rm.r["progress"] = {"kind": "executing", "label": "Running plan v1", "done": 0, "total": 2, "status": "running", "started": "x", "updated": "x",
                             "steps": [{"label": "T1", "state": "active"}, {"label": "T2", "state": "pending"}]}
