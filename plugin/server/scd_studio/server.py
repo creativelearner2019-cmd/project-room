@@ -398,6 +398,11 @@ def set_relationship(product_id: str, cfs_id: str, relationship: str, rationale:
     return _out(_room().apply("set_relationship", {"product_id": product_id, "cfs_id": cfs_id, "relationship": relationship, "rationale": rationale}))
 
 
+@_app_tool("export_file", "Save a file the screens offer for download into the project folder's exports/ folder (used when the host cannot download).")
+def export_file(name: str, content_b64: str) -> CallToolResult:
+    return _out(_room().apply("export_file", {"name": name, "content_b64": content_b64}))
+
+
 @_app_tool("review_items", "Give several items the same review decision at once (approve, approve with conditions, reject, return for rework, not applicable).")
 def review_items(item_ids: list[str], decision: str, rationale: str = "") -> CallToolResult:
     return _out(_room().apply("review_items", {"item_ids": item_ids, "decision": decision, "rationale": rationale}))

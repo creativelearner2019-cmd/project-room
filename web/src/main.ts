@@ -11,7 +11,7 @@ import { screenHome, screenRoom } from "./screens-room";
 import { screenReview } from "./screens-review";
 import { screenGraph, screenNRM, screenSF } from "./screens-model";
 import { screenExplore, screenHandoff, screenPlan } from "./screens-delivery";
-import { panelCollapsed, setPanelCollapsed } from "./screens-extra";
+import { panelCollapsed, setHostSave, setPanelCollapsed } from "./screens-extra";
 
 // App shell (Preact): routing, rendering, drawers and toasts. One bundle serves every screen;
 // each MCP App resource just sets a different starting screen. App holds the state; paint() re-renders.
@@ -68,6 +68,11 @@ export const App = {
   async start() {
     const embedded = window.parent !== window;
     this.be = embedded ? new HostBackend() : new DemoBackend(__SEED__);
+    // inside a host the sandboxed frame blocks downloads: the host downloads the file, or the server saves it
+    const be = this.be;
+    if (be.save) setHostSave(async (name, blob) => {
+      try { const r = await be.save!(name, blob); this.toast(r.message, !r.ok); } catch (e: any) { this.toast(`Could not download ${name}: ${e?.message || e}`, true); }
+    });
     applyTheme(localStorage.getItem("scd-theme") || "dark");
     const q = new URLSearchParams(location.search);
     this.screen = q.get("screen") || __SCREEN__ || "room"; this.param = q.get("param") || undefined;

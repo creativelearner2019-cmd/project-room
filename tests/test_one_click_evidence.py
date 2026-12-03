@@ -91,6 +91,12 @@ def main():
             x["status"] = "approved"
         spec, _ = R.build_spec(rm.r)
         assert '"relationship": "Auxiliary"' in json.dumps(spec), "spec.json carries the relationship"
+    with tempfile.TemporaryDirectory() as t:  # a download saved into exports/ when the host cannot download
+        rm = fresh(pathlib.Path(t))
+        res = rm.apply("export_file", {"name": "../../evil name.json", "content_b64": "e30="})
+        out = rm.folder / "exports" / "evil-name.json"
+        assert res["ok"] and out.read_text() == "{}" and res["path"] == str(out), res
+        assert not rm.apply("export_file", {"name": "x.json", "content_b64": "not base64!"})["ok"]
     print("test_one_click_evidence: PASS")
 
 

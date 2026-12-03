@@ -20,7 +20,7 @@ import subprocess
 ATTRS = "audit.jsonl merge=union\nroom.json -merge\nroles.json -merge\n"
 # Uploaded documents stay on the computer they were uploaded on: only the room (its items, findings, audit log and
 # each document's record with checksum and extracted sections) is shared through git.
-IGNORE = ".index.sqlite\n*.tmp\n# uploaded documents stay with the person who uploaded them\nsources/\n"
+IGNORE = ".index.sqlite\n*.tmp\n# uploaded documents stay with the person who uploaded them\nsources/\n# local copies of downloaded artifacts\nexports/\n"
 
 
 class GitError(Exception):

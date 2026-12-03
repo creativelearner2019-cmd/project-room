@@ -206,7 +206,13 @@ export function zip(files: [string, string][]): Blob {
   [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4], [20, 0, 2]].forEach(([o, v, n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)] as BlobPart[], { type: "application/zip" });
 }
-export function downloadBlob(name: string, blob: Blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+/** Set by the shell inside a host, where the sandboxed frame blocks <a download>: the host downloads or the server saves. */
+export let hostSave: ((name: string, blob: Blob) => Promise<void>) | null = null;
+export function setHostSave(f: typeof hostSave) { hostSave = f; }
+export function downloadBlob(name: string, blob: Blob) {
+  if (hostSave) { hostSave(name, blob); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
 export let reportPage = 0; export let reportBig = false;
 /** The report's page viewer (wireframe p19): the file name, a pager, download and expand; page 1 is the cover. */

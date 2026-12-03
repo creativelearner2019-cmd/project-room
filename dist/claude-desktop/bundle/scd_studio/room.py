@@ -328,6 +328,27 @@ class Room:
             self._invalidate(what)
         return self.result(True, f"{what} is now {rel}.")
 
+    def t_export_file(self, name: str, content_b64: str) -> dict:
+        """Save a downloaded artifact into the project folder's exports/ (screens inside a host cannot download)."""
+        import base64, re as _re
+        base = _re.sub(r"[^A-Za-z0-9._-]+", "-", pathlib.Path(str(name or "")).name).strip(".-")[:120]
+        if not base:
+            return self.result(False, "Give the file a name.")
+        try:
+            data = base64.b64decode(content_b64 or "", validate=True)
+        except Exception:
+            return self.result(False, "The file content could not be read.")
+        if len(data) > 50 * 1024 * 1024:
+            return self.result(False, "The file is larger than 50 MB.")
+        out = self.folder / "exports"
+        out.mkdir(exist_ok=True)
+        if not (out / ".gitignore").exists():  # also for rooms whose repo predates exports/
+            (out / ".gitignore").write_text("*\n", encoding="utf-8")
+        target = out / base
+        target.write_bytes(data)
+        # nothing in the room changed: no save, no commit (exports/ is a local copy, kept out of git)
+        return {"ok": True, "message": f"Saved {base} to {target}.", "room": self.snapshot(), "path": str(target)}
+
     def _interp(self, interp_id: str = ""):
         its = self.r["interpretations"]
         return next((x for x in its if x["id"] == interp_id), None) if interp_id else (next((x for x in its if x["status"] != "confirmed"), None) or (its[0] if its else None))

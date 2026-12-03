@@ -7,7 +7,7 @@ import { Rules } from "./rules";
 import type { Finding, Result, Room } from "./rules";
 import type { Backend } from "./bridge";
 import { createProject, uploadDrawer } from "./screens-intake";
-import { agentBusy, deleteProject, dismiss, editProjectDrawer, emailEditor, isDismissed, micButton, panelCollapsed, setPanelCollapsed, undismissAll } from "./screens-extra";
+import { agentBusy, deleteProject, dismiss, downloadBlob, editProjectDrawer, emailEditor, isDismissed, micButton, panelCollapsed, setPanelCollapsed, undismissAll } from "./screens-extra";
 import { rolesBanner, syncFromHeader } from "./screens-team";
 import { openInterpretation } from "./screens-room";
 import { extractionWork, promptContinueRun, promptInterpretation, promptPlan, promptProposeItems, promptReadDocuments } from "./prompts";
@@ -262,7 +262,7 @@ export function openQuestions(c: Ctx, onlyId?: string, opts: { correct?: Finding
 }
 
 export function download(name: string, text: string) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  downloadBlob(name, new Blob([text], { type: "application/json" }));
 }
 export function evidenceBlock(r: Room, refs: string[]) {
   if (!refs.length) return h("p", { class: "empty" }, "No source evidence. Needs documented human rationale.");

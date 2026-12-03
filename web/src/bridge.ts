@@ -12,14 +12,14 @@ import { ITEM_STATUS } from "./ui";
 // DemoBackend: opened as a plain file (static dashboard preview). Same tool names, simulated
 //   locally with the same rules, clearly labelled as demo.
 
-export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: any; onChange?: (r: Room) => void; load(): Promise<Room>; call(tool: string, args?: any): Promise<Result>; ask(text: string): Promise<void> }
+export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: any; onChange?: (r: Room) => void; load(): Promise<Room>; call(tool: string, args?: any): Promise<Result>; ask(text: string): Promise<void>; save?(name: string, blob: Blob): Promise<{ ok: boolean; message: string }> }
 
 // HostBackend: inside an MCP Apps host, through the official MCP Apps SDK (@modelcontextprotocol/ext-apps).
 // The SDK runs the ui/initialize handshake, proxies tools/call to the scd-studio server (which enforces every
 // rule), sends ui/message, and reports size changes to the host itself (autoResize).
 export class HostBackend implements Backend {
   mode: "host" = "host"; theme?: string; initialView?: any;
-  private app = new App({ name: "scd-studio-ui", version: "0.3.9" }, {}, { autoResize: true });
+  private app = new App({ name: "scd-studio-ui", version: "0.3.10" }, {}, { autoResize: true });
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
   constructor() {
     this.first = new Promise(res => (this.resolveFirst = res));
@@ -43,6 +43,24 @@ export class HostBackend implements Backend {
     return sc as unknown as Result;
   }
   async ask(text: string) { await this.app.sendMessage({ role: "user", content: [{ type: "text", text }] }); }
+  /** Downloads are blocked inside the host's sandboxed frame: ask the host to download (ui/download-file); when the
+   *  host cannot, save the file into the project folder's exports/ through the server. */
+  async save(name: string, blob: Blob): Promise<{ ok: boolean; message: string }> {
+    const mimeType = blob.type || "application/octet-stream";
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let b64 = ""; for (let i = 0; i < bytes.length; i += 0x8000) b64 += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    b64 = btoa(b64);
+    const textual = mimeType.startsWith("text/") || mimeType === "application/json";
+    if (this.app.getHostCapabilities()?.downloadFile) {
+      try {
+        const resource: any = { uri: `file:///${encodeURIComponent(name)}`, mimeType, ...(textual ? { text: await blob.text() } : { blob: b64 }) };
+        const r = await this.app.downloadFile({ contents: [{ type: "resource", resource }] });
+        if (!r.isError) return { ok: true, message: `Downloaded ${name}.` };
+      } catch { /* fall through to saving on disk */ }
+    }
+    const res = await this.call("export_file", { name, content_b64: b64 });
+    return { ok: res.ok, message: res.message };
+  }
 }
 
 export class DemoBackend implements Backend {

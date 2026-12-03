@@ -170,6 +170,21 @@ def walk():
         page.evaluate("""document.getElementById('app').contentWindow.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { theme: 'dark' } }, '*')""")
         expect(app.locator("html")).to_have_attribute("data-theme", "dark")
 
+        # downloads: the sandboxed frame cannot use <a download>; this host has no downloadFile capability,
+        # so the screen asks the server to save the file into the project folder's exports/
+        btn = app.get_by_role("button", name=re.compile(r"^Download")).first
+        page.evaluate("document.getElementById('app').src = 'handoff.html'")
+        app = page.frame_locator("#app")
+        btn = app.get_by_role("button", name=re.compile(r"^Download (draft )?spec\.json$"))
+        btn.wait_for()
+        if True:
+            btn.click()
+            app.locator(".toast").filter(has_text=re.compile(r"^Saved .+ to .+exports")).first.wait_for()
+            assert any(x["method"] == "tools/call" and x["params"]["name"] == "export_file" for x in page.evaluate("hostLog"))
+        res = call("export_file", {"name": "../spec test.json", "content_b64": "e30="})
+        out = room / "exports" / "spec-test.json"
+        assert res["structuredContent"]["ok"] and out.read_text() == "{}" and (room / "exports" / ".gitignore").exists(), res
+
         # size-changed is reported to the host
         sizes = [x for x in page.evaluate("hostLog") if x["method"] == "ui/notifications/size-changed"]
         assert sizes and sizes[-1]["params"]["height"] > 400, sizes
