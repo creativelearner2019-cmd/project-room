@@ -198,7 +198,8 @@ def claude(m: dict) -> None:
     (mk / ".claude-plugin").mkdir(parents=True)
     (mk / ".claude-plugin" / "marketplace.json").write_text(json.dumps({
         "name": f"{m['name']}-marketplace", "description": "Telecom design workspace plugins", "owner": {"name": "SCD Developer Assistant maintainers"},
-        "plugins": [{"name": m["name"], "displayName": "SCD Developer Assistant", "source": f"./plugins/{m['name']}", "description": m["description"][:160]}]}, indent=2))
+        "plugins": [{"name": m["name"], "displayName": "SCD Developer Assistant", "source": f"./plugins/{m['name']}", "description": m["description"][:160],
+                     "category": "productivity", "tags": m.get("keywords", []), **({"homepage": m["homepage"]} if m.get("homepage") else {})}]}, indent=2))
     zipdir(p, DIST / "claude" / f"{m['name']}-{m['version']}-claude-upload.zip")
 
 
@@ -208,11 +209,21 @@ def claude_desktop(m: dict) -> None:
     shutil.copytree(SRC / "server" / "scd_studio", b / "scd_studio", ignore=IGNORE)
     shutil.copy(SRC / "server" / "pyproject.toml", b / "pyproject.toml")
     shutil.copy(SRC / "assets" / "icon.png", b / "icon.png")
+    ui = ((m.get("extensions") or {}).get("com.openai") or {}).get("interface") or {}
+    shots = []
+    for s in ui.get("screenshots", []):  # the same listing screenshots, for the extension's detail page
+        (b / "docs" / "screenshots").mkdir(parents=True, exist_ok=True)
+        shutil.copy(SRC / s, b / "docs" / "screenshots" / pathlib.Path(s).name)
+        shots.append(f"docs/screenshots/{pathlib.Path(s).name}")
+    listing = {**({"long_description": ui["longDescription"]} if ui.get("longDescription") else {}),
+               **({"homepage": m["homepage"]} if m.get("homepage") else {}),
+               **({"repository": {"type": "git", "url": m["repository"]}} if m.get("repository") else {}),
+               **({"screenshots": shots} if shots else {})}
     (b / "main.py").write_text("from scd_studio.server import main\n\nmain()\n")
     (b / "manifest.json").write_text(json.dumps({
         "manifest_version": "0.4", "name": m["name"], "display_name": "SCD Developer Assistant", "version": m["version"],
         "description": "Governed telecom design project rooms with review, planning and spec.json handoff screens.",
-        "author": m.get("author", {"name": "SCD Developer Assistant maintainers"}), "icon": "icon.png", "license": m.get("license", ""), "keywords": m.get("keywords", []),
+        "author": m.get("author", {"name": "SCD Developer Assistant maintainers"}), "icon": "icon.png", "license": m.get("license", ""), "keywords": m.get("keywords", []), **listing,
         "server": {"type": "uv", "entry_point": "main.py", "mcp_config": {
             "command": "uv", "args": ["run", "--directory", "${__dirname}", "main.py"], "env": {"SCD_ROOMS_DIR": "${user_config.rooms_dir}", "SCD_USER_NAME": "${user_config.user_name}"}}},
         "user_config": {"rooms_dir": {"type": "directory", "title": "Project rooms folder",

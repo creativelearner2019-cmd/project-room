@@ -6,13 +6,33 @@ and Oracle SCD service and resource models with exact evidence, raises gaps for 
 plans delivery as an approved task graph, and hands off a validated spec.json for Oracle SCD
 Design Studio cartridge generation. It uses your AI app's model; no model is embedded.
 
-## What you get
+## How it works
 
-- Six skills: project-room workflow, source extraction, gap analysis, service modelling,
-  plan generation and failure triage.
-- The `scd-studio` MCP server, which stores project rooms locally, enforces every approval gate
-  and serves eight interactive screens (MCP Apps): project room, review queue, knowledge graph,
-  service fulfillment, network and resources, plan board, handoff and exploration.
+Create a project room and add the initiative's sources: BRDs, specifications, spreadsheets, diagrams
+or an existing Design Studio workspace. The assistant reads them into the Oracle SCD service model
+(Product Specification, CFS, RFS and resources) and links every item to the page, slide, sheet cell
+or diagram shape it came from. Gaps, conflicts and missing configuration become findings with an
+owner and a suggested answer. People review and approve on the plugin's screens; the approved plan
+then runs task by task and ends in a versioned, validated spec.json bundle for Design Studio.
+
+## What you can do
+
+- **Start from your documents.** "Create a project room for my order-to-activate initiative and
+  turn the BRD and specs I upload into a reviewed SCD model."
+- **See what is missing.** "Show the open gaps and conflicts in this project room, who owns each
+  one, and what is blocking the plan."
+- **Get to a cartridge-ready handoff.** "Propose an execution plan for the approved model and
+  prepare a validated spec.json for Design Studio cartridges."
+
+## What's included
+
+- **Skills:** `scd-project-room-workflow`, `scd-source-extraction`, `scd-gap-analysis`,
+  `scd-service-modelling`, `scd-plan-generation` and `scd-failure-triage`.
+- **Local MCP servers:** `scd-studio` stores project rooms on your computer and enforces every
+  approval gate; `scd-docparse` and `scd-workspace` (optional, read-only) parse documents and read
+  existing Design Studio workspaces.
+- **MCP Apps:** project room, review queue, knowledge graph, service fulfillment, network and
+  resources, plan board, handoff and exploration.
 
 ## Setup
 

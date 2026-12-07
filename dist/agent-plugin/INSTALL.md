@@ -1,4 +1,4 @@
-# Install SCD Developer Assistant 0.3.12
+# Install SCD Developer Assistant 0.3.13
 
 This package works in Claude, Codex, GitHub Copilot, VS Code and Cursor. Claude uses the two files in `claude/`
 (see the Claude section). Every other app uses the portable [Agent Plugins 1.0](https://agent-plugins.org/) folder: they all install the same
@@ -61,8 +61,8 @@ Customize → Plugins → add the marketplace from the local folder `PKG`, then 
 ## Claude
 
 Claude uses its own packages, in `PKG/claude/` (they also need `uv` from step 1):
-- Claude Desktop: double-click `claude/scd-developer-assistant-0.3.12.mcpb` and press Install.
-- claude.ai and Claude Code: upload `claude/scd-developer-assistant-0.3.12-claude-upload.zip` as a plugin.
+- Claude Desktop: double-click `claude/scd-developer-assistant-0.3.13.mcpb` and press Install.
+- claude.ai and Claude Code: upload `claude/scd-developer-assistant-0.3.13-claude-upload.zip` as a plugin.
 Claude shows the plugin's screens, so approving evidence, approving the baseline and releasing the handoff happen there.
 
 ## In every app

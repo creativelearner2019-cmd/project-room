@@ -65,6 +65,23 @@ def main(root: pathlib.Path) -> int:
         errors.append("plugin.json: name breaks the naming rules")
     notes.append(f"plugin {manifest['name']} {manifest.get('version', '')}")
 
+    # listing page metadata read by Codex and ChatGPT (extensions."com.openai".interface)
+    ui = ((manifest.get("extensions") or {}).get("com.openai") or {}).get("interface")
+    if ui is not None:
+        for k in ("displayName", "shortDescription", "longDescription", "developerName", "category"):
+            if not isinstance(ui.get(k), str) or not ui[k].strip():
+                errors.append(f"plugin.json listing: {k} is required")
+        prompts = ui.get("defaultPrompt", [])
+        if not isinstance(prompts, list) or len(prompts) > 3 or any(not isinstance(p, str) or not 0 < len(p) <= 128 for p in prompts):
+            errors.append("plugin.json listing: defaultPrompt must be at most 3 prompts of 1-128 characters")
+        for k in ("composerIcon", "logo"):
+            if k in ui and not (str(ui[k]).startswith("./") and (root / ui[k]).is_file() and inside(root, root / ui[k])):
+                errors.append(f"plugin.json listing: {k} must be a ./ path to a file in the plugin")
+        for shot in ui.get("screenshots", []):
+            if not (str(shot).startswith("./") and (root / shot).is_file() and inside(root, root / shot)):
+                errors.append(f"plugin.json listing: screenshot {shot} must be a ./ path to a file in the plugin")
+        notes.append(f"listing: {len(prompts)} example prompts, {len(ui.get('screenshots', []))} screenshots, category {ui.get('category')}")
+
     mcp_path = root / "mcp.json"
     if mcp_path.exists():
         mcp = json.loads(mcp_path.read_text())

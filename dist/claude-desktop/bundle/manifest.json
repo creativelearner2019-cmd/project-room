@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "scd-developer-assistant",
   "display_name": "SCD Developer Assistant",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "description": "Governed telecom design project rooms with review, planning and spec.json handoff screens.",
   "author": {
     "name": "SCD Developer Assistant maintainers"
@@ -19,6 +19,17 @@
     "requirements",
     "human-in-the-loop",
     "mcp-apps"
+  ],
+  "long_description": "Turn a telecom project's requirement documents into an approved Oracle SCD design and a validated spec.json for Oracle SCD Design Studio cartridge generation, with your experts approving every step.\n\n**How it works.** Create a project room and add BRDs, specifications, spreadsheets, diagrams or an existing Design Studio workspace. The assistant reads them into the SCD service model (Product Specification, CFS, RFS and resources) and links every item to the page, slide, sheet cell or diagram shape it came from. Gaps, conflicts and missing configuration are raised as findings, each with a plain-language explanation, an owner and a suggested answer.\n\n**People stay in control.** The plugin's screens show the review queue, knowledge graph, service fulfillment flow, network and resource view, plan board and handoff. Approvals, risk acceptance, releases and role changes happen only on those screens; the AI can propose but never approve. Every decision is written to a tamper-evident audit log.\n\n**From approval to handoff.** Once the model is approved, the plan runs task by task with validation at each step and ends in a versioned bundle: spec.json, an evidence manifest, a validation report and a summary of changes since the previous version.\n\nProject data stays on your computer, in a folder you choose, and can be shared with your team through a git repository. The plugin uses your app's own model and embeds none. Its local servers start with uv, which must be installed first. What you can do on screen depends on whether your app shows interactive plugin screens; where it does not, the assistant reports the same state in chat.",
+  "homepage": "https://github.com/creativelearner2019-cmd/project-room",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/creativelearner2019-cmd/project-room"
+  },
+  "screenshots": [
+    "docs/screenshots/knowledge-graph.png",
+    "docs/screenshots/interpretation-review.png",
+    "docs/screenshots/plan-board.png"
   ],
   "server": {
     "type": "uv",

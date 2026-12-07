@@ -9,7 +9,20 @@
       "name": "scd-developer-assistant",
       "displayName": "SCD Developer Assistant",
       "source": "./plugins/scd-developer-assistant",
-      "description": "Governed, human-in-the-loop telecom design workspace: analyse project evidence, review gaps and interpretations, plan delivery as an approved task graph, and ha"
+      "description": "Governed, human-in-the-loop telecom design workspace: analyse project evidence, review gaps and interpretations, plan delivery as an approved task graph, and ha",
+      "category": "productivity",
+      "tags": [
+        "telecom",
+        "oracle-scd",
+        "osm",
+        "uim",
+        "design-studio",
+        "cartridge",
+        "requirements",
+        "human-in-the-loop",
+        "mcp-apps"
+      ],
+      "homepage": "https://github.com/creativelearner2019-cmd/project-room"
     }
   ]
 }

@@ -11,7 +11,7 @@
       "name": "scd-developer-assistant",
       "source": "./scd-developer-assistant",
       "description": "Governed, human-in-the-loop telecom design workspace: analyse project evidence, review gaps and interpretations, plan delivery as an approved task graph, and ha",
-      "version": "0.3.12"
+      "version": "0.3.13"
     }
   ]
 }
