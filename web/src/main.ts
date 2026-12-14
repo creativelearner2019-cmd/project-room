@@ -11,6 +11,7 @@ import { screenHome, screenRoom } from "./screens-room";
 import { screenReview } from "./screens-review";
 import { screenGraph, screenNRM, screenSF } from "./screens-model";
 import { screenExplore, screenHandoff, screenPlan } from "./screens-delivery";
+import { screenOSM } from "./screens-osm";
 import { panelCollapsed, setHostSave, setPanelCollapsed } from "./screens-extra";
 
 // App shell (Preact): routing, rendering, drawers and toasts. One bundle serves every screen;
@@ -36,7 +37,7 @@ export function openScreenMessage(sc: string, p?: string): string {
 
 export const SCREENS: [string, string, (c: Ctx) => Kid][] = [
   ["home", "Projects", screenHome], ["room", "Project room", screenRoom], ["review", "Review", screenReview], ["graph", "Graph", screenGraph],
-  ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["plan", "Plan", screenPlan], ["handoff", "Outcome", screenHandoff], ["explore", "Explore", screenExplore],
+  ["sf", "Service fulfillment", screenSF], ["nrm", "Network & resources", screenNRM], ["osm", "OSM design", screenOSM], ["plan", "Plan", screenPlan], ["handoff", "Outcome", screenHandoff], ["explore", "Explore", screenExplore],
 ];
 /** One entry of the screen switcher or the rail. The current screen carries aria-current="page"; a screen this
  *  page doesn't carry says where it opens, in its accessible name and tooltip, and shows ↗ (hidden from screen readers). */
@@ -57,7 +58,7 @@ function focusScreen() {
     t.focus({ preventScroll: true });
   });
 }
-export const WIDE = new Set(["graph", "sf", "nrm", "explore", "handoff"]);
+export const WIDE = new Set(["graph", "sf", "nrm", "osm", "explore", "handoff"]);
 
 interface Overlay { kind: "drawer" | "sheet" | "inline"; title: string; sub?: string; body: Kid; footer?: Kid }
 interface Toast { m: string; err: boolean; id: number }
@@ -82,6 +83,7 @@ export const App = {
     }
     if (this.be.theme) applyTheme(this.be.theme);
     if (this.be.initialView) { this.screen = "explore"; this.param = JSON.stringify(this.be.initialView); }
+    else if (this.be.initialParam) this.param = this.be.initialParam;  // e.g. open_osm_design(view="orchestration.plan")
     if (!ON_PAGE(this.screen)) {  // asked for a screen this page doesn't carry: show the page's own screen and hand that one on
       const [sc, p] = [this.screen, this.param]; this.screen = __SCREEN__; this.param = undefined; this.render(); this.ctx().go(sc, p);
     } else this.render();
@@ -190,7 +192,7 @@ export const App = {
         "aria-pressed": !panelCollapsed(), onclick: () => { setPanelCollapsed(!panelCollapsed()); this.paint(); } }, "◫"),
       nb("home", "Projects", "‹"), nb("room", "Project room", "‹›"), nb("review", "Review", "☑"),
       h("div", { class: "railsep", "aria-hidden": "true" }),
-      nb("graph", "Graph", "⌘"), nb("sf", "Service fulfillment", "⇢"), nb("nrm", "Network & resources", "⧉"), nb("plan", "Plan", "☰"), nb("handoff", "Outcome", "▤"), nb("explore", "Explore", "◎"),
+      nb("graph", "Graph", "⌘"), nb("sf", "Service fulfillment", "⇢"), nb("nrm", "Network & resources", "⧉"), nb("osm", "OSM design", "▦"), nb("plan", "Plan", "☰"), nb("handoff", "Outcome", "▤"), nb("explore", "Explore", "◎"),
       h("div", { class: "grow" }),
       h("button", { title: "Theme", "aria-label": "Switch between light and dark theme", onclick: () => { const nt = document.documentElement.dataset.theme === "light" ? "dark" : "light"; localStorage.setItem("scd-theme", nt); applyTheme(nt); } }, "☾"),
       h("div", { class: "avatar", title: r.user.name }, r.user.initials || r.user.name.split(" ").map(x => x[0]).join("")));

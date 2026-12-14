@@ -1,0 +1,62 @@
+◫
+‹
+‹›
+☑
+⌘
+⇢
+⧉
+▦
+☰
+▤
+◎
+☾
+MD
+Demo mode — opened outside an AI host. Actions run against a local copy of the room with the same rules; nothing is saved. Acting as
+Maya Devlin (reviewer, approver)
+Lena Fischer (technical lead, reviewer)
+Arjun Rao (release authority)
+Projects
+Northstar Systems
+Needs review
+Owner: Maya Devlin · Last updated: Nov 10, 2026, 10:30 AM
+📎
+🎙
+↑
+Catalog
+Product catalog
+Product mapping
+Fulfillment patterns
+9
+Order & orchestration
+Order model
+4
+Orchestration
+11
+Change & status control
+Execution
+Process & tasks
+4
+Integration
+2
+Service order (SOM)
+2
+Readiness
+Readiness & packaging
+2
+Every product specification in the design, with what realizes it.
+Domain, customer-facing services, fulfillment pattern and characteristics for each product. Click a name to review it.
+Product specifications
+Characteristics
+Product specification Domain Customer-facing services Fulfillment pattern Characteristics Review state
+Business Connectivity
+BusinessConnectivity
+Connectivity Service
+Business connectivity provisioning
+1 characteristic Approved
+No gaps in this view · Views are read-only: any change goes through the review queue · 4 open findings in the project.
+Approved
+Proposed
+Inferred
+Incomplete
+Conflict
+Dashed line = not yet approved

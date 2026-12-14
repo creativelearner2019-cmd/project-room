@@ -15,8 +15,8 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = pathlib.Path(__file__).parent / "baseline"
 SCREENS = [("home", None), ("home-all", "View all projects"), ("room", None), ("review", None), ("graph", None), ("graph-osm", "OSM orchestration layer"),
-           ("sf", None), ("nrm", None), ("plan", None), ("handoff", None), ("explore", None)]
-TABS = {"room": "Project room", "review": "Review", "graph": "Graph", "graph-osm": "Graph", "sf": "Service fulfillment", "nrm": "Network & resources",
+           ("sf", None), ("nrm", None), ("osm", None), ("plan", None), ("handoff", None), ("explore", None)]
+TABS = {"room": "Project room", "review": "Review", "graph": "Graph", "graph-osm": "Graph", "sf": "Service fulfillment", "nrm": "Network & resources", "osm": "OSM design",
         "plan": "Plan", "handoff": "Outcome", "explore": "Explore"}
 TEXT = """() => { const c = document.body.cloneNode(true);
   c.querySelectorAll('svg, canvas, .diagram, script, style, .toast').forEach(e => e.remove());

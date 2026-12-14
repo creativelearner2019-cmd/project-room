@@ -100,10 +100,10 @@ risk. Those tools exist only on the app screens and are not available to you.
 | 1. Intake | `create_room` or `select_room`, then `register_source` for each file; `import_workspace` when the project changes an existing Design Studio workspace | Check documents | `open_project_room` |
 | 2. Extraction | Follow **scd-source-extraction** (`extract_sections` gives anchored sections), then `propose_items` | — | — |
 | 3. Gaps | Follow **scd-gap-analysis**, propose findings | Answer or decide findings | `open_project_room` |
-| 4. Model | Follow **scd-service-modelling** | Review items, confirm interpretation | `open_review_queue`, `open_service_fulfillment`, `open_network_resources` |
+| 4. Model | Follow **scd-service-modelling** | Review items, confirm interpretation | `open_review_queue`, `open_service_fulfillment`, `open_network_resources`, `open_osm_design` |
 | 5. Plan | Follow **scd-plan-generation**, then `propose_plan` | Approve the plan | `open_plan_board` |
 | 6. Execute | When a person starts a task, do it, then `submit_task_output` | Approve input packages and outputs | `open_plan_board` |
-| 7. Handoff | `check_model` and explain gates, validation and what is held back | Approve baseline; a different person releases; open or close a rework | `open_handoff` |
+| 7. Handoff | `check_model` and explain gates, validation and what is held back | Approve baseline; a different person releases; open or close a rework | `open_handoff`, `open_osm_design(view="readiness.checklist")` |
 
 ## Rules you must follow
 
@@ -140,6 +140,29 @@ run, call `next_task` until it reports nothing left; the handoff task's output i
 spec.json passes validation.
 
 See [lifecycle and gates](references/lifecycle.md) for every gate and what unblocks it.
+
+## OSM design views
+
+`open_osm_design` opens ten read-only screens over the room's OSM design. Pass `view` as
+`<section>.<tab>` to open one directly; a section alone opens its first tab.
+
+| Section | Views (`view=`) |
+|---|---|
+| Product catalog | `catalog.products`, `catalog.characteristics` |
+| Product mapping | `mapping.product-cfs`, `mapping.char-mapping`, `mapping.product-pattern` |
+| Fulfillment patterns | `patterns.patterns`, `patterns.functions`, `patterns.catalog-map` |
+| Order model | `orders.orders`, `orders.items`, `orders.data`, `orders.recognition`, `orders.lifecycle` |
+| Orchestration | `orchestration.plan`, `orchestration.decomposition`, `orchestration.stages`, `orchestration.routing`, `orchestration.granularity`, `orchestration.dependencies` |
+| Change & status control | `change.ponr`, `change.revisions`, `change.status` |
+| Process & tasks | `process.flows`, `process.tasks`, `process.exceptions`, `process.jeopardy` |
+| Integration | `integration.systems`, `integration.contracts`, `integration.mapping`, `integration.com-som` |
+| Service order (SOM) | `som.cfs-rfs`, `som.som-orchestration`, `som.som-status` |
+| Readiness & packaging | `readiness.checklist`, `readiness.compare`, `readiness.cartridges`, `readiness.roles`, `readiness.walkthrough` |
+
+Pick the view that answers the question: for "what will OSM do with this order?" use
+`open_osm_design(view="orchestration.plan")` or `open_osm_design(view="readiness.walkthrough")`;
+for "how do product characteristics reach the service?" use `open_osm_design(view="mapping.char-mapping")`.
+Each view counts its gaps; explain them from `check_model` and the room, not from the screen alone.
 
 ## scd-service-modelling
 
@@ -186,7 +209,8 @@ See [lifecycle and gates](references/lifecycle.md) for every gate and what unblo
 8. If the project updates an existing Design Studio workspace (`workspace` in `get_room`), reuse
    existing entity names exactly so they show as changed or unchanged, not new; never propose a new
    item whose name is taken by a different kind of entity in the workspace.
-9. Show the result with `open_service_fulfillment` and `open_network_resources`.
+9. Show the result with `open_service_fulfillment`, `open_network_resources` and `open_osm_design`
+   (for example `open_osm_design(view="mapping.char-mapping")` for characteristic mappings).
 
 ## When running as a plan task
 

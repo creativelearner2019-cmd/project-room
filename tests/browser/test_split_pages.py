@@ -13,7 +13,7 @@ UI = ROOT / "plugin" / "server" / "scd_studio" / "ui"
 
 def libraries():
     """Which diagram library each page carries."""
-    want = {"room": (True, True), "handoff": (False, False), "graph": (True, False), "nrm": (True, False),
+    want = {"room": (True, True), "handoff": (False, False), "osm": (False, False), "graph": (True, False), "nrm": (True, False),
             "review": (False, True), "sf": (False, True), "plan": (False, True), "explore": (True, True), "dashboard": (True, True)}
     for name, (cy, rf) in want.items():
         text = (UI / f"{name}.html").read_text()

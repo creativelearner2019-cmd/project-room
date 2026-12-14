@@ -538,3 +538,29 @@ main h1[tabindex="-1"]:focus, main h2[tabindex="-1"]:focus, main[tabindex="-1"]:
 .reviewgrid .itemside { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); overflow-y: auto; }
 @media (max-width: 1100px) { .reviewgrid .itemside { position: static; max-height: none; } }
 .relsel select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font: inherit; font-size: 12.5px; }
+
+/* OSM design: side navigation of ten views, tabs, tables, sample-order walkthrough */
+.osm { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.osm-nav { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 14px; }
+.osm-group .sec-label { margin-bottom: 4px; }
+.osm-nav button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-left: 2px solid transparent;
+  color: var(--text-2); padding: 6px 10px; font: inherit; font-size: 12.5px; cursor: pointer; border-radius: 0 6px 6px 0; }
+.osm-nav button:hover { background: rgba(255,255,255,.04); color: var(--text); }
+.osm-nav button.on { border-left-color: var(--text); color: var(--text); background: rgba(255,255,255,.07); font-weight: 600; }
+.osm-nav .count { min-width: 20px; text-align: center; font-size: 10.5px; font-weight: 600; border-radius: 999px; padding: 1px 6px; color: var(--amber-text); border: 1px solid currentColor; }
+.osm-main { min-width: 0; }
+.osm-main .headline h2 { margin-top: 0; }
+.osm-foot { margin: 16px 0 4px; font-size: 11.5px; }
+.scroll-x { overflow-x: auto; }
+ol.seq { margin: 0; padding-left: 18px; } ol.seq li { margin: 0 0 2px; }
+ol.walklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+li.walk { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 10px 14px; }
+li.walk .mark { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+li.walk.ok .mark { background: var(--green); color: var(--green-ink); }
+li.walk.bad .mark { background: var(--amber-text); color: var(--panel); }
+li.walk.bad { border-color: var(--amber-text); }
+@media (max-width: 1100px) { .osm { grid-template-columns: 1fr; } .osm-nav { position: static; flex-direction: row; flex-wrap: wrap; } }
+.osm-pick { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.osm-pick span { margin: 0; } .osm-pick select { width: auto; min-width: 280px; }
+button.itemlink { background: none; border: 0; border-left: 3px solid var(--line); padding: 3px 0 3px 6px; min-height: 24px; margin: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+button.itemlink:hover { text-decoration: underline; }

@@ -2,7 +2,7 @@
 // screens that use it and adds the screen name, the seed room and the ontology embeds.
 //
 // Each screen page carries only the diagram library it draws (SCD_BUNDLE):
-//   core   Projects, Project room, Handoff                       no diagram library
+//   core   Projects, Project room, Handoff, OSM design           no diagram library
 //   graph  + Graph, Network & resources                          Cytoscape.js
 //   flow   + Review, Service fulfillment, Plan                   React Flow + dagre
 //   full   every screen: Explore and the static dashboard       both
@@ -12,7 +12,7 @@ import type { Plugin } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { fileURLToPath } from "node:url";
 
-const CORE = ["home", "room", "handoff"];
+const CORE = ["home", "room", "handoff", "osm"];
 export const BUNDLES: Record<string, { screens: string[] | null; graph: boolean; flow: boolean }> = {
   core: { screens: CORE, graph: false, flow: false },
   graph: { screens: [...CORE, "graph", "nrm"], graph: true, flow: false },

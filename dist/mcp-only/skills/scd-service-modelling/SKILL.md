@@ -49,7 +49,8 @@ metadata:
 8. If the project updates an existing Design Studio workspace (`workspace` in `get_room`), reuse
    existing entity names exactly so they show as changed or unchanged, not new; never propose a new
    item whose name is taken by a different kind of entity in the workspace.
-9. Show the result with `open_service_fulfillment` and `open_network_resources`.
+9. Show the result with `open_service_fulfillment`, `open_network_resources` and `open_osm_design`
+   (for example `open_osm_design(view="mapping.char-mapping")` for characteristic mappings).
 
 ## When running as a plan task
 

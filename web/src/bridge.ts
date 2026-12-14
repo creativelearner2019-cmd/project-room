@@ -12,20 +12,20 @@ import { ITEM_STATUS } from "./ui";
 // DemoBackend: opened as a plain file (static dashboard preview). Same tool names, simulated
 //   locally with the same rules, clearly labelled as demo.
 
-export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: any; onChange?: (r: Room) => void; load(): Promise<Room>; call(tool: string, args?: any): Promise<Result>; ask(text: string): Promise<void>; save?(name: string, blob: Blob): Promise<{ ok: boolean; message: string }> }
+export interface Backend { mode: "host" | "demo"; theme?: string; initialView?: any; initialParam?: string; onChange?: (r: Room) => void; load(): Promise<Room>; call(tool: string, args?: any): Promise<Result>; ask(text: string): Promise<void>; save?(name: string, blob: Blob): Promise<{ ok: boolean; message: string }> }
 
 // HostBackend: inside an MCP Apps host, through the official MCP Apps SDK (@modelcontextprotocol/ext-apps).
 // The SDK runs the ui/initialize handshake, proxies tools/call to the scd-studio server (which enforces every
 // rule), sends ui/message, and reports size changes to the host itself (autoResize).
 export class HostBackend implements Backend {
-  mode: "host" = "host"; theme?: string; initialView?: any;
-  private app = new App({ name: "scd-studio-ui", version: "0.3.13" }, {}, { autoResize: true });
+  mode: "host" = "host"; theme?: string; initialView?: any; initialParam?: string;
+  private app = new App({ name: "scd-studio-ui", version: "0.3.14" }, {}, { autoResize: true });
   private first: Promise<Room>; private resolveFirst!: (r: Room) => void;
   constructor() {
     this.first = new Promise(res => (this.resolveFirst = res));
     // registered before connect(): the host may send the opening tool result right after the handshake
     this.app.addEventListener("toolresult", p => {
-      const sc: any = p.structuredContent; if (sc?.view) this.initialView = sc.view;
+      const sc: any = p.structuredContent; if (sc?.view) this.initialView = sc.view; if (typeof sc?.param === "string" && sc.param) this.initialParam = sc.param;
       if (sc?.room) this.resolveFirst(sc.room); else if (sc?.schemaVersion) this.resolveFirst(sc);
     });
     this.app.addEventListener("hostcontextchanged", c => { if (c.theme) applyTheme(c.theme); });

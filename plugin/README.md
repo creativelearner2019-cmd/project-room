@@ -21,6 +21,8 @@ then runs task by task and ends in a versioned, validated spec.json bundle for D
   turn the BRD and specs I upload into a reviewed SCD model."
 - **See what is missing.** "Show the open gaps and conflicts in this project room, who owns each
   one, and what is blocking the plan."
+- **Check the OSM design.** "Show me the orchestration plan OSM would build for the broadband
+  product, and walk a sample order through it."
 - **Get to a cartridge-ready handoff.** "Propose an execution plan for the approved model and
   prepare a validated spec.json for Design Studio cartridges."
 
@@ -32,7 +34,11 @@ then runs task by task and ends in a versioned, validated spec.json bundle for D
   approval gate; `scd-docparse` and `scd-workspace` (optional, read-only) parse documents and read
   existing Design Studio workspaces.
 - **MCP Apps:** project room, review queue, knowledge graph, service fulfillment, network and
-  resources, plan board, handoff and exploration.
+  resources, OSM design, plan board, handoff and exploration. OSM design holds ten read-only views:
+  product catalog, product mapping (including characteristic mapping), fulfillment patterns, order
+  model, orchestration (with a plan preview), change and status control, process and tasks,
+  integration, service order (SOM), and readiness and packaging (configuration checklist,
+  cartridges and a sample-order walkthrough).
 
 ## Setup
 

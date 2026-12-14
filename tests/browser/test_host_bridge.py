@@ -23,7 +23,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 sys.path.insert(0, str(ROOT / "plugin" / "server"))
 
 HOST = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mock MCP Apps host</title></head>
-<body style="margin:0"><iframe id="app" src="room.html" style="width:1400px;height:900px;border:0"></iframe>
+<body style="margin:0"><iframe id="app" src="%PAGE%" style="width:1400px;height:900px;border:0"></iframe>
 <script>
 const log = []; window.hostLog = log;
 const f = document.getElementById("app");
@@ -37,7 +37,7 @@ window.addEventListener("message", async (e) => {
             hostCapabilities: { serverTools: {}, openLinks: {}, logging: {} },
             hostContext: { theme: "light", displayMode: "inline", availableDisplayModes: ["inline"] } });
   } else if (m.method === "ui/notifications/initialized") {
-    const res = await window.callTool("open_project_room", {});
+    const res = await window.callTool(%OPEN%);
     f.contentWindow.postMessage({ jsonrpc: "2.0", method: "ui/notifications/tool-input", params: { arguments: {} } }, "*");
     f.contentWindow.postMessage({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: res }, "*");
   } else if (m.method === "tools/call") {
@@ -71,9 +71,11 @@ def walk():
     assert vis("open_project_room") == ["model", "app"] and (tools["open_project_room"].meta["ui"]["resourceUri"] == "ui://scd-studio/room")
 
     site = tmp / "site"; site.mkdir()
-    for name in ("room", "handoff"):
+    for name in ("room", "handoff", "osm"):
         shutil.copy(ROOT / "plugin" / "server" / "scd_studio" / "ui" / f"{name}.html", site / f"{name}.html")
-    (site / "host.html").write_text(HOST)
+    (site / "host.html").write_text(HOST.replace("%PAGE%", "room.html").replace("%OPEN%", '"open_project_room", {}'))
+    # the assistant opens the OSM design screen on a named view
+    (site / "host-osm.html").write_text(HOST.replace("%PAGE%", "osm.html").replace("%OPEN%", '"open_osm_design", { view: "orchestration.plan" }'))
     errors = Errors()
     with serve(site) as base, sync_playwright() as p:
         b = p.chromium.launch(headless=HEADLESS)
@@ -184,6 +186,13 @@ def walk():
         res = call("export_file", {"name": "../spec test.json", "content_b64": "e30="})
         out = room / "exports" / "spec-test.json"
         assert res["structuredContent"]["ok"] and out.read_text() == "{}" and (room / "exports" / ".gitignore").exists(), res
+
+        # open_osm_design(view=...) opens the OSM design screen on that view
+        page.goto(f"{base}/host-osm.html")
+        app = page.frame_locator("#app")
+        expect(app.get_by_role("navigation", name="OSM design views").get_by_role("button", name=re.compile("^Orchestration"))).to_have_attribute("aria-current", "page")
+        expect(app.get_by_role("button", name="Plan preview", exact=True)).to_have_attribute("aria-pressed", "true")
+        expect(app.get_by_role("heading", level=2, name="The orchestration plan OSM would build for one product.")).to_be_visible()
 
         # size-changed is reported to the host
         sizes = [x for x in page.evaluate("hostLog") if x["method"] == "ui/notifications/size-changed"]

@@ -1,4 +1,4 @@
-"""scd-studio MCP server: serves the eight MCP App screens and enforces the room rules.
+"""scd-studio MCP server: serves the nine MCP App screens and enforces the room rules.
 
 Local-only: started over stdio by the AI host from the plugin's mcp.json.
     SCD_ROOMS_DIR  where rooms live (mcp.json sets ${PLUGIN_DATA}/rooms)
@@ -32,11 +32,27 @@ SCREENS = {
     "graph": ("open_knowledge_graph", "Open the knowledge graph explorer."),
     "sf": ("open_service_fulfillment", "Open the Service Fulfillment flow and catalog mapping view."),
     "nrm": ("open_network_resources", "Open the Network & Resource view with missing-information list and reverse trace."),
+    "osm": ("open_osm_design", "Open the OSM design views: product catalog and mapping, fulfillment patterns, order model, orchestration, change and status control, "
+            "process and tasks, integration, service order (SOM), and readiness and packaging. view: optional '<section>.<tab>' to open, for example "
+            "'orchestration.plan' (plan preview), 'mapping.char-mapping' (characteristic mapping) or 'readiness.walkthrough' (sample order)."),
     "plan": ("open_plan_board", "Open the execution plan board: task graph, input packages, outputs."),
     "handoff": ("open_handoff", "Open the handoff cockpit: gates, baseline approval, spec.json and release."),
     "explore": ("open_explore", "Open the exploration view for custom read-only views."),
 }
 APP_ONLY = {"ui": {"visibility": ["app"]}}
+# The OSM design screen's views, "<section>.<tab>" (web/src/screens-osm.ts OSM_SECTIONS; test_osm_views keeps them in step).
+OSM_VIEWS = [
+    "catalog.products", "catalog.characteristics",
+    "mapping.product-cfs", "mapping.char-mapping", "mapping.product-pattern",
+    "patterns.patterns", "patterns.functions", "patterns.catalog-map",
+    "orders.orders", "orders.items", "orders.data", "orders.recognition", "orders.lifecycle",
+    "orchestration.plan", "orchestration.decomposition", "orchestration.stages", "orchestration.routing", "orchestration.granularity", "orchestration.dependencies",
+    "change.ponr", "change.revisions", "change.status",
+    "process.flows", "process.tasks", "process.exceptions", "process.jeopardy",
+    "integration.systems", "integration.contracts", "integration.mapping", "integration.com-som",
+    "som.cfs-rfs", "som.som-orchestration", "som.som-status",
+    "readiness.checklist", "readiness.compare", "readiness.cartridges", "readiness.roles", "readiness.walkthrough",
+]
 
 server = MCPServer(name="scd-studio", version=__version__,
                    instructions="Telecom design project room. Proposals come from the assistant; approvals only from people on the App screens.")
@@ -185,6 +201,15 @@ def _register_screen(screen: str, tool: str, desc: str) -> None:
                      meta={"ui": {"csp": {"connectDomains": [], "resourceDomains": []}, "prefersBorder": False}})
     def _html() -> str:
         return (UI_DIR / f"{screen}.html").read_text(encoding="utf-8")
+
+    if screen == "osm":
+        @server.tool(name=tool, description=desc, meta={"ui": {"resourceUri": uri, "visibility": ["model", "app"]}})
+        def _open_osm(view: str = "") -> CallToolResult:
+            rm = _room(); v = (view or "").strip()
+            if v and v.split("|")[0] not in OSM_VIEWS and v.split("|")[0] not in {x.split(".")[0] for x in OSM_VIEWS}:
+                return _out({"ok": False, "message": f"Unknown OSM view {v!r}. Use one of: {', '.join(OSM_VIEWS)}.", "room": rm.snapshot()})
+            return _out({"ok": True, "message": f"Opened OSM design{' · ' + v if v else ''}.", "room": rm.snapshot(), "param": v})
+        return
 
     @server.tool(name=tool, description=desc, meta={"ui": {"resourceUri": uri, "visibility": ["model", "app"]}})
     def _open() -> CallToolResult:
